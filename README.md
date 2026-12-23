@@ -23,6 +23,28 @@ fertige Produkt: die Antwort.
 | Antwort | Aus dem geprüften Material einen Text formulieren |
 | Prüfung | Grammatik und Form |
 
+### Ein Beispiel
+
+> Ich fahre morgen von Hamburg nach München. Wie weit ist das, und brauche ich dort einen Regenschirm?
+
+Das steht danach auf der Karte (gekürzt):
+
+```
+Analyse     typ: faktenfrage · werkzeuge: city_distance, weather
+            gesucht: Entfernung Hamburg–München und Wetter in München morgen
+Werkzeuge   city_distance  →  Luftlinie Hamburg → München: 612 km, keine Fahrstrecke
+            weather        →  Donnerstag 24.12.: leichter Regen, 3,7 bis 8,3 °C, Wind bis 27 km/h,
+                              12,6 mm, Regenwahrscheinlichkeit 100 %
+Zeiten      Analyse 3,3 s · Werkzeuge 1,8 s · Antwort 5,2 s
+```
+
+Und das schreibt Kassandra daraus, unverändert:
+
+> Morgen sind es von Hamburg nach München etwa 612 Kilometer Luftlinie, München liegt von Hamburg aus Richtung Süden. Für den
+> Regenschirm: ja, den solltest du einpacken, denn für den 24. Dezember ist in München leichter Regen angesagt, mit einer
+> Regenwahrscheinlichkeit von 100 Prozent und einer erwarteten Niederschlagsmenge von 12,6 Millimetern. Die Temperaturen liegen
+> dann zwischen 3,7 und 8,3 Grad, und der Wind kann bis zu 27 km/h erreichen.
+
 Geht etwas schief, zeigt die Karte, an welcher Station. Dann wird diese eine Station verbessert und nicht das Ganze.
 
 ## Wie Kassandra entsteht

@@ -126,6 +126,10 @@ geglaubt. **Lösungsidee:** In der Config den Namen des prüfenden Servers angeb
 
 ## 8. Kleinere Punkte
 
+- **Entfernung auf Reisen:** „Ich fahre morgen nach München“ bekam 612 km Luftlinie ohne den Hinweis, dass der Fahrweg länger ist, obwohl
+  das im Material steht. Kommt es wieder vor: „Sag das dem Nutzer“ im Werkzeugtext, das hat beim Zeitkonto geholfen.
+- **Wetterwerte aufgezählt:** Auf die Frage nach dem Regenschirm folgten auch Wind und Millimeter. Beobachten.
+
 - **Wohnort und Astro:** Ein gemerkter Wohnort gilt fürs Wetter und `city_distance`, Sonnen- und Mondzeiten
   rechnen weiter mit `[werkzeuge] breite/laenge`. Lösung: die Koordinaten des Wohnorts über die Ortssuche holen.
 - **ETF:** IE00B4L5Y983 wurde zu IWDA.L (London, USD) aufgelöst, nicht zur Xetra-Notierung in Euro. Prüfen,
