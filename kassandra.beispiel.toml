@@ -18,7 +18,9 @@ imap_server = "imap.example.de"       # IMAP über SSL, Port 993
 smtp_server = ""                      # SMTP über SSL, Port 465; leer = wie imap_server
 ordner      = "INBOX"                 # IMAP-Ordner, in dem Kassandra nach neuen Mails sieht
 erlaubt     = ["ich@example.de"]      # nur diese Absender bekommen eine Antwort
-absender_pruefung = "streng"          # aus | protokollieren | streng  (SPF/DKIM)
+absender_pruefung = "streng"          # aus | protokollieren | streng  (SPF/DKIM/DMARC)
+# pruefserver = "mx.example.de"       # nur dem Prüfvermerk dieses Servers glauben. Den Namen zeigt das Protokoll des Dienstes
+                                      # nach der ersten Mail: „Absender bestätigt: …, geprüft von …“
 
 [sprachmodell]
 adresse = "unix:///run/kassandra/llm.sock"

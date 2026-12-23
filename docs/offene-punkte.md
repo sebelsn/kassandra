@@ -119,12 +119,7 @@ niemand prüft die Summe: Verlauf, Erinnerungen, zwei Artikel, Wörterbuch und W
 dazu `max_tokens` 2048 für die Antwort). Wenn nötig, kürzt `kontext.py` nach Rang: zuerst Hintergrund und
 Erinnerungen, Werkzeugergebnisse zuletzt.
 
-## 7. Absenderprüfung vertraut dem obersten Kopf
-
-Setzt der eigene Mailanbieter keinen `Authentication-Results`-Kopf, steht ein mitgeschickter, gefälschter ganz oben und wird
-geglaubt. **Lösungsidee:** In der Config den Namen des prüfenden Servers angeben (er steht am Anfang des Kopfs) und nur diesem glauben.
-
-## 8. Kleinere Punkte
+## 7. Kleinere Punkte
 
 - **Entfernung auf Reisen:** „Ich fahre morgen nach München“ bekam 612 km Luftlinie ohne den Hinweis, dass der Fahrweg länger ist, obwohl
   das im Material steht. Kommt es wieder vor: „Sag das dem Nutzer“ im Werkzeugtext, das hat beim Zeitkonto geholfen.

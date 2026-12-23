@@ -128,15 +128,18 @@ def _passt(domain: str, absender_domain: str) -> bool:
     return bool(d) and (d == a or a.endswith("." + d) or d.endswith("." + a))
 
 
-def absender_bestaetigt(msg: Message, adresse: str) -> tuple[bool, str]:
+def absender_bestaetigt(msg: Message, adresse: str, pruefserver: str = "") -> tuple[bool, str]:
     """Wertet nur den OBERSTEN Authentication-Results-Kopf aus (den des eigenen Providers):
-    dmarc=pass, oder dkim/spf=pass mit zur Absenderadresse passender Domain. Dazu der Name des prüfenden Servers."""
+    dmarc=pass, oder dkim/spf=pass mit zur Absenderadresse passender Domain. Dazu der Name des prüfenden Servers.
+    Ist pruefserver gesetzt, zählt der Kopf nur, wenn er von diesem Server (oder einer Subdomain) stammt."""
     koepfe = msg.get_all("Authentication-Results") or []
     if not koepfe:
         return False, "kein Authentication-Results-Kopf"
     erster = " ".join(str(koepfe[0]).split())
     dom = adresse.split("@")[-1]
     server = (erster.split(";")[0].split() or ["unbekannt"])[0]
+    if pruefserver and server.lower() != pruefserver and not server.lower().endswith("." + pruefserver):
+        return False, f"Prüfvermerk von {server[:80]} statt von {pruefserver}"
     for m in re.finditer(r"\b(dkim|spf|dmarc)=(\w+)([^;]*)", erster, re.I):
         verfahren, urteil, rest = m.group(1).lower(), m.group(2).lower(), m.group(3)
         if urteil != "pass":
@@ -170,11 +173,11 @@ class Eingang:
     warnungen: list[str] = field(default_factory=list)
 
 
-def zerlegen(uid: str, roh: bytes) -> Eingang:
+def zerlegen(uid: str, roh: bytes, pruefserver: str = "") -> Eingang:
     msg = email.message_from_bytes(roh)
     von = absender(kopf_lesen(msg.get("From", "")))
     betreff = kopf_lesen(msg.get("Subject", ""))
-    ok, info = absender_bestaetigt(msg, von)
+    ok, info = absender_bestaetigt(msg, von, pruefserver)
     e = Eingang(uid=uid, absender=von, betreff=betreff, text=text(msg), message_id=msg.get("Message-ID", "").strip(),
                 kennung=kennung(betreff), bilder=bilder(msg), bestaetigt=ok, pruefung=info,
                 datum=msg.get("Date", ""), automatisch=msg.get("Auto-Submitted", "no").strip().lower() != "no")

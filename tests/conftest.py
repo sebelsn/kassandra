@@ -9,6 +9,7 @@ adresse = "k@example.de"
 imap_server = "imap.example.de"
 erlaubt = ["Ich@Example.de"]
 absender_pruefung = "streng"
+pruefserver = "mx.example.de"
 
 [sprachmodell]
 adresse = "unix://{ordner}/llm.sock"

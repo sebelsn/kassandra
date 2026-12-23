@@ -147,7 +147,8 @@ kann Kassandra nicht lesen.
 **Wer bekommt eine Antwort?** Nur Adressen aus `erlaubt`. Weil sich Absender leicht fälschen lassen, verlangt `absender_pruefung =
 "streng"` zusätzlich eine bestandene Prüfung durch SPF, DKIM oder DMARC. Fehlt sie, verarbeitet Kassandra die Mail nicht und
 antwortet auch nicht. Geprüft wird beim eigenen Mailanbieter; Kassandra liest sein Ergebnis aus dem obersten
-`Authentication-Results`-Kopf. Setzt der Anbieter diesen Kopf nicht, ist die Prüfung nichts wert.
+`Authentication-Results`-Kopf. Damit dort kein gefälschter Vermerk zählt, trägt man unter `pruefserver` den Namen des Servers
+ein, der prüfen soll. Ein Rest Vertrauen bleibt: Der Anbieter muss selbst prüfen und fremde Vermerke unter seinem Namen entfernen.
 
 **Was kann eine manipulierte Mail anrichten?** Text aus weitergeleiteten Mails kann das Modell täuschen (Prompt Injection), und
 sicher verhindern lässt sich das nicht. Begrenzt ist der Schaden: Kassandra antwortet immer nur dem erlaubten Absender, und ihre

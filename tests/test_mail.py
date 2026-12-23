@@ -96,6 +96,23 @@ def test_absender_bestaetigt():
     assert lesen.absender_bestaetigt(msg(None), "x@a.de") == (False, "kein Authentication-Results-Kopf")
 
 
+@pytest.mark.parametrize("server, ok", [("anbieter.de", True), ("MX1.Anbieter.de", True), ("fremd.de", False),
+                                        ("boeseanbieter.de", False), ("anbieter.de.fremd.de", False), ("", False)])
+def test_nur_dem_eigenen_pruefserver_glauben(server, ok):
+    m = email.message.Message()
+    m["Authentication-Results"] = f"{server}; dmarc=pass header.from=a.de"
+    m["Authentication-Results"] = "anbieter.de; dmarc=pass header.from=a.de"       # weiter unten: zählt nicht
+    assert lesen.absender_bestaetigt(m, "x@a.de", "anbieter.de")[0] is ok
+
+
+async def test_dienst_ignoriert_fremden_pruefvermerk(umgebung):
+    k, gesendet, _, _ = umgebung
+    k.mail.pruefserver = "anbieter.de"
+    pf = _Postfach({"1": _roh(auth="fremd.de; dmarc=pass"), "2": _roh(auth="anbieter.de; dmarc=pass", mid="<m2@x>")})
+    await dienst_modul.Dienst(k).alle_ungelesenen(pf, None, None, None)
+    assert pf.gelesene == ["1", "2"] and len(gesendet) == 1
+
+
 def test_antwort_betreff():
     assert lesen.antwort_betreff("Hallo", "abc123") == "Re: Hallo [kabc123]"
     assert lesen.antwort_betreff("AW: Hallo [kabc123]", "ffffff") == "AW: Hallo [kabc123]"

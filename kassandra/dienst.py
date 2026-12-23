@@ -94,7 +94,7 @@ class Dienst:
 
     async def verarbeiten(self, pf: Postfach, uid: str, m, db, r) -> None:
         try:
-            e = lesen.zerlegen(uid, await asyncio.to_thread(pf.holen, uid))
+            e = lesen.zerlegen(uid, await asyncio.to_thread(pf.holen, uid), self.k.mail.pruefserver)
         except Exception as fehler:
             log.warning("Mail %s nicht lesbar: %s", uid, fehler)
             return

@@ -120,3 +120,10 @@ def test_neue_dateien_nur_fuer_den_eigenen_benutzer(tmp_path):
         assert (tmp_path / "neu").stat().st_mode & 0o077 == 0
     finally:
         os.umask(alt)
+
+
+def test_fehlender_pruefserver_wird_gemeldet(config_datei):
+    ohne = GUELTIG.replace('pruefserver = "mx.example.de"\n', "")
+    assert ohne != GUELTIG
+    k = config.lade(config_datei(ohne))
+    assert any("pruefserver fehlt" in w for w in k.warnungen)

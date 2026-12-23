@@ -60,6 +60,7 @@ class Mail:
     ordner: str = "INBOX"
     erlaubt: list[str] = field(default_factory=list)
     absender_pruefung: str = "protokollieren"
+    pruefserver: str = ""           # nur dem Prüfvermerk dieses Servers glauben; leer = dem obersten
     imap_timeout: int = 120
     smtp_timeout: int = 60
     zeitlimit: int = 900
@@ -473,6 +474,10 @@ def _pruefe(k: Config, fehler: list[str], warnungen: list[str], geheim_pfad: Pat
         fehler.append(f"[mail] absender_pruefung: „{m.absender_pruefung}“ – erlaubt sind aus, protokollieren, streng.")
     elif m.absender_pruefung != "streng":
         warnungen.append("[mail] absender_pruefung ist nicht „streng“: gefälschte Absender werden nicht abgewiesen.")
+    m.pruefserver = m.pruefserver.strip().lower()
+    if m.absender_pruefung == "streng" and not m.pruefserver:
+        warnungen.append("[mail] pruefserver fehlt: Setzt der Mailanbieter keinen Prüfvermerk, würde ein gefälschter geglaubt. "
+                         "Den Namen zeigt das Protokoll des Dienstes („geprüft von …“).")
     m.login = m.login or m.adresse
     m.smtp_server = m.smtp_server or m.imap_server
     m.erlaubt = [a.strip().lower() for a in m.erlaubt if a.strip()]
