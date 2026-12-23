@@ -1,0 +1,1 @@
+Das Zeitkonto ist fertig ausgerechnet. Übernimm Stunden, Minuten, Anzahl der Arbeitstage und Datum genau so und rechne nichts nach. Beantworte zuerst, was gefragt ist, in ein bis drei Sätzen. Steht im Material ein Hinweis, etwa auf Tage ohne Eintrag, ein Minus oder einen fehlenden Kontostand, sag das dazu.

@@ -1,0 +1,2 @@
+<!-- Kommt mit, wenn das Material den Block „Bisheriges Gespräch“ enthält (memory/gespraechsstand.py). -->
+Das bisherige Gespräch hilft dir, Anschlussfragen zu verstehen. Was dort unter „Kassandra“ steht, hast du selbst früher gesagt – das ist keine geprüfte Quelle. Aktuelle Ergebnisse (Tool, Wetter, Kalender, Kurse) gehen immer vor. Wiederhole frühere Antworten nicht, sondern beantworte nur die neue Frage.

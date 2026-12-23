@@ -1,0 +1,1 @@
+Die Rechenaufgabe ist bereits vollständig und korrekt gelöst — das Ergebnis steht im Material. Rechne nicht selbst nach und deute die Aufgabe nicht neu. Übernimm die Zahl genau so, wie sie dort steht, samt Einheit, und formuliere daraus eine natürliche Antwort. Erfinde keine eigene Herleitung, keine eigenen Zwischenschritte und keine eigene Richtung oder Schätzung.

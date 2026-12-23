@@ -1,0 +1,11 @@
+# Wörter, die nie auf GitHub landen dürfen. Der Türsteher (deploy/git-hooks/pre-push) prüft damit jeden `git push`.
+# Ablegen als ~/.config/kassandra/nicht-veroeffentlichen.txt und die Beispiele ersetzen.
+#
+# Ein Eintrag je Zeile, Groß- und Kleinschreibung ist egal, gefunden wird auch mitten im Wort. Kurze und häufige Wörter
+# vermeiden, sonst schlägt er ständig an. Mailadressen aus kassandra.toml und Passwörter aus geheim.toml prüft er von selbst.
+
+Mustermann          # Nachname
+Musterstadt         # Wohnort
+Musterfirma         # Arbeitgeber
+/home/erika         # Benutzername auf dem Server
+servername

@@ -1,0 +1,250 @@
+=== Nr. 180 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Montag, den 7. 
+  Modell: Am Montag, dem 7. 
+
+=== Nr. 181 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Nein, am Dienstag, den 8. 
+  Modell: Nein, am Dienstag, dem 8. 
+
+=== Nr. 205 | anderes Wort statt Endung (ist -> sind) 
+  Fehler: [('DE_SUBJECT_VERB_AGREEMENT', 'ist', ['sind'])] 
+  Satz:   Bei chronischen oder häufig wiederkehrenden Kopfschmerzen ist eine ärztliche Beratung empfehlenswert, um eine individuell angepasste Therapie zu finden, die neben akuten Schmerzmitteln auch prophylaktische Maßnahmen wie spezielle Medikamente (z. 
+  Modell: Bei chronischen oder häufig wiederkehrenden Kopfschmerzen sind eine ärztliche Beratung empfehlenswert, um eine individuell angepasste Therapie zu finden, die neben akuten Schmerzmitteln auch prophylaktische Maßnahmen wie spezielle Medikamente (z. 
+
+=== Nr. 224 | LanguageTool findet weiter Fehler (vorher 1/1, nachher 1/1) 
+  Fehler: [('PRAEP_DAT', 'mit den', ['mit dem'])] 
+  Satz:   Ein Impfstoff ist eine medizinische Substanz, die das Immunsystem darauf vorbereitet, gegen bestimmte Krankheitserreger zu kämpfen, ohne dass eine tatsächliche Infektion mit den vollem Krankheitsverlauf eintritt. 
+  Modell: Ein Impfstoff ist eine medizinische Substanz, die das Immunsystem darauf vorbereitet, gegen bestimmte Krankheitserreger zu kämpfen, ohne dass eine tatsächliche Infektion mit dem vollem Krankheitsverlauf eintritt. 
+
+=== Nr. 225 | LanguageTool findet weiter Fehler (vorher 1/1, nachher 1/1) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Ein Impfstoff funktioniert, indem er das Immunsystem trainiert, spezifische Krankheitserreger zu erkennen und effektiv dagegen vorzugehen, ohne dass eine tatsächliche Infektion mit den vollem Krankheitsbild eintritt. 
+  Modell: Ein Impfstoff funktioniert, indem er das Immunsystem trainiert, spezifische Krankheitserreger zu erkennen und effektiv dagegen vorzugehen, ohne dass eine tatsächliche Infektion mit dem vollem Krankheitsbild eintritt. 
+
+=== Nr. 1220 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Samstag, den 12. 
+  Modell: Am Samstag, dem 12. 
+
+=== Nr. 1220 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Sonntag, den 13. 
+  Modell: Am Sonntag, dem 13. 
+
+=== Nr. 1229 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Samstag, den 12. 
+  Modell: Am Samstag, dem 12. 
+
+=== Nr. 1229 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Sonntag, den 13. 
+  Modell: Am Sonntag, dem 13. 
+
+=== Nr. 1230 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Nein, am Montag, den 7. 
+  Modell: Nein, am Montag, dem 7. 
+
+=== Nr. 1236 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Dienstag, den 8. 
+  Modell: Am Dienstag, dem 8. 
+
+=== Nr. 1237 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Nein, am Dienstag, den 8. 
+  Modell: Nein, am Dienstag, dem 8. 
+
+=== Nr. 1238 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Montag, den 7. 
+  Modell: Am Montag, dem 7. 
+
+=== Nr. 1240 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Nein, am Dienstag, den 8. 
+  Modell: Nein, am Dienstag, dem 8. 
+
+=== Nr. 1243 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Dienstag, den 8. 
+  Modell: Am Dienstag, dem 8. 
+
+=== Nr. 1245 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Nein, am Dienstag, den 8. 
+  Modell: Nein, am Dienstag, dem 8. 
+
+=== Nr. 1246 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Nein, am Montag, den 7. 
+  Modell: Nein, am Montag, dem 7. 
+
+=== Nr. 1248 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Dienstag, den 15. 
+  Modell: Am Dienstag, dem 15. 
+
+=== Nr. 1249 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Mittwoch, den 9. 
+  Modell: Am Mittwoch, dem 9. 
+
+=== Nr. 1252 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Mittwoch, den 16. 
+  Modell: Am Mittwoch, dem 16. 
+
+=== Nr. 1253 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Freitag, den 25. 
+  Modell: Am Freitag, dem 25. 
+
+=== Nr. 1254 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Donnerstag, den 24. 
+  Modell: Am Donnerstag, dem 24. 
+
+=== Nr. 1257 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Freitag, den 18. 
+  Modell: Am Freitag, dem 18. 
+
+=== Nr. 1297 | unveraendert 
+  Fehler: [('DE_AGREEMENT', 'Dieser erzeugt Wechselstrom', ['Dieser erzeugter Wechselstrom'])] 
+  Satz:   Dieser erzeugt Wechselstrom, der ins Stromnetz eingespeist wird. 
+  Modell: Dieser erzeugt Wechselstrom, der ins Stromnetz eingespeist wird. 
+
+=== Nr. 1339 | anderes Wort statt Endung (zur -> zum) 
+  Fehler: [('DE_AGREEMENT', 'zur Gasaustausch', ['zum Gasaustausch'])] 
+  Satz:   Einige Pflanzen öffnen ihre Stomata – die Poren zur Gasaustausch – nur nachts, um den Wasserverlust während der heißen Tagesstunden zu reduzieren. 
+  Modell: Einige Pflanzen öffnen ihre Stomata – die Poren zum Gasaustausch – nur nachts, um den Wasserverlust während der heißen Tagesstunden zu reduzieren. 
+
+=== Nr. 1404 | anderes Wort statt Endung (vom -> von) 
+  Fehler: [('DEN_DEM', 'einen', ['einem'])] 
+  Satz:   Dadurch kann das elektrische Signal ohne Umweg über Neurotransmitter direkt vom einen Neuron zum nächsten übertragen werden. 
+  Modell: Dadurch kann das elektrische Signal ohne Umweg über Neurotransmitter direkt von einem Neuron zum nächsten übertragen werden. 
+
+=== Nr. 1504 | unveraendert 
+  Fehler: [('DE_AGREEMENT', 'den Voting', ['dem Voting', 'den Votings', 'das Voting'])] 
+  Satz:   Ein bedeutender Erfolg war die Abschaffung der gesetzlich vorgeschriebenen Rassentrennung (Jim-Crow-Gesetze) durch den Civil Rights Act von 1964 und den Voting Rights Act von 1965. 
+  Modell: Ein bedeutender Erfolg war die Abschaffung der gesetzlich vorgeschriebenen Rassentrennung (Jim-Crow-Gesetze) durch den Civil Rights Act von 1964 und den Voting Rights Act von 1965. 
+
+=== Nr. 1532 | unveraendert 
+  Fehler: [('DE_AGREEMENT', 'den Stanzen', ['dem Stanzen', 'das Stanzen'])] 
+  Satz:   Raphael Sanzio zeichnete mit seinen Madonnenbildnissen und den Fresken in den Stanzen des Vatikans eine Epoche der Schönheit und Klarheit ein. 
+  Modell: Raphael Sanzio zeichnete mit seinen Madonnenbildnissen und den Fresken in den Stanzen des Vatikans eine Epoche der Schönheit und Klarheit ein. 
+
+=== Nr. 1557 | unveraendert 
+  Fehler: [('DE_AGREEMENT', 'ein zu kalter Ofen', ['eines zu kalten Ofens'])] 
+  Satz:   Ein Ofen, der zu heiß ist, kann den Kuchen austrocknen oder zu stark aufgehen lassen, während ein zu kalter Ofen den Kuchen nicht richtig durchbacken lässt. 
+  Modell: Ein Ofen, der zu heiß ist, kann den Kuchen austrocknen oder zu stark aufgehen lassen, während ein zu kalter Ofen den Kuchen nicht richtig durchbacken lässt. 
+
+=== Nr. 1591 | anderes Wort statt Endung (sind -> ist) 
+  Fehler: [('DE_SUBJECT_VERB_AGREEMENT', 'sind', ['ist'])] 
+  Satz:   Ein sauberer Filter und ein sauber funktionierender Vergaser sind entscheidend für einen reibungslosen Start im nächsten Frühjahr. 
+  Modell: Ein sauberer Filter und ein sauber funktionierender Vergaser ist entscheidend für einen reibungslosen Start im nächsten Frühjahr. 
+
+=== Nr. 1591 | anderes Wort statt Endung (ist -> sind) 
+  Fehler: [('DE_SUBJECT_VERB_AGREEMENT', 'ist', ['sind'])] 
+  Satz:   Eine Garage oder ein Schuppen ist ideal, um Frost und Feuchtigkeit zu vermeiden. 
+  Modell: Eine Garage oder ein Schuppen sind ideal, um Frost und Feuchtigkeit zu vermeiden. 
+
+=== Nr. 1598 | unveraendert 
+  Fehler: [('DE_AGREEMENT', 'diese zu reduzierten Preisen', ['diesem zu reduzierten Preisen', 'diese zu reduzierten Preise', 'diesen zu reduzierten Preisen'])] 
+  Satz:   Diese Plattform verbindet Einzelhändler, die am Ende des Tages noch überschüssige Lebensmittel haben, mit Verbrauchern, die diese zu reduzierten Preisen erwerben können. 
+  Modell: Diese Plattform verbindet Einzelhändler, die am Ende des Tages noch überschüssige Lebensmittel haben, mit Verbrauchern, die diese zu reduzierten Preisen erwerben können. 
+
+=== Nr. 1615 | Laenge weicht ab 
+  Fehler: [('DE_AGREEMENT', 'das überschüssige Feuchtigkeit', ['die überschüssige Feuchtigkeit'])] 
+  Satz:   Für besonders feuchte Kuchen oder Gebäck, das ansonsten matschig wird, kann man das Stück auf Küchenpapier legen, bevor man es verschließt – das überschüssige Feuchtigkeit aufnimmt. 
+  Modell: Für besonders feuchte Kuchen oder Gebäck, das ansonsten matschig wird, kann man das Stück auf Küchenpapier legen, bevor man es verschließt – das überschüssige **die überschüssige Feuchtigkeit** aufnimmt. 
+
+=== Nr. 1642 | Aenderung ausserhalb der Fehlerstelle 
+  Fehler: [('DE_AGREEMENT', 'die Reifendruck', ['die Reifendrucke', 'die Reifendrucks', 'der Reifendruck', 'den Reifendruck'])] 
+  Satz:   Auch die Reifendruck spielt eine Rolle – richtig aufgepumpt reduzieren sie den Rollwiderstand und somit den Energiebedarf. 
+  Modell: Auch der Reifendruck spielt eine Rolle – richtig aufgepumpt reduziert er den Rollwiderstand und somit den Energiebedarf. 
+
+=== Nr. 1653 | Wortzahl geaendert 
+  Fehler: [('DE_AGREEMENT', 'Die flüssige Kältemittel', ['Die flüssigen Kältemittel', 'Das flüssige Kältemittel'])] 
+  Satz:   Drosselung: Die flüssige Kältemittel wird dann durch eine enge Öffnung (das Expansionsventil) gepresst. 
+  Modell: Das flüssige Kältemittel wird dann durch eine enge Öffnung (das Expansionsventil) gepresst. 
+
+=== Nr. 1771 | unveraendert 
+  Fehler: [('DE_AGREEMENT', 'viele Italiener Englisch', ['vieles Italiener Englisch', 'vielem Italiener Englisch'])] 
+  Satz:   Für Sprachbarrieren, obwohl viele Italiener Englisch sprechen, kann ein kleines Italienisch-Wörterbuch oder eine Übersetzungs-App die Kommunikation erleichtern und das Erlebnis bereichern. 
+  Modell: Für Sprachbarrieren, obwohl viele Italiener Englisch sprechen, kann ein kleines Italienisch-Wörterbuch oder eine Übersetzungs-App die Kommunikation erleichtern und das Erlebnis bereichern. 
+
+=== Nr. 1772 | Wortzahl geaendert 
+  Fehler: [('DE_AGREEMENT', 'das Käsekuchen-Pasta', ['die Käsekuchenpasta', 'der Käsekuchenpasta', 'den Käsekuchenpasta', 'die Käsekuchenpasten'])] 
+  Satz:   Eine leckere und vielseitige vegetarische Hauptspeise ist das Käsekuchen-Pasta. 
+  Modell: Eine leckere und vielseitige vegetarische Hauptspeise ist die Käsekuchenpasta. 
+
+=== Nr. 1837 | unveraendert 
+  Fehler: [('DE_AGREEMENT', 'des Duden', ['der Duden', 'den Duden', 'dem Duden', 'des Dudens'])] 
+  Satz:   Die korrekte Schreibweise lautet "E-Mail" mit großem "E" und Bindestrich, gemäß den Empfehlungen des Duden, Wahrig und des amtlichen Wörterverzeichnisses der reformierten deutschen Rechtschreibung. 
+  Modell: Die korrekte Schreibweise lautet "E-Mail" mit großem "E" und Bindestrich, gemäß den Empfehlungen des Duden, Wahrig und des amtlichen Wörterverzeichnisses der reformierten deutschen Rechtschreibung. 
+
+=== Nr. 1901 | Wortzahl geaendert 
+  Fehler: [('DE_AGREEMENT', 'der Photoeffekt-Experiment', ['der Photoeffektexperimente'])] 
+  Satz:   Gleichzeitig kann Licht in der Photoeffekt-Experiment nachgewiesen werden, wo es sich als diskrete Energiepakete, sogenannte Photonen, verhält, die Elektronen aus einer Oberfläche lösen. 
+  Modell: Gleichzeitig kann Licht im Photoeffekt-Experiment nachgewiesen werden, wo es sich als diskrete Energiepakete, sogenannte Photonen, verhält, die Elektronen aus einer Oberfläche lösen. 
+
+=== Nr. 2013 | unveraendert 
+  Fehler: [('DE_AGREEMENT', 'diese zu bestimmten Preisen', ['diesem zu bestimmten Preisen', 'diese zu bestimmten Preise', 'diesen zu bestimmten Preisen'])] 
+  Satz:   Anbieter bieten Güter oder Dienstleistungen zu bestimmten Preisen an, während Nachfrager bereit sind, diese zu bestimmten Preisen zu erwerben. 
+  Modell: Anbieter bieten Güter oder Dienstleistungen zu bestimmten Preisen an, während Nachfrager bereit sind, diese zu bestimmten Preisen zu erwerben. 
+
+=== Nr. 2057 | Wortzahl geaendert 
+  Fehler: [('DE_AGREEMENT', 'einen anderen Verpflichtung', ['einer anderen Verpflichtung'])] 
+  Satz:   ich an diesem Tag bereits einen anderen Verpflichtung gegenüber [Person/Firma] habe, oder ich mich erholen muss, nachdem ich die ganze Woche sehr geschäftig war]. 
+  Modell: ich an diesem Tag bereits einer anderen Verpflichtung gegenüber [Person/Firma] habe, oder ich mich erholen muss, nachdem ich die ganze Woche sehr geschäftig war] 
+
+=== Nr. 2100 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Am Montag, den 7. 
+  Modell: Am Montag, dem 7. 
+
+=== Nr. 2101 | LanguageTool findet weiter Fehler (vorher 0/0, nachher 0/0) 
+  Fehler: [('DEN_DEM', 'den', ['dem'])] 
+  Satz:   Morgen, am Dienstag, den 8. 
+  Modell: Morgen, am Dienstag, dem 8. 
+
+=== Nr. 2130 | anderes Wort statt Endung (sind -> ist) 
+  Fehler: [('DE_SUBJECT_VERB_AGREEMENT', 'sind', ['ist'])] 
+  Satz:   Die Umsetzung erneuerbarer Energien ist mit einer Reihe von Herausforderungen verbunden, die sowohl technischer als auch wirtschaftlicher und politischer Natur sind. 
+  Modell: Die Umsetzung erneuerbarer Energien ist mit einer Reihe von Herausforderungen verbunden, die sowohl technischer als auch wirtschaftlicher und politischer Natur ist. 
+
+=== Nr. 2159 | unveraendert 
+  Fehler: [('DE_AGREEMENT', 'Den Omelett', ['Dem Omelett', 'Den Omeletts', 'Das Omelett'])] 
+  Satz:   Den Omelett noch etwa 30 Sekunden liegen lassen, damit er durchziehen kann, dann auf eine Platte wenden. 
+  Modell: Den Omelett noch etwa 30 Sekunden liegen lassen, damit er durchziehen kann, dann auf eine Platte wenden. 
+
+=== Nr. 2210 | Wortzahl geaendert 
+  Fehler: [('DE_AGREEMENT', 'die Sparen', ['das Sparen'])] 
+  Satz:   Es ist weniger für den täglichen Zahlungsverkehr gedacht, sondern vielmehr für die Sparen und Vermehrung von Kapital über einen längeren Zeitraum. 
+  Modell: Es ist weniger für den täglichen Zahlungsverkehr gedacht, sondern vielmehr für das Sparen und die Vermehrung von Kapital über einen längeren Zeitraum. 
+
+=== Nr. 2242 | Aenderung ausserhalb der Fehlerstelle 
+  Fehler: [('DE_AGREEMENT', 'eine sogenannte p-n-Übergang', ['ein sogenannter p-n-Übergang', 'einen sogenannten p-n-Übergang', 'einem sogenannten p-n-Übergang'])] 
+  Satz:   An der Grenzfläche zwischen diesen beiden Schichten entsteht eine sogenannte p-n-Übergang, an der sich ein elektrisches Feld aufbaut. 
+  Modell: An der Grenzfläche zwischen diesen beiden Schichten entsteht ein sogenannter p-n-Übergang, an dem sich ein elektrisches Feld aufbaut. 
+
+=== Nr. 2284 | Aenderung ausserhalb der Fehlerstelle 
+  Fehler: [('DE_AGREEMENT', 'die globale Meeresströmungen', ['die globalen Meeresströmungen', 'die globale Meeresströmung'])] 
+  Satz:   Der Klimawandel beeinflusst die globale Meeresströmungen auf vielfältige und komplexe Weise, insbesondere die thermohaline Zirkulation, die oft als das „globale Förderband“ bezeichnet wird. 
+  Modell: Der Klimawandel beeinflusst die globalen Meeresströmungen auf vielfältige und komplexe Weisen, insbesondere die thermohaline Zirkulation, die oft als das „globale Förderband“ bezeichnet wird. 
+
+=== Nr. 2230 | Wortzahl geaendert 
+  Fehler: [('DE_AGREEMENT', 'einer niedrigen U-Wert', ['einem niedrigen U-Wert'])] 
+  Satz:   - Fenster: Dreifachverglasung oder spezielle Isoliergläser mit einer niedrigen U-Wert (Wärmedurchgangskoeffizient) reduzieren den Wärmeverlust erheblich. 
+  Modell: Fenster: Dreifachverglasung oder spezielle Isoliergläser mit einem niedrigen U-Wert (Wärmedurchgangskoeffizient) reduzieren den Wärmeverlust erheblich. 
+
+=== Nr. 2330 | Wortzahl geaendert 
+  Fehler: [('DE_AGREEMENT', 'ein leichter Schicht Schutzlack', ['ein leichter Schichtschutzlack', 'ein leichter Schicht-Schutzlack'])] 
+  Satz:   Kunststoff- und Poly-Rattanmöbel sind in der Regel schon wetterbeständig, aber ein leichter Schicht Schutzlack kann zusätzlichen Halt geben. 
+  Modell: Kunststoff- und Poly-Rattanmöbel sind in der Regel schon wetterbeständig, aber ein leichter Schicht-Schutzlack kann zusätzlichen Halt geben. 
+

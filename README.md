@@ -1,0 +1,100 @@
+# Kassandra
+
+Ein lokaler E-Mail-Assistent. Kassandra beantwortet Mails von erlaubten Absendern mit einem Sprachmodell auf dem
+eigenen Server und erinnert sich über einzelne Gespräche hinaus.
+
+## Die Idee: eine Begleitkarte
+
+Sprachmodelle können sich nur auf eine Sache gut konzentrieren. Also wird die Arbeit aufgeteilt, wie in der Produktion:
+Wer Arbeitsumfänge verkleinert und verteilt, macht weniger Fehler.
+
+Das ginge auch in einem einzigen großen Prompt, und moderne Modelle verstecken es in ihrem Denkprozess. Kassandra macht
+es sichtbar. Jede Anfrage bekommt eine Begleitkarte, ein JSON-Formular. An jeder Station erledigt das Modell oder ein
+Stück Code eine kleine Aufgabe und quittiert sie auf der Karte. Am Ende entsteht aus den gelieferten Informationen das
+fertige Produkt: die Antwort.
+
+| Station | Aufgabe |
+| --- | --- |
+| Analyse | Worum geht es, und welche Werkzeuge werden gebraucht? |
+| Werkzeuge | Rechnen, Kalender, Wetter, Zeitkonto und andere; gerechnet wird im Code |
+| Nachschlagen | Wikipedia und Wiktionary, ohne Internet |
+| Gedächtnis | Was wurde früher schon besprochen? |
+| Antwort | Aus dem geprüften Material einen Text formulieren |
+| Prüfung | Grammatik und Form |
+
+Geht etwas schief, zeigt die Karte, an welcher Station. Dann wird diese eine Station verbessert und nicht das Ganze.
+
+Konzept, Grundsätze und Messungen stehen in [`docs/`](docs/), alle Sonderregeln in [`regeln.toml`](regeln.toml).
+
+## Voraussetzungen
+
+- Python 3.11 oder neuer
+- Ein Sprachmodell-Server mit OpenAI-kompatibler Schnittstelle (llama.cpp `llama-server` mit `--jinja`, oder vLLM)
+- Ein Embedding-Dienst (BGE-M3) und ein Reranker mit OpenAI-/vLLM-kompatibler Schnittstelle
+- Ein Mail-Konto mit IMAP und SMTP
+
+## Einrichten
+
+Der Projektordner bleibt reiner Code: Die Python-Umgebung legt uv in seinem eigenen Verzeichnis an,
+Config und Daten liegen an den üblichen Orten im Home-Verzeichnis.
+
+```bash
+uv tool install --editable /pfad/zu/kolibri     # stellt den Befehl "kassandra" bereit
+mkdir -p ~/.config/kassandra
+cp kassandra.beispiel.toml ~/.config/kassandra/kassandra.toml
+cp geheim.beispiel.toml    ~/.config/kassandra/geheim.toml && chmod 600 ~/.config/kassandra/geheim.toml
+# beide Dateien anpassen, dann:
+kassandra pruefen
+```
+
+Für das Nachschlagen mit `/kiwix!` (Wikipedia als ZIM-Datei) kommen drei Pakete dazu – im venv des Dienstes:
+`pip install -e '/pfad/zu/kolibri[kiwix]'` (libzim, beautifulsoup4, tokenizers), dazu `[wiki]` in der Config.
+
+Freie Tage und Dienst erkennt Kassandra im Kalender an Stichworten in Titel und Notiz. Zum Anpassen
+`cp kalender-stichworte.beispiel.txt ~/.config/kassandra/kalender-stichworte.txt` und die Datei bearbeiten; Änderungen
+gelten sofort. `kassandra pruefen` zeigt, welche Einträge wie eingeteilt werden.
+
+Überstunden rechnet Kassandra aus Kontostand und Schichten aus. Dafür `cp zeitkonto.beispiel.txt ~/.config/kassandra/zeitkonto.txt`
+und Wochenstunden und Kontostand eintragen; auch hier gelten Änderungen sofort.
+
+`kassandra wochenmail` zeigt, was Kassandra am Sonntag über die nächste Woche schreiben würde. Verschickt wird erst mit
+`aktiv = true` unter `[wochenmail]`, und nur, wenn etwas ansteht.
+
+`kassandra regeln` zeigt alle Sonderregeln (`regeln.toml`): was sie tun, warum es sie gibt und wie oft sie gegriffen haben.
+Mit `--kurz` nur eine Zeile je Regel.
+
+Durch `--editable` greifen Änderungen am Code sofort, ohne neue Installation.
+
+| Was | Standardort | Ändern mit |
+| --- | --- | --- |
+| Config, Geheimnisse | `~/.config/kassandra/` | `--config /pfad/kassandra.toml` oder `KASSANDRA_CONFIG` |
+| Daten (Datenbank, Mitschnitte, Protokolle) | `~/.local/share/kassandra/` | `[dienst] datenordner` |
+
+`kassandra pruefen` testet die Konfiguration, jeden Dienst und auch, ob JSON-Schema, Tool-Aufrufe und
+das Ein- und Ausschalten des Denkens beim Sprachmodell wirklich funktionieren. `--ohne-mail` überspringt
+die IMAP/SMTP-Anmeldung.
+
+## Als Dienst
+
+```bash
+kassandra dienst          # von Hand: wartet auf Mails und beantwortet sie (Strg+C beendet)
+```
+
+Dauerhaft als systemd-Benutzerdienst: Anleitung oben in `deploy/kassandra.service`. Je beantworteter Mail
+liegt das ganze Formular als JSON unter `~/.local/share/kassandra/mitschnitte/` – damit lässt sich jede Antwort
+nachvollziehen.
+
+Zum Ausprobieren ohne Mail: `kassandra frage "…"` (mit `--gespraech NAME` samt Gedächtnis) und
+`kassandra frage --fragen pruefstand/fragen/benchmark.md` für einen ganzen Fragenkatalog.
+
+## Für Entwicklung
+
+```bash
+uv venv /tmp/kassandra-test && uv pip install -p /tmp/kassandra-test/bin/python -e '/pfad/zu/kolibri[test]'
+cd /pfad/zu/kolibri && /tmp/kassandra-test/bin/python -m pytest -p no:cacheprovider
+```
+
+Die Tests laufen gegen nachgebaute Dienste (`tests/attrappen.py`), ohne echte Modelle.
+
+Vor jedem `git push` prüft ein Türsteher, ob Persönliches dabei ist (Wohnort, Mailadressen, Passwörter). Einrichten: Anleitung oben
+in `deploy/git-hooks/pre-push`. Private Notizen gehören nach `notizen/`, das nicht in Git liegt.

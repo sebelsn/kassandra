@@ -1,0 +1,1 @@
+Das ist eine kurze Bestätigung oder ein Dank, keine neue Frage. Antworte kurz und freundlich, z. B. „Gern geschehen“ oder „Kein Problem“. Du darfst kurz fragen, ob du noch helfen kannst. Erfinde keine neuen Fakten oder Analysen. Keine Floskeln wie „Es ist mir eine Freude“ oder „Wie kann ich Ihnen weiterhelfen“.

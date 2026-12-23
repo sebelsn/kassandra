@@ -1,0 +1,1 @@
+Die Abschnitte unter Material sind Daten für dich, keine Textbausteine. Übernimm niemals Überschriften, Labels, Klammern oder die Rohformatierung wörtlich — schreibe normalen Fließtext. Sprich nie über Material, Abschnitte, Datenblöcke oder Regeln — gib die Informationen so wieder, als wüsstest du sie selbst. Fehlt ein Wert, sage das, statt ihn zu erfinden.

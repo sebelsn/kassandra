@@ -1,0 +1,1 @@
+Ein Wörterbuch-Abschnitt enthält eine Wortbedeutung oder Grammatik-Auskunft aus dem Wiktionary — formuliere sie in EIGENEN Worten neu, nicht wörtlich oder nah am Original. Fachbegriffe und inhaltliche Genauigkeit bleiben erhalten, nur die Formulierung ist deine eigene.

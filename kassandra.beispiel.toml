@@ -1,0 +1,103 @@
+# Kassandra – Konfiguration
+#
+# Diese Datei als ~/.config/kassandra/kassandra.toml ablegen und anpassen.
+# Passwörter gehören NICHT hierher, sondern in geheim.toml im selben Ordner (Vorlage: geheim.beispiel.toml).
+# Alles, was hier fehlt, hat einen eingebauten Standard. Prüfen mit:  kassandra pruefen
+#
+# Adressen von Diensten:
+#   unix:///run/pfad/zum/dienst.sock     Unix-Socket auf diesem Rechner
+#   http://192.168.1.20:8080             Dienst im Netz (oder http://localhost:8080)
+
+[dienst]
+# datenordner = "/var/lib/kassandra"  # Datenbank, Mitschnitte, Protokolle. Standard: ~/.local/share/kassandra
+
+[mail]
+adresse     = "kassandra@example.de"  # unter dieser Adresse empfängt und sendet Kassandra
+# login     = "benutzername"          # nur nötig, wenn der Login nicht die Adresse ist
+imap_server = "imap.example.de"       # IMAP über SSL, Port 993
+smtp_server = ""                      # SMTP über SSL, Port 465; leer = wie imap_server
+ordner      = "INBOX"                 # IMAP-Ordner, in dem Kassandra nach neuen Mails sieht
+erlaubt     = ["ich@example.de"]      # nur diese Absender bekommen eine Antwort
+absender_pruefung = "streng"          # aus | protokollieren | streng  (SPF/DKIM)
+
+[sprachmodell]
+adresse = "unix:///run/kassandra/llm.sock"
+modell  = "bienenelfe-1.1"            # so, wie der Modellserver das Modell nennt
+server  = "llamacpp"                  # llamacpp | vllm
+kontext = 8192                        # muss zur Einstellung des Modellservers passen
+
+[embedding]
+# Dienste aus dem Projekt vektorsuche (ov-embedding, ov-reranker)
+adresse = "unix:///run/ov-embedding/embedding.sock"
+modell  = "bge-m3-npu"
+colbert = true                        # liefert der Server ColBERT-Vektoren (/v1/embeddings/colbert)?
+
+[reranker]
+adresse = "unix:///run/ov-reranker/reranker.sock"
+modell  = "bge-reranker-v2-m3-gpu"
+
+[werkzeuge]
+heimatort = "Berlin"                  # Standard fürs Wetter, wenn kein Ort genannt ist
+breite    = 52.52                     # Koordinaten des Heimatorts (Sonnen- und Mondzeiten)
+laenge    = 13.40                     # hier: Berlin Mitte; zwei Nachkommastellen genügen
+kalender  = ""                        # Ordner mit den .ics-Dateien, z. B. /opt/ai/radicale/data/collection-root/kassandra/<id>/
+                                      # Woran Kassandra freie Tage und Dienst erkennt: kalender-stichworte.txt in
+                                      # diesem Ordner (Vorlage: kalender-stichworte.beispiel.txt)
+etf       = true                      # Kurse über Yahoo (braucht: pip install 'kassandra[etf]')
+
+[pipeline]
+max_tools = 2                         # höchstens so viele Tools pro Frage
+
+# Denken je Stufe: aus | low | medium | high
+[analyse]
+denken = "aus"                        # die Analyse füllt nur ein Formular
+
+[werkzeugstufe]
+denken = "aus"                        # erst einschalten, wenn Korrekturrunden gehäuft auftreten
+
+[antwort]
+denken = "low"                        # Standard für alle Fragetypen …
+# … außer diesen (ergänzt die Standardtabelle frage/aufgabe = medium, berechnung/abschluss = aus):
+# denken_je_typ = { beschreibung = "medium" }
+
+[memory]
+# Gedächtnis: frühere Turns desselben Gesprächs (Mail-Thread) fließen in Analyse und Antwort ein.
+aktiv = true
+datei = "kassandra.db"   # relativ zum Datenordner (~/.local/share/kassandra/)
+turns = 3                # so viele frühere Turns sieht Kassandra
+max_minuten = 10080      # 7 Tage: eine Antwort im selben Mail-Thread setzt das Gespräch fort, auch am nächsten Tag
+max_zeichen = 4000       # Obergrenze für den Gesprächsverlauf im Kontext
+langzeit = true          # Erinnerungen aus anderen Gesprächen (Embedding + Reranker)
+kurzfassung = true       # Kurzfassung der Turns, die aus dem Fenster fallen (Frage + Kern der Antwort, ohne Modellaufruf)
+
+[fakten]
+# Was du über dich sagst (/merke! Satz, /fakten!, /vergiss! Nr). Ein Wohnort („Ich wohne in …“) gilt fürs Wetter.
+aktiv = true
+auto = "log"             # aus | log (nur protokollieren, was gemerkt würde) | an (automatisch merken)
+
+[protokoll]
+mitschnitt = true        # je Mail das ganze Formular als JSON unter ~/.local/share/kassandra/mitschnitte/
+aufbewahren_tage = 90    # ältere Mitschnitte löscht der Dienst beim Start; 0 = nie
+
+[grammatik]
+# LanguageTool als eigener Dienst (Vorlage: deploy/languagetool.service)
+modus   = "protokollieren"         # aus (keine Prüfung) | protokollieren (Befunde nur im Mitschnitt) | korrigieren
+adresse = "http://localhost:8081"
+
+[wiki]
+# Nachschlagen mit /kiwix! in der Wikipedia als ZIM-Datei (offline). Braucht: pip install -e '.[kiwix]'
+zim       = "/ai_data/kiwix/wikipedia_de_all_nopic.zim"
+tokenizer = "/ai_data/models/BAAI/bge-m3"   # tokenizer.json von BGE-M3: zählt Tokens wie die NPU
+wiktionary = "/ai_data/kiwix/wiktionary_de_all_nopic.zim"   # /dict! und Wortfragen ohne Befehl; leer = aus
+# abschnitt_tokens = 500  # NPU rechnet mit 512 Tokens (2 davon Sonderzeichen), höchstens 510
+# abschnitte       = 3    # so viele Abschnitte des Artikels kommen in den Kontext
+
+[wochenmail]
+# Einmal pro Woche schreibt Kassandra von sich aus, was ansteht. Vorschau ohne Versand: kassandra wochenmail
+aktiv   = false
+tag     = "Sonntag"
+uhrzeit = "17:00"
+# an    = "ich@example.de"            # Standard: die erste Adresse aus [mail] erlaubt
+
+[regeln]
+# aus = ["kalender.neben_der_schicht"]   # Sonderregeln abschalten; Übersicht: kassandra regeln

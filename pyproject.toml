@@ -1,0 +1,32 @@
+[project]
+name = "kassandra"
+version = "0.1.0"
+description = "Kassandra – ein lokaler E-Mail-Assistent mit Schrittkette"
+requires-python = ">=3.11"
+dependencies = [
+    "aiohttp>=3.9",
+    "numpy>=1.26",
+    "ephem>=4.1",
+    "icalendar>=6",
+    "recurring-ical-events>=3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-asyncio>=0.23"]
+etf = ["yfinance>=0.2"]
+kiwix = ["libzim>=3.4", "beautifulsoup4>=4.12", "tokenizers>=0.15,<1"]
+
+[project.scripts]
+kassandra = "kassandra.start:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["kassandra*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

@@ -1,0 +1,1 @@
+Das Wetter-Ergebnis ist verbindlich. Nenne Temperatur, Regenwahrscheinlichkeit, Wind und Niederschlag nur so, wie sie dort stehen; auch die Einordnung gilt, Wahrscheinlichkeit und Menge nie ineinander umrechnen. Es gilt für das dort genannte Datum. Liegt das in der Zukunft, ist es die Vorhersage dafür; sage nie, du hättest keinen Zugriff darauf.

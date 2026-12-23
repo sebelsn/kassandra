@@ -1,0 +1,15 @@
+# Zeitkonto: Daraus rechnet Kassandra aus, wann genug Überstunden für einen freien Tag zusammen sind.
+#
+# Ablegen als ~/.config/kassandra/zeitkonto.txt. Änderungen gelten sofort, ein Neustart ist nicht nötig.
+# Die Schichten kommen aus dem Kalender; an der Notiz „Netto: 8h05“ erkennt Kassandra die Dauer.
+
+Wochenstunden: 35
+Arbeitstage: 5
+
+# Kontostand am Ende eines Tages. Ab und zu mit der Abrechnung abgleichen, dann schleppt sich kein Fehler mit.
+# Hinter „Stand:“ gehören nur die Stunden und das Datum, sonst nichts. Ein ungefährer Wert genügt für den Anfang.
+# Beispiel mit 12 Stunden 30 Minuten im Plus:
+#     Stand: 12:30 am 22.12.2026
+# Beispiel mit 3 Stunden 15 Minuten im Minus:
+#     Stand: -3:15 am 22.12.2026
+Stand:

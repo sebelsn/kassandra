@@ -1,0 +1,42 @@
+
+[B] Nr.5  UEBERNOMMEN
+  Fehler:    [('ein Protonengradienten', ['ein Protonengradient', 'einen Protonengradienten', 'einem Protonengradienten', 'eines Protonengradienten'])]
+  vorher:    Dieser Prozess erzeugt ein Protonengradienten, der zur Synthese von ATP (Adenosintriphosphat) führt, der universellen Energiewährung der Zelle.
+  Modell:    Dieser Prozess erzeugt einen Protonengradienten, der zur Synthese von ATP (Adenosintriphosphat) führt, der universellen Energiewährung der Zelle.
+
+[B] Nr.22  UEBERNOMMEN
+  Fehler:    [('Diese Magma', ['Dies Magma', 'Dieses Magma', 'Diesem Magma', 'Diese Magmen'])]
+  vorher:    Diese Magma sammelt sich in großen Magmakammern in Tiefen von etwa 2 bis 50 Kilometern.
+  Modell:    Dieses Magma sammelt sich in großen Magmakammern in Tiefen von etwa 2 bis 50 Kilometern.
+
+[B] Nr.99  VERWORFEN unveraendert
+  Fehler:    [('einem wirklich Freude', ['eine wirklich Freude', 'einer wirklich Freude'])]
+  vorher:    Manchmal hilft es, bewusst eine Pause einzulegen und darüber nachzudenken, was einem wirklich Freude bereiten könnte.
+  Modell:    Manchmal hilft es, bewusst eine Pause einzulegen und darüber nachzudenken, was einem wirklich Freude bereiten könnte.
+
+[B] Nr.208  UEBERNOMMEN
+  Fehler:    [('den komplexen Zusammenspiel', ['das komplexe Zusammenspiel', 'die komplexen Zusammenspiele'])]
+  vorher:    Zusammengefasst entstehen Wolken durch den komplexen Zusammenspiel von Verdunstung, Luftaufstieg, Abkühlung bis zum Taupunkt und anschließender Kondensation an Kondensationskernen.
+  Modell:    Zusammengefasst entstehen Wolken durch das komplexe Zusammenspiel von Verdunstung, Luftaufstieg, Abkühlung bis zum Taupunkt und anschließender Kondensation an Kondensationskernen.
+
+[C] Nr.154  UEBERNOMMEN
+  Fehler:    [('einem Fußstütze', ['eine Fußstütze', 'einer Fußstütze'])]
+  vorher:    Die Oberschenkel sollten parallel zum Boden liegen, und die Füße sollten flach auf dem Boden oder einem Fußstütze ruhen.
+  Modell:    Die Oberschenkel sollten parallel zum Boden liegen, und die Füße sollten flach auf dem Boden oder einer Fußstütze ruhen.
+
+[D] Nr.22  UEBERNOMMEN
+  Fehler:    [('seinen geringeren Dichte', ['seine geringere Dichte', 'seine geringeren Dichten'])]
+  vorher:    Diese Eruptionen entstehen, weil sich unter der Erdkruste große Mengen an Magma sammeln, das durch seinen geringeren Dichte im Vergleich zu dem umgebenden festen Gestein aufsteigt.
+  Modell:    Diese Eruptionen entstehen, weil sich unter der Erdkruste große Mengen an Magma sammeln, das durch seine geringere Dichte im Vergleich zu dem umgebenden festen Gestein aufsteigt.
+
+[D] Nr.89  VERWORFEN Wortzahl geaendert
+  Fehler:    [('das Produzenten', ['des Produzenten', 'den Produzenten', 'dem Produzenten', 'die Produzenten'])]
+  vorher:    Hier wirkt das Gesetz des Angebots: Steigt der Preis, motiviert das Produzenten, mehr herzustellen und anzubieten, weil sie höhere Gewinne erwarten.
+  Modell:    Hier wirkt das Gesetz des Angebots: Steigt der Preis, motiviert das die Produzenten, mehr herzustellen und anzubieten, weil sie höhere Gewinne erwarten.
+
+[D] Nr.154  UEBERNOMMEN
+  Fehler:    [('einem Fußstützenauflage', ['eine Fußstützenauflage', 'einer Fußstützenauflage'])]
+  vorher:    Die Füße sollten flach auf dem Boden stehen oder auf einem Fußstützenauflage ruhen.
+  Modell:    Die Füße sollten flach auf dem Boden stehen oder auf einer Fußstützenauflage ruhen.
+
+80 Texte geprueft, 8 Saetze ans Modell, 6 uebernommen.

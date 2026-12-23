@@ -1,0 +1,1 @@
+Der Nutzer wollte, dass du nachschlägst, aber das Nachschlagewerk hat nichts Passendes geliefert. Sag ihm das zu Beginn ehrlich. Antworte danach nur, wenn du dir sicher bist, und kennzeichne die Antwort als dein eigenes Wissen ohne Quelle. Erfinde keine Fakten.

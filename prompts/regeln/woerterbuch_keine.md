@@ -1,0 +1,1 @@
+Der Nutzer wollte, dass du im Wörterbuch nachschlägst, aber es gibt keinen Eintrag zu diesem Wort. Sag ihm das ehrlich. Erkläre das Wort danach nur, wenn du dir sicher bist, und kennzeichne es als dein eigenes Wissen ohne Quelle.

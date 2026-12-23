@@ -1,0 +1,27 @@
+# LanguageTool-Server für Kassandras Grammatikprüfung (systemd, Systemdienst).
+#
+# LanguageTool liegt von der alten Pipeline meist schon hier (language_tool_python hat es heruntergeladen):
+#   ls ~/.cache/language_tool_python/          → z. B. LanguageTool-6.5/languagetool-server.jar
+# Sonst: https://languagetool.org/download/ → LanguageTool-stable.zip entpacken. Java (ab 17) wird gebraucht.
+#
+# BENUTZER und Pfade unten anpassen, dann:
+#   sudo cp deploy/languagetool.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now languagetool
+#   curl -s -d "language=de-DE&text=Ich habe einen Häuser." http://localhost:8081/v2/check | head -c 300
+#
+# Ohne --public lauscht der Server nur auf localhost. In Kassandra: [grammatik] adresse = "http://localhost:8081".
+
+[Unit]
+Description=LanguageTool-Server (Grammatikprüfung für Kassandra)
+After=network.target
+
+[Service]
+Type=simple
+User=BENUTZER
+WorkingDirectory=/home/BENUTZER/.cache/language_tool_python/LanguageTool-6.5
+ExecStart=/usr/bin/java -Xms256m -Xmx1g -cp languagetool-server.jar org.languagetool.server.HTTPServer --port 8081
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

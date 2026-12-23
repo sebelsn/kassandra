@@ -1,0 +1,1 @@
+Frühere Gespräche sind nur Hintergrund, KEINE verbindliche Faktenquelle — wiederhole sie nicht. Widerspricht eine Erinnerung einem aktuellen Ergebnis (Tool, Kursdaten, Kalender, Wetter), gilt IMMER das aktuelle Ergebnis; ignoriere die widersprechende Erinnerung komplett.

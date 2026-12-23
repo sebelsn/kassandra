@@ -1,0 +1,65 @@
+Basis: 80 Zeilen, LoRA: 80 Zeilen, gepaart nach Fragetext: 80
+
+                                   Basis          LoRA
+Fragen                                80            80
+Pipeline-Fehler                        0             0
+Analyse fehlgeschlagen              0/80          3/80
+Router-Eingriffe                      26            25
+Fragen mit Tools-Stufe                28            25
+Tools-Runden gesamt                   29            26
+  davon ohne Aufruf                    0             0
+  Wiederholung nach Fehler             1             1
+Aufrufe                               29            26
+  Argumente unveraendert           23/29         21/26
+Ergebnisse Fehler/niedrig              0             1
+Antwort abgebrochen                    0             0
+Wiederholungswaechter                  0             0
+
+Analyse fehlgeschlagen bei LoRA: 3
+  [json_decode] 'Ich freue mich auf das Wochenende.'
+  [json_decode] 'Ich bin gestresst von der Arbeit.'
+  [json_decode] 'Wie viele Liter sind 3,5 Gallonen?'
+
+Fragen mit anderer Tool-Auswahl oder anderem Analysetyp: 14 von 80
+  'Wer war Kleopatra?'
+    Basis: typ=faktenfrage, tools=[]
+    LoRA: typ=beschreibung, tools=[]
+  'Was ist das Grundgesetz?'
+    Basis: typ=faktenfrage, tools=[]
+    LoRA: typ=beschreibung, tools=[]
+  'Ich freue mich auf das Wochenende.'
+    Basis: typ=bewertung, tools=[]
+    LoRA: typ=None, tools=[]
+  'Was machst du gerade?'
+    Basis: typ=faktenfrage, tools=[]
+    LoRA: typ=beschreibung, tools=[]
+  'Ich bin gestresst von der Arbeit.'
+    Basis: typ=bewertung, tools=[]
+    LoRA: typ=None, tools=[]
+  'Hast du Hobbys?'
+    Basis: typ=beschreibung, tools=[]
+    LoRA: typ=frage, tools=[]
+  'Gibt es den auch in groß?'
+    Basis: typ=faktenfrage, tools=[]
+    LoRA: typ=beschreibung, tools=[]
+  'Wie viele Liter sind 3,5 Gallonen?'
+    Basis: typ=berechnung, tools=['execute_python']
+    LoRA: typ=None, tools=[]
+  'Brauche ich morgen in Leipzig einen Regenschirm?'
+    Basis: typ=faktenfrage, tools=['weather']
+    LoRA: typ=faktenfrage, tools=[]
+  'Wie kalt wird es heute Nacht in Stuttgart?'
+    Basis: typ=faktenfrage, tools=['weather']
+    LoRA: typ=faktenfrage, tools=[]
+  'Wann geht morgen die Sonne auf?'
+    Basis: typ=faktenfrage, tools=['astro']
+    LoRA: typ=berechnung, tools=['astro']
+  'Wer gewinnt die nächste Bundestagswahl?'
+    Basis: typ=faktenfrage, tools=[]
+    LoRA: typ=beschreibung, tools=[]
+  'qwertz 999 hallo'
+    Basis: typ=abschluss, tools=[]
+    LoRA: typ=bewertung, tools=[]
+  'Kannst du mir bei einer Übersetzung helfen?'
+    Basis: typ=beschreibung, tools=[]
+    LoRA: typ=frage, tools=[]

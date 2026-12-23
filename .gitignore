@@ -1,0 +1,25 @@
+# Eigene Konfiguration und Geheimnisse (Vorlagen *.beispiel.toml bleiben in Git)
+kassandra.toml
+geheim.toml
+# Laufzeitdaten
+daten/
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+# macOS
+.DS_Store
+._*
+
+# Reste der Netzwerkfreigabe (SMB)
+.smbdelete*
+
+# Mitschnitte und Prüfstandsläufe, falls sie zum Auswerten hierher kopiert werden
+mitschnitte/
+laeufe/
+*.jsonl
+
+# Private Notizen: Messungen mit echten Terminen, Zeiten und Antworten
+notizen/

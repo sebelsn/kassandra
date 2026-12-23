@@ -1,0 +1,36 @@
+# Stichworte für den Kalender: Woran Kassandra erkennt, ob ein Tag frei ist oder Dienst.
+#
+# Ein Stichwort pro Zeile. Verglichen wird mit Titel UND Notiz jedes Termins, Groß- und Kleinschreibung ist egal.
+# Es zählt immer das ganze Wort: „frei“ passt nicht auf „Freitag“. Ein * steht für beliebige Buchstaben:
+# „*schicht“ passt auf Frühschicht und Spätschicht.
+#
+# Steht an einem Tag beides, gilt Dienst. Änderungen gelten sofort, ein Neustart ist nicht nötig.
+
+[frei]
+frei
+Urlaub
+abbummeln
+gesetzlicher Feiertag
+
+[dienst]
+*schicht
+Schulung*
+
+# Tage, die auch OHNE Eintrag frei sind: Wochentage und „Feiertage“ (die gesetzlichen in Brandenburg, sie werden
+# berechnet). Steht an so einem Tag eine Schicht, gilt trotzdem Dienst. Abschnitt leer lassen = keine Regel.
+[immer frei]
+Samstag
+Sonntag
+Feiertage
+
+# Fürs Zeitkonto (zeitkonto.txt): Woran erkennt Kassandra einen freien Tag, der Überstunden kostet?
+[abbummeln]
+*bummel*
+Zeitausgleich
+
+# Samstag, an dem ein freier Brückentag nachgeholt wird: zählt im Zeitkonto wie ein normaler Arbeitstag. Das Wort muss in
+# Titel oder Notiz der Schicht stehen, sonst zählt sie komplett als Überstunden. Der Brückentag selbst zählt null.
+[nachholtag]
+Nachhol*
+Nachhohl*
+nachgeholt

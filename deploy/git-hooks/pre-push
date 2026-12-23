@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Türsteher vor `git push`: bricht ab, wenn neue Commits Persönliches enthalten.
+
+Einrichten, einmal je Kopie des Repositorys:
+  cp nicht-veroeffentlichen.beispiel.txt ~/.config/kassandra/nicht-veroeffentlichen.txt    (und ausfüllen)
+  chmod +x deploy/git-hooks/pre-push && git config core.hooksPath deploy/git-hooks
+
+Geprüft werden hinzugefügte Zeilen, Dateinamen, Commit-Texte und Autoren gegen die Wortliste, dazu die Mailadressen aus
+kassandra.toml und alle Werte aus geheim.toml. Von Hand über den ganzen Stand: python3 deploy/git-hooks/pre-push --alles
+"""
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ORDNER = Path(os.environ.get("KASSANDRA_CONFIG_ORDNER", Path.home() / ".config" / "kassandra"))
+LISTE = ORDNER / "nicht-veroeffentlichen.txt"
+VERBOTENE_PFADE = re.compile(r"(^|/)(kassandra\.toml|geheim\.toml|zeitkonto\.txt|kalender-stichworte\.txt|"
+                             r"nicht-veroeffentlichen\.txt)$|^(notizen|mitschnitte|laeufe|daten)/")
+SCHLUESSEL = "PRIVATE " + "KEY-----"
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", "-c", "core.quotepath=false", *args], check=True, capture_output=True).stdout.decode("utf-8", "replace")
+
+
+def gesucht() -> list[tuple[str, str]]:
+    """(Wort in Kleinschreibung, Anzeige); Geheimnisse werden nie angezeigt."""
+    worte = [z.split("#")[0].strip() for z in LISTE.read_text(encoding="utf-8").splitlines()]
+    funde = [(w.lower(), f"„{w}“") for w in worte if w]
+    if not funde:
+        raise ValueError("Die Liste ist leer.")
+    for datei, muster, name in (("kassandra.toml", r'"([^"\s]+@[^"\s]+)"', "eine Mailadresse aus kassandra.toml"),
+                                ("geheim.toml", r'"([^"]{6,})"|\'([^\']{6,})\'', "ein Wert aus geheim.toml")):
+        pfad = ORDNER / datei
+        for zeile in pfad.read_text(encoding="utf-8").splitlines() if pfad.exists() else []:
+            if not zeile.lstrip().startswith("#"):
+                funde += [("".join(m.groups(default="")).lower(), name) for m in re.finditer(muster, zeile)]
+    return funde + [(SCHLUESSEL.lower(), "ein privater Schlüssel")]
+
+
+def zeilen_eines_commits(sha: str):
+    """(Ort, Text) für Autor, Commit-Text, neue Dateinamen und hinzugefügte Zeilen."""
+    for z in git("show", "-s", "--format=%an%n%ae%n%cn%n%ce%n%B", sha).splitlines():
+        yield "Commit-Text oder Autor", z
+    pfad = ""
+    im_kopf = True
+    for z in git("show", "-m", "--text", "--no-color", "--no-ext-diff", "--no-renames", "-U0", "--format=", sha).splitlines():
+        if z.startswith("diff --git "):
+            im_kopf = True
+        elif im_kopf and z.startswith("+++ "):
+            pfad = z[6:].rstrip("\t") if z != "+++ /dev/null" else ""
+            if pfad:
+                yield pfad, ""
+        elif z.startswith("@@"):
+            im_kopf = False
+        elif not im_kopf and z.startswith("+"):
+            yield pfad, z[1:]
+
+
+def alle_dateien():
+    for pfad in git("ls-files", "-z").split("\0"):
+        if pfad and Path(pfad).is_file():
+            yield pfad, ""
+            for z in Path(pfad).read_text(encoding="utf-8", errors="replace").splitlines():
+                yield pfad, z
+
+
+def pruefen(quelle, worte: list[tuple[str, str]], wo: str = "") -> list[str]:
+    treffer: dict[str, None] = {}
+    for ort, text in quelle:
+        if not text and VERBOTENE_PFADE.search(ort):
+            treffer[f"{wo}{ort}: Diese Datei gehört nicht ins Repository."] = None
+        klein = (text or ort).lower()
+        for wort, anzeige in worte:
+            if wort in klein:
+                treffer[f"{wo}{ort}: enthält {anzeige}"] = None
+    return list(treffer)
+
+
+def neue_commits(remote: str) -> list[str]:
+    neu: dict[str, None] = {}
+    for zeile in sys.stdin:
+        _, lokal, _, _ = zeile.split()
+        if set(lokal) != {"0"}:                      # nur Nullen: Der Zweig wird auf dem Server gelöscht
+            neu.update(dict.fromkeys(git("rev-list", lokal, "--not", f"--remotes={remote}").split()))
+    return list(neu)
+
+
+def main() -> int:
+    try:
+        worte = gesucht()
+    except (OSError, ValueError) as e:
+        print(f"Türsteher: Wortliste nicht brauchbar, deshalb kein Push. {e}\n"
+              f"  cp nicht-veroeffentlichen.beispiel.txt {LISTE}   und ausfüllen", file=sys.stderr)
+        return 1
+    if "--alles" in sys.argv:
+        treffer, umfang = pruefen(alle_dateien(), worte), "alle Dateien"
+    else:
+        commits = neue_commits(sys.argv[1] if len(sys.argv) > 1 else "origin")
+        treffer = [t for sha in commits for t in pruefen(zeilen_eines_commits(sha), worte, f"{sha[:7]} ")]
+        umfang = f"{len(commits)} neue Commits"
+    if treffer:
+        print(f"Türsteher: {len(treffer)} Treffer, {umfang} geprüft." + ("" if "--alles" in sys.argv else " Es wurde nichts hochgeladen."),
+              *treffer[:40], sep="\n  ", file=sys.stderr)
+        return 1
+    print(f"Türsteher: {umfang} geprüft, nichts Persönliches gefunden.", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

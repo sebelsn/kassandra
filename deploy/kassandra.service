@@ -1,0 +1,26 @@
+# Kassandra als Benutzerdienst (systemd --user).
+#
+# Einrichten (als der Benutzer, unter dem Kassandra laufen soll):
+#   mkdir -p ~/.config/systemd/user
+#   cp deploy/kassandra.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now kassandra
+#   loginctl enable-linger $USER          # damit der Dienst ohne Anmeldung läuft und beim Booten startet
+# Log ansehen:  journalctl --user -u kassandra -f
+#
+# ExecStart anpassen, falls die venv woanders liegt (bei uv tool install: ~/.local/bin/kassandra).
+
+[Unit]
+Description=Kassandra – lokaler E-Mail-Assistent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.venvs/kassandra/bin/kassandra dienst
+Restart=on-failure
+RestartSec=30
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

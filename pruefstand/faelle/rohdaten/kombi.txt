@@ -1,0 +1,54 @@
+Basis: 80 Zeilen, Kombi: 80 Zeilen, gepaart nach Fragetext: 80
+
+                                   Basis         Kombi
+Fragen                                80            80
+Pipeline-Fehler                        0             0
+Analyse fehlgeschlagen              0/80          0/80
+Router-Eingriffe                      26            17
+Fragen mit Tools-Stufe                28            27
+Tools-Runden gesamt                   29            27
+  davon ohne Aufruf                    0             0
+  Wiederholung nach Fehler             1             0
+Aufrufe                               29            27
+  Argumente unveraendert           23/29         20/27
+Ergebnisse Fehler/niedrig              0             0
+Antwort abgebrochen                    0             0
+Wiederholungswaechter                  0             0
+
+Fragen mit anderer Tool-Auswahl oder anderem Analysetyp: 12 von 80
+  'Wofür steht die UNO?'
+    Basis: typ=beschreibung, tools=[]
+    Kombi: typ=faktenfrage, tools=[]
+  'Guten Abend!'
+    Basis: typ=bewertung, tools=[]
+    Kombi: typ=abschluss, tools=[]
+  'Ich freue mich auf das Wochenende.'
+    Basis: typ=bewertung, tools=[]
+    Kombi: typ=abschluss, tools=[]
+  'Hast du Hobbys?'
+    Basis: typ=beschreibung, tools=[]
+    Kombi: typ=frage, tools=[]
+  'Gibt es den auch in groß?'
+    Basis: typ=faktenfrage, tools=[]
+    Kombi: typ=beschreibung, tools=[]
+  'Wie viel sind 75 Grad Fahrenheit in Celsius?'
+    Basis: typ=berechnung, tools=['execute_python']
+    Kombi: typ=berechnung, tools=['convert_unit']
+  'Welches Datum hat Mittwoch in zwei Wochen?'
+    Basis: typ=berechnung, tools=[]
+    Kombi: typ=berechnung, tools=['date_next_weekday']
+  'Wie viele Liter sind 3,5 Gallonen?'
+    Basis: typ=berechnung, tools=['execute_python']
+    Kombi: typ=berechnung, tools=['convert_unit']
+  'Brauche ich morgen in Leipzig einen Regenschirm?'
+    Basis: typ=faktenfrage, tools=['weather']
+    Kombi: typ=faktenfrage, tools=[]
+  'Wie kalt wird es heute Nacht in Stuttgart?'
+    Basis: typ=faktenfrage, tools=['weather']
+    Kombi: typ=faktenfrage, tools=[]
+  'Wann geht morgen die Sonne auf?'
+    Basis: typ=faktenfrage, tools=['astro']
+    Kombi: typ=berechnung, tools=['astro']
+  'Kannst du mir bei einer Übersetzung helfen?'
+    Basis: typ=beschreibung, tools=[]
+    Kombi: typ=frage, tools=[]

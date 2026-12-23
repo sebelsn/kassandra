@@ -1,0 +1,6 @@
+# Kassandra – Geheimnisse
+# Als geheim.toml neben kassandra.toml ablegen (Standard: ~/.config/kassandra/). Nie weitergeben.
+# Empfehlung: Rechte einschränken mit  chmod 600 geheim.toml
+
+[mail]
+passwort = ""

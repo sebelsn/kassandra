@@ -1,0 +1,19 @@
+==============================================================================
+Nr. 114  Kette K2  Abschnitt 6 (Ketten mit Anschlussfragen)  45.5 s
+FRAGE:   Wer war Albert Einstein?
+ANALYSE: typ=beschreibung thema=Biografie tools=[]  genutzt=[]
+
+Albert Einstein war ein theoretischer Physiker, der als einer der bedeutendsten Wissenschaftler der Neuzeit gilt. Seine bahnbrechenden Forschungen zur Struktur von Materie, Raum und Zeit sowie zum Wesen der Gravitation veränderten das newtonsche Weltbild grundlegend. Besonders bekannt wurde er durch seine Relativitätstheorien – die Spezielle Relativitätstheorie von 1905 und die Allgemeine Relativitätstheorie von 1915 – die unser Verständnis von Raum, Zeit und Schwerkraft revolutionierten. Zudem leistete er wesentliche Beiträge zur Quantenphysik, wofür er 1921 den Nobelpreis für Physik erhielt. Über seine wissenschaftlichen Leistungen hinaus setzte sich Einstein engagiert für Völkerverständigung, Frieden und Sozialismus ein und wurde zum Inbegriff des Forschers und Genies.
+==============================================================================
+Nr. 115  Kette K2  Abschnitt 6 (Ketten mit Anschlussfragen)  29.7 s
+FRAGE:   Wofür bekam er den Nobelpreis?
+ANALYSE: typ=frage thema=Nobelpreis tools=[]  genutzt=[]
+
+Albert Einstein erhielt 1921 den Nobelpreis für Physik nicht für seine Relativitätstheorien, sondern für seine Entdeckung des photoelektrischen Effekts. Diese Arbeit lieferte einen entscheidenden Beweis für die Quantenhypothese und legte den Grundstein für die Entwicklung der Quantenmechanik. Der photoelektrische Effekt beschreibt, wie Elektronen aus einem Material durch einfallendes Licht freigesetzt werden, und Einsteins Erklärung bestätigte, dass Licht auch als Teilchen, sogenannte Photonen, auftritt. Diese Erkenntnis war ein Meilenstein in der Physik und wurde von der Nobeljury als besonders bedeutend angesehen.
+==============================================================================
+Nr. 116  Kette K2  Abschnitt 6 (Ketten mit Anschlussfragen)  31.4 s
+FRAGE:   Und wann war das?
+ANALYSE: typ=faktenfrage thema=Nobelpreis-Datum tools=[]  genutzt=[]
+
+Albert Einstein erhielt den Nobelpreis für Physik im Jahr 1921. Die Verleihung fand offiziell am 10. Dezember 1921 statt, obwohl die Entscheidung des Nobelkomitees bereits im November desselben Jahres bekannt gegeben wurde. Interessanterweise wurde die Auszeichnung nicht für seine berühmten Relativitätstheorien vergeben, sondern für seine Erklärung des photoelektrischen Effekts, die einen entscheidenden Beitrag zur Entwicklung der Quantenphysik darstellte.
+==============================================================================

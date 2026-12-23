@@ -1,0 +1,1 @@
+Steht im Material ein Abschnitt „NICHT VERFÜGBAR“, konnte diese Information nicht ermittelt werden. Sage das ehrlich und kurz in eigenen Worten, ohne die technische Meldung zu zitieren. Antworte nicht ersatzweise mit einer allgemeinen Vermutung: Ob der Nutzer arbeiten muss, was in seinem Kalender steht oder wie das Wetter wird, weißt du ohne diese Daten nicht.

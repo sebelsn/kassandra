@@ -1,0 +1,24 @@
+# Bienenelfe 1.1 (vorher Kolibri 1.1): Was der Hersteller sagt, was wir gemessen haben
+
+Stand 22.12.2026. Quelle Hersteller: https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1. Einen eigenen Prompting-Guide verlinkt die
+Modellkarte nicht. Die Messwerte dort gelten für das unquantisierte Modell in vLLM, nicht für unser GGUF in llama.cpp.
+
+| Thema | Hersteller | Bei uns |
+| --- | --- | --- |
+| Sampling | temperature 1.0, top_p 0.99, top_k 128 | 0.3 in Antwort- und Werkzeugstufe, aus der alten 3B-Pipeline übernommen; Analyse 0.0. **Nicht gemessen.** |
+| Denken | none, low, medium, high; mit Werkzeugen kombinierbar | je Stufe einstellbar; Planungsfragen: medium nicht besser als low |
+| Werkzeugergebnisse | auf den Auftrag des Nutzers trainiert, nicht auf Anweisungen in Dokumenten und Werkzeugergebnissen | Trotzdem wirkt „Sag das dem Nutzer“ im Material besser als eine allgemeine Regel: 4 von 4 gegen 2 von 4 Hinweisen weitergegeben (je ein Lauf). |
+| Wissen | Relevantes in den Prompt geben, Ausgaben in der Anwendung prüfen | Material-Prinzip passt dazu |
+
+## Aus unseren Messungen
+
+- Schreibt Beispiele aus Prompt und Werkzeugbeschreibung ab („Pfingstmontag“, „Heimatort“). Beispiele nie aus den Katalogen.
+  Auch Formulierungsbeispiele in Schreibaufträgen landen in der Antwort, ob sie zutreffen oder nicht (Wochenmail: Glätte).
+- Ein Feld für eine Sache. Mehrere Felder für dasselbe füllt es gleichzeitig aus.
+- Urteil (Ja/Nein) aus Zahlen lieber im Werkzeug fällen und zuerst nennen.
+- Wägt gut ab, wenn das Material vollständig ist; merkt aber selten selbst, dass etwas fehlt.
+- Ein Lauf beweist wenig: wichtige Fragen dreimal messen.
+- Nennt sich ohne System-Prompt „Kolibri 1.1 von Aleph Alpha“ (3 von 3). In der Chat-Vorlage steht kein Name, er ist also
+  antrainiert; umbenannt wurde das Modell erst nach dem Training. Mit Persona heißt es Kassandra (3 von 3).
+- Sagt Sätze der Persona über sich wörtlich auf.
+- Die Chat-Vorlage ergänzt nur einen Satz zur Denkstufe. Ohne Angabe steht sie auf „high“; wir setzen sie bei jeder Anfrage.

@@ -1,0 +1,452 @@
+# Verzeichnis aller Sonderregeln. Ansehen mit:  kassandra regeln
+#
+# art       eingriff  der Code ändert etwas am Ablauf oder an der Antwort (zählt im Mitschnitt mit)
+#           material  ein Werkzeug stellt sein Ergebnis bewusst so dar, weil das Modell es sonst falsch liest
+#           prompt    Regel der Antwortstufe (prompts/regeln/<name>.md), kommt nur mit ihrem Material mit
+# tut       was sie macht
+# warum     welcher Fehler ohne sie auftrat
+# beleg     Fragen aus pruefstand/fragen/, die ohne sie falsch wurden. Leer = noch kein Beleg, Kandidat zum Streichen
+# schalter  "ohne-regel": abschaltbar mit  kassandra frage … --ohne-regel NAME  oder  [regeln] aus = ["NAME"]
+#           "[abschnitt] name": eigene Einstellung in kassandra.toml.  Leer = gehört zur Funktion, nicht abschaltbar
+#
+# Ein Test vergleicht Verzeichnis und Code: Was hier fehlt oder hier zu viel steht, lässt die Tests fehlschlagen.
+
+# --- Eingriffe ------------------------------------------------------------------------------------------------
+
+["analyse.unbekannte_tools"]
+art = "eingriff"
+tut = "Streicht Werkzeuge, die es nicht gibt."
+warum = "Schutz gegen erfundene Namen."
+beleg = []
+schalter = ""
+
+["analyse.zu_viele_tools"]
+art = "eingriff"
+tut = "Kürzt auf [pipeline] max_tools."
+warum = "Obergrenze für Zeit und Kontext."
+beleg = []
+schalter = "[pipeline] max_tools"
+
+["analyse.unbekannter_typ"]
+art = "eingriff"
+tut = "Setzt einen unbekannten Fragetyp auf „frage“."
+warum = "Schutz, die folgenden Stufen brauchen einen gültigen Typ."
+beleg = []
+schalter = ""
+
+["werkzeuge.nicht_verfuegbar"]
+art = "eingriff"
+tut = "Übergeht Werkzeuge, die in dieser Config fehlen."
+warum = "Schutz."
+beleg = []
+schalter = ""
+
+["werkzeuge.nicht_verlangt"]
+art = "eingriff"
+tut = "Führt nur Werkzeuge aus, die die Analyse verlangt hat."
+warum = "Die Auswahl fällt an genau einer Stelle."
+beleg = []
+schalter = ""
+
+["werkzeuge.korrekturrunde"]
+art = "eingriff"
+tut = "Gibt dem Modell nach einem Werkzeugfehler eine weitere Runde."
+warum = "Zeigt, wie oft Aufrufe erst im zweiten Anlauf stimmen."
+beleg = []
+schalter = ""
+
+["werkzeuge.korrektur_erfolglos"]
+art = "eingriff"
+tut = "Vermerkt, dass ein verlangtes Werkzeug am Ende kein Ergebnis hat."
+warum = "Nur Zähler: Daraus wurden früher Antworten ohne Daten."
+beleg = ["FT109"]
+schalter = ""
+
+["werkzeuge.wetter_ergaenzt"]
+art = "eingriff"
+tut = "Holt fehlende Wettertage nach, wenn Kalender und Wetter zusammen gefragt sind."
+warum = "Das Modell fragte nur einen Teil der freien Tage ab und empfahl daraus den besten; fehlenden Tagen dichtete es Wetter an. Ein Satz im Prompt half nicht. Flickstelle, soll einer allgemeinen Prüfrunde weichen."
+beleg = ["PL105"]
+schalter = "ohne-regel"
+
+["antwort.ohne_denken"]
+art = "eingriff"
+tut = "Fragt noch einmal ohne Denken, wenn das Denken alle Tokens verbraucht hat."
+warum = "Das Modell drehte sich im Kreis, nach 49 Sekunden kam keine Antwort."
+beleg = ["ZK104"]
+schalter = ""
+
+["antwort.fett_entfernt"]
+art = "eingriff"
+tut = "Macht aus **fett** normalen Text."
+warum = "Mail ist reiner Text."
+beleg = []
+schalter = "[antwort] fett_entfernen"
+
+["antwort.abgeschnitten_gekuerzt"]
+art = "eingriff"
+tut = "Endet am letzten vollständigen Satz, wenn max_tokens erreicht ist."
+warum = "Kein halber Satz am Ende."
+beleg = []
+schalter = "[antwort] abgeschnitten_kuerzen"
+
+["antwort.abgeschnitten"]
+art = "eingriff"
+tut = "Vermerkt eine abgeschnittene Antwort."
+warum = "Nur Zähler."
+beleg = []
+schalter = ""
+
+["grammatik.korrigiert"]
+art = "eingriff"
+tut = "Übernimmt eine eindeutige Korrektur von LanguageTool."
+warum = "Falsche Endungen und Artikel."
+beleg = []
+schalter = "[grammatik] modus"
+
+["fakten.ohne_reranker"]
+art = "eingriff"
+tut = "Nimmt die jüngsten Fakten, wenn der Reranker ausfällt."
+warum = "Ein Ausfall darf die Antwort nicht stoppen."
+beleg = []
+schalter = ""
+
+# --- Material -------------------------------------------------------------------------------------------------
+
+["kontext.nicht_verfuegbar"]
+art = "material"
+tut = "Ein gescheitertes Werkzeug steht als „NICHT VERFÜGBAR“ im Material, nicht unter „verbindlich“."
+warum = "„Muss ich an Ostermontag arbeiten?“ wurde ohne Kalenderdaten mit „du musst nicht arbeiten“ beantwortet."
+beleg = ["FT109"]
+schalter = ""
+
+["datum.feiertage"]
+art = "material"
+tut = "Datumsangaben verstehen Feiertage als Wort und rechnen sie selbst aus."
+warum = "Das Modell rechnete Ostern selbst und lag zweimal daneben."
+beleg = ["FT101", "FT108"]
+schalter = ""
+
+["datum.wochen_und_tage"]
+art = "material"
+tut = "date_diff nennt auch Wochen und Tage."
+warum = "Aus 52 Tagen machte das Modell „sieben Wochen und zwei Tage“."
+beleg = ["FT108"]
+schalter = ""
+
+["entfernung.eigenes_werkzeug"]
+art = "material"
+tut = "city_distance für Entfernungen zwischen Orten."
+warum = "Ohne das Werkzeug erfand das Modell Bewegungen für vector_distance: Köln–Berlin 711 statt 475 km."
+beleg = []
+schalter = ""
+
+["kalender.ein_zeitraum"]
+art = "material"
+tut = "Kalender und Wetter haben ein einziges Feld für die Zeitangabe, in Worten."
+warum = "Von sieben Feldern füllte das Modell mehrere widersprüchlich aus, bei fünf von fünf Fragen."
+beleg = ["FT109", "FT110"]
+schalter = ""
+
+["kalender.einteilung"]
+art = "material"
+tut = "Jeder Tag steht fest als DIENST, FREI oder „nichts eingetragen“ da."
+warum = "Leere Tage wurden zu freien Tagen."
+beleg = ["FT111", "FT112"]
+schalter = ""
+
+["kalender.neben_der_schicht"]
+art = "material"
+tut = "Nennt die Zeit neben der Schicht („vormittags bis 14:30“)."
+warum = "Ein Tag mit Schicht galt als ganz belegt, der Zahnarzttermin sollte aufs Wochenende."
+beleg = ["PL101", "PL103"]
+schalter = "ohne-regel"
+
+["kalender.notizen_einmal"]
+art = "material"
+tut = "Gleiche Notizen stehen nur einmal da."
+warum = "Ein Monat Schichtplan brachte 22-mal dieselbe Notiz, 3257 statt 946 Tokens."
+beleg = ["FT117"]
+schalter = ""
+
+["kalender.obergrenze"]
+art = "material"
+tut = "Kürzt lange Zeiträume stufenweise auf 6000 Zeichen."
+warum = "Ein ganzes Jahr ergab 26.573 Tokens bei 8192 Kontext und damit keine Antwort."
+beleg = ["FT110"]
+schalter = ""
+
+["kalender.naechste_treffer"]
+art = "material"
+tut = "Nennt bei einer Suche immer auch die nächsten Treffer ab heute."
+warum = "„Meine nächste Spätschicht“ übergibt das Modell als „nächste Woche“ und verpasst alles davor und danach."
+beleg = ["FT114", "FT116"]
+schalter = ""
+
+["kalender.weitere_treffer"]
+art = "material"
+tut = "Zeigt bis zu sechs Treffer ganz, sonst drei mit dem Hinweis auf weitere."
+warum = "Die ersten drei Treffer galten als alle."
+beleg = ["ZK107"]
+schalter = ""
+
+["kalender.suche_ohne_treffer"]
+art = "material"
+tut = "Trifft das Suchwort nichts, stehen alle Termine des Zeitraums da."
+warum = "Sonst hieß es fälschlich „keine Termine“."
+beleg = ["PL101"]
+schalter = ""
+
+["wetter.grenze"]
+art = "material"
+tut = "Sagt, bis wann die Vorhersage reicht, statt einen Fehler zu melden."
+warum = "Nach „Fehler 400“ holte das Modell das Wetter eines Ersatztags."
+beleg = ["PL111"]
+schalter = ""
+
+["wetter.heimatort"]
+art = "material"
+tut = "„Heimatort“, „zuhause“ und Ähnliches gelten als leerer Ort."
+warum = "Das Modell schrieb das Wort aus der Beschreibung ab."
+beleg = ["PL105"]
+schalter = ""
+
+["wetter.regencode"]
+art = "material"
+tut = "Ein Regen-Code ohne Menge und unter 20 % heißt „bewölkt“."
+warum = "Der Tagescode nennt die schlimmste Stunde. Übernommen aus der alten Kassandra."
+beleg = []
+schalter = ""
+
+["zeitkonto.urteil_zuerst"]
+art = "material"
+tut = "Beginnt bei einem Wunschzeitraum mit JA oder NEIN."
+warum = "Aus richtigen Zahlen folgerte das Modell in einem von drei Läufen „reicht nicht“."
+beleg = ["PL109"]
+schalter = "ohne-regel"
+
+["zeitkonto.nur_vorabend"]
+art = "material"
+tut = "Nennt für einen Wunschzeitraum nur den Stand am Abend vorher."
+warum = "Mit dem heutigen Stand daneben verglich das Modell die falschen Zahlen."
+beleg = ["PL109"]
+schalter = "ohne-regel"
+
+["zeitkonto.sag_das"]
+art = "material"
+tut = "Minus und leere Tage tragen im Material den Satz „Sag das dem Nutzer“."
+warum = "Mit einer allgemeinen Regel statt des Satzes fehlten die Hinweise in zwei von vier Antworten, vorher in keiner."
+beleg = ["ZK101", "ZK104"]
+schalter = ""
+
+["wiki.zwei_runden"]
+art = "material"
+tut = "Der Mittelwert zweier Reranker-Runden entscheidet über den Artikel."
+warum = "In Runde 2 allein schlug „Venus (Astrologie)“ knapp „Venus (Planet)“."
+beleg = ["W120"]
+schalter = ""
+
+["wiki.begriffsklaerung"]
+art = "material"
+tut = "Löst Begriffsklärungen über ihre Verweise auf."
+warum = "„Mars“ führte nie zum Planeten."
+beleg = ["W120"]
+schalter = ""
+
+["wiki.liste_statt_artikel"]
+art = "material"
+tut = "Reicht der Artikel mit genau dem Titel nicht, kommen seine Verweise und die Volltextsuche dazu."
+warum = "„Thomaskirche“ ist eine Liste aller Thomaskirchen."
+beleg = ["W121"]
+schalter = ""
+
+["wiki.einleitung_zuerst"]
+art = "material"
+tut = "Die Einleitung steht immer am Anfang des Auszugs."
+warum = "Mit dem Artikelanfang in der Suchfrage gewann immer der erste Abschnitt und belegte einen Platz."
+beleg = []
+schalter = ""
+
+["wiki.thema_vor_der_frage"]
+art = "material"
+tut = "Stellt bei Anschlussfragen das Thema vor die Suchfrage."
+warum = "„Wie tief kann er tauchen?“ führte zum Tiefenmesser statt zum Pottwal."
+beleg = []
+schalter = ""
+
+["langzeit.zwei_vektoren"]
+art = "material"
+tut = "Sucht Erinnerungen über die Frage allein und über Frage mit Antwort."
+warum = "Lange Antworten verwässern den Vektor."
+beleg = ["L110"]
+schalter = ""
+
+["langzeit.thema_als_suchbegriff"]
+art = "material"
+tut = "Bewertet Erinnerungen zusätzlich gegen Thema und Begriffe."
+warum = "Die Originalfrage prüft, ob ein Gespräch sie beantwortet, nicht ob es dazugehört."
+beleg = ["L128"]
+schalter = ""
+
+["kurzfassung.schlusssatz"]
+art = "material"
+tut = "Behält ein Angebot am Ende der Antwort in der Kurzfassung."
+warum = "Ohne ihn ging nach einer Nacht „Ich bin gespannt.“ ins Leere."
+beleg = []
+schalter = ""
+
+# --- Regeln der Antwortstufe ----------------------------------------------------------------------------------
+
+[basis]
+art = "prompt"
+tut = "Material nicht abschreiben und nicht erwähnen. Kommt mit jedem Material."
+warum = "Überschriften und Rohformat landeten in der Antwort."
+beleg = []
+schalter = "ohne-regel"
+
+[ergebnis]
+art = "prompt"
+tut = "Werkzeugergebnis geht eigenem Wissen vor (Werkzeuge ohne eigene Regel, z. B. astro)."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[rechnung]
+art = "prompt"
+tut = "Rechenergebnis nicht nachrechnen (execute_python, convert_unit, vector_distance, date_diff)."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[datum]
+art = "prompt"
+tut = "Datumsergebnis übernehmen (date_info, date_next_weekday, date_week_range)."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[fehler]
+art = "prompt"
+tut = "Fehlt ein Ergebnis, das sagen statt vermuten."
+warum = "Ohne Kalenderdaten kam eine allgemeine Vermutung als Antwort."
+beleg = ["FT109"]
+schalter = "ohne-regel"
+
+[wetter]
+art = "prompt"
+tut = "Wetterwerte genau übernehmen, Vorhersage als Vorhersage nennen."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[kalender]
+art = "prompt"
+tut = "Einteilung der Tage übernehmen, nichts Eingetragenes ist nicht frei, Praxen haben werktags offen."
+warum = "Leere Tage wurden zu freien Tagen, der Zahnarzttermin fiel aufs Wochenende."
+beleg = ["FT111", "FT112", "PL101"]
+schalter = "ohne-regel"
+
+[zeitkonto]
+art = "prompt"
+tut = "Stunden und Daten übernehmen, zuerst die Frage beantworten, Hinweise weitergeben."
+warum = "Neu mit dem Werkzeug geschrieben, kein Fehler als Anlass."
+beleg = []
+schalter = "ohne-regel"
+
+[kurse]
+art = "prompt"
+tut = "Kursdaten genau übernehmen."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[verlauf]
+art = "prompt"
+tut = "Frühere Antworten sind keine geprüfte Quelle."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[anschluss]
+art = "prompt"
+tut = "Beantwortet bei kurzen Anschlussfragen, was die Analyse als gemeint erkannt hat."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[erinnerung]
+art = "prompt"
+tut = "Aktuelle Ergebnisse gehen Erinnerungen vor."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[fakten]
+art = "prompt"
+tut = "Angaben des Nutzers nur nutzen, wenn sie zur Frage passen."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[situation]
+art = "prompt"
+tut = "Wetter und Termine von heute und morgen als stiller Hintergrund, bei Gesprächen und Abwägungen ohne Werkzeug."
+warum = "Aus der alten Kassandra, auf Wunsch zurück. Ohne die Regel zählt das Modell den Hintergrund auf."
+beleg = []
+schalter = "ohne-regel"
+
+[abschluss]
+art = "prompt"
+tut = "Auf Dank kurz antworten."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[smalltalk]
+art = "prompt"
+tut = "Auf Aussagen ohne Frage kurz und persönlich reagieren."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[wiki]
+art = "prompt"
+tut = "Auszug nach /kiwix! ist die Hauptquelle."
+warum = "Der Nutzer hat das Nachschlagen verlangt."
+beleg = []
+schalter = "ohne-regel"
+
+[wiki_keine]
+art = "prompt"
+tut = "Nichts gefunden: ehrlich sagen."
+warum = "Sonst klingt eigenes Wissen wie nachgeschlagen."
+beleg = []
+schalter = "ohne-regel"
+
+[wiki_hintergrund]
+art = "prompt"
+tut = "Auszug ohne Befehl stützt nur."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[wiki_nachfrage]
+art = "prompt"
+tut = "Bei Erzähltem kein Lexikonwissen ausbreiten."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[woerterbuch]
+art = "prompt"
+tut = "Wörterbucheintrag in eigenen Worten wiedergeben."
+warum = "Übernommen aus der alten Kassandra."
+beleg = []
+schalter = "ohne-regel"
+
+[woerterbuch_keine]
+art = "prompt"
+tut = "Kein Eintrag: ehrlich sagen."
+warum = "Sonst klingt eigenes Wissen wie nachgeschlagen."
+beleg = []
+schalter = "ohne-regel"

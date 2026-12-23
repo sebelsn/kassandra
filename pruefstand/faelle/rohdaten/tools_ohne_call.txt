@@ -1,0 +1,33 @@
+„The weather is nice.“
+---
+„The weather is nice.“ (oder „It’s a beautiful day“) – beide Ausdrücke übermitteln die Bedeutung von *„Das Wetter ist schön“* auf Englisch. Hier wird die direkte Übersetzung bevorzugt: **“The weather is nice.”**.  
+
+*(Die vorherigen Hinweise „Das Wetter ist schön (Deutsch)“ und „englische Übersetzun
+---
+**Wetter vs. Klima – die wesentlichen Unterschiede**
+
+| Aspekt | **Wetter** | **Klima** |
+|--------|------------|-----------|
+| **Zeitraum** | Kurzfristig: Minuten bis wenige Tage (manchmal bis zu einer Woche). Es beschreibt den momentanen Zustand der Atmosphäre an einem bestimmten Ort. | Langfristi
+---
+**Wetter vs. Klima – Was ist der entscheidende Unterschied?**
+
+| Aspekt | **Wetter** | **Klima** |
+|--------|------------|-----------|
+| **Zeitraum** | Kurzfristig: Minuten bis wenige Tage (manchmal bis zu einer Woche). Es beschreibt den momentanen Zustand der Atmosphäre an einem bestimmten Ort. | L
+---
+**Montag**
+---
+**Montag** (der aktuelle Wochentag laut Systemzeit)  
+
+*(Hinweis: Über das Tool `date_info` wurde bestätigt, dass am 7. Dezember 2026 ein Montag ist.)*  
+```json
+{
+  "name": "date_info",
+  "arguments": {
+    "date": "2026-12-07"
+  }
+}
+```  
+Das Tool gab den Wochentag **Montag** zurück, der direkt au
+---
