@@ -74,6 +74,7 @@ def bauen(z: Zustand, max_zeichen: int = 4000, ohne: list[str] = ()) -> str:
     if bisher:
         material.append(("Bisheriges Gespräch (Hintergrund, keine geprüfte Quelle)", bisher))
         regel("verlauf")
+        regel("gruss")
     if z.fakten and not (a is not None and a.typ == "abschluss"):
         material.append(("Über den Nutzer (von ihm selbst gesagt)", "\n".join(f"- {f}" for f in z.fakten)))
         regel("fakten")

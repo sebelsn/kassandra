@@ -360,6 +360,13 @@ warum = "Übernommen aus der alten Kassandra."
 beleg = []
 schalter = "ohne-regel"
 
+[gruss]
+art = "prompt"
+tut = "Mitten im Gespräch nicht noch einmal grüßen."
+warum = "Der Gruß aus der vorigen Antwort steht im Verlauf, das Modell übernahm ihn in die nächste."
+beleg = ["GR502", "GR602"]
+schalter = "ohne-regel"
+
 [verlauf]
 art = "prompt"
 tut = "Frühere Antworten sind keine geprüfte Quelle."

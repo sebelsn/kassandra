@@ -121,6 +121,9 @@ Erinnerungen, Werkzeugergebnisse zuletzt.
 
 ## 7. Kleinere Punkte
 
+- **Letztes Ergebnis passt nicht:** In der Kurzfassung stand hinter einer Antwort zum Sonnenuntergang die Entfernung zur Sonne in
+  Kilometern. `letzter_wert()` nimmt bei `astro` die falsche Zahl.
+
 - **Entfernung auf Reisen:** „Ich fahre morgen nach München“ bekam 612 km Luftlinie ohne den Hinweis, dass der Fahrweg länger ist, obwohl
   das im Material steht. Kommt es wieder vor: „Sag das dem Nutzer“ im Werkzeugtext, das hat beim Zeitkonto geholfen.
 - **Wetterwerte aufgezählt:** Auf die Frage nach dem Regenschirm folgten auch Wind und Millimeter. Beobachten.
