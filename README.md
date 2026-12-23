@@ -108,3 +108,7 @@ Die Tests laufen gegen nachgebaute Dienste (`tests/attrappen.py`), ohne echte Mo
 
 Vor jedem `git push` prüft ein Türsteher, ob Persönliches dabei ist (Wohnort, Mailadressen, Passwörter). Einrichten: Anleitung oben
 in `deploy/git-hooks/pre-push`. Private Notizen gehören nach `notizen/`, das nicht in Git liegt.
+
+## Lizenz
+
+[MIT](LICENSE). Die benutzten Pakete haben eigene Lizenzen; `libzim` (nur für das Nachschlagen, `[kiwix]`) steht unter der GPL.

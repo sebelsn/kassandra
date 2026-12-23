@@ -14,11 +14,18 @@ und Abwägungen ohne Werkzeug. Offen: Ton prüfen, Wirkung des Hintergrunds mit 
 
 ## Veröffentlichung
 
-- Mit frischer Historie beginnen (Persönliches ist entfernt, `deploy/git-hooks/pre-push` hält es draußen).
-- Feiertage gibt es nur für Brandenburg (`_feiertage.py`): Bundesland in die Config.
+- README nennt, was zugeschnitten ist: Feiertage nur für Brandenburg (`_feiertage.py`, später Bundesland in die Config), Schichtmodell, Hardware.
 - Übersicht der Stationen als Grafik für die README.
-- Guide und Installer: Voraussetzungen prüfen, Config abfragen, Dienste einrichten, am Ende `kassandra pruefen`.
-- Lizenz wählen.
+- Anleitungen einzeln in `docs/einrichten/`, weil jeder Dienst durch eine beliebige passende Schnittstelle ersetzbar ist:
+  Sprachmodell (llama.cpp bauen, Bienenelfe laden), Kalender (Radicale als CalDAV-Server; Kassandra liest dessen .ics-Dateien).
+- `vektorsuche` bekommt ein eigenes Repository, samt Anleitung, BGE-M3 und Reranker für OpenVINO vorzubereiten.
+- Technisches Grundverständnis wird vorausgesetzt. Installer nur, wenn sich dafür ein Bedarf zeigt.
+
+## Mails an Kontakte
+
+Kassandra liest die Kontakte aus Radicale (CardDAV) und schreibt im Auftrag an diese Personen. Bedingungen: Auftrag nur vom
+erlaubten Absender, Empfänger nur aus einer eigenen Freigabeliste, und der Entwurf geht zuerst an den Nutzer; verschickt wird
+erst nach seinem „Ja“. Aufträge aus weitergeleitetem oder zitiertem Text zählen nicht.
 
 ## Rechenschritte als Kommentare im Python-Code
 
