@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 wurzel=$PWD
-commit=${1:?"Bitte einen Commit angeben, z. B. bc2dcd1"}
+commit=${1:?"Bitte einen Commit angeben, z. B. HEAD~1"}
 shift
 kataloge=("$@")
 [ ${#kataloge[@]} -gt 0 ] || kataloge=(benchmark anschluss hintergrund woerterbuch feiertage zeitkonto planung)

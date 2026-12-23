@@ -1,7 +1,8 @@
 # Kassandra
 
 Ein lokaler E-Mail-Assistent. Kassandra beantwortet Mails von erlaubten Absendern mit einem Sprachmodell auf dem
-eigenen Server und erinnert sich über einzelne Gespräche hinaus.
+eigenen Server und erinnert sich über einzelne Gespräche hinaus. Zurzeit ist das
+[Bienenelfe 1.1](https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1) von Aleph Alpha.
 
 ## Die Idee: eine Begleitkarte
 
@@ -24,7 +25,16 @@ fertige Produkt: die Antwort.
 
 Geht etwas schief, zeigt die Karte, an welcher Station. Dann wird diese eine Station verbessert und nicht das Ganze.
 
-Konzept, Grundsätze und Messungen stehen in [`docs/`](docs/), alle Sonderregeln in [`regeln.toml`](regeln.toml).
+## Wie Kassandra entsteht
+
+Idee, Aufbau und Entscheidungen kommen von mir, den Code schreibt eine KI (Claude) im Gespräch mit mir. Kassandra läuft
+auf meinem eigenen Server und beantwortet dort echte Mails.
+
+- **Geprüft wird das Ergebnis.** Ob eine Änderung taugt, entscheide ich an Kassandras Antworten.
+- **Erst messen, dann ändern.** Feste Fragenkataloge ([`pruefstand/fragen/`](pruefstand/fragen/)) zeigen, ob etwas hilft.
+- **Jede Sonderregel braucht einen Grund.** Er steht in [`regeln.toml`](regeln.toml). Was nichts mehr bringt, fliegt raus.
+
+Konzept und Grundsätze stehen in [`docs/`](docs/).
 
 ## Voraussetzungen
 
