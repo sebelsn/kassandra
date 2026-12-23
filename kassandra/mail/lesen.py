@@ -44,7 +44,8 @@ def absender(von: str) -> str:
 
 # --- Text ohne Zitate ---------------------------------------------------------------------------
 # Abgeschnitten wird ab der Kopfzeile, die das Mailprogramm über den alten Verlauf setzt („Am … schrieb …:“, „Von: …“ mit
-# Kopfblock). „>“-Zeilen davor gehören zur Mail: Manche Programme rücken eingefügten Text so ein.
+# Kopfblock). „>“-Zeilen davor gehören zur Mail: Manche Programme rücken eingefügten Text so ein. „Am … schrieb …:“ zählt
+# auch eingerückt, so schreibt es Apple Mail.
 # Eine Weiterleitung sieht ähnlich aus, dort ist der alte Text aber der Inhalt und bleibt stehen.
 _ZITATKOPF = re.compile(r"^\s*(Am .+ (schrieb|schrieben)\b.*:|On .+ wrote:|"
                         r"-{2,}\s*(Ursprüngliche Nachricht|Original Message)\s*-{2,})\s*$", re.I)
@@ -57,8 +58,11 @@ _EINZUG = re.compile(r"^(>\s?)+")
 
 def _ist_zitatkopf(zeilen: list[str], i: int) -> bool:
     """Auch über zwei Zeilen umbrochen, und in anderen Sprachen: eine Zeile mit Adresse und „:“ direkt vor „>“."""
-    if any(_ZITATKOPF.match(" ".join(z.strip() for z in zeilen[i:i + n])) for n in (1, 2) if zeilen[i].strip()):
+    nackt = [_EINZUG.sub("", z).strip() for z in zeilen[i:i + 2]]
+    if nackt[0] and any(_ZITATKOPF.match(" ".join(nackt[:n])) for n in (1, 2)):
         return True
+    if zeilen[i].startswith(">"):
+        return False
     folgende = next((z for z in zeilen[i + 1:] if z.strip()), "")
     if folgende.startswith(">") and re.search(r"\S+@\S+.*:\s*$", zeilen[i]):
         return True
@@ -74,7 +78,7 @@ def ohne_zitat(text: str) -> str:
             rest = [_EINZUG.sub("", z) for z in zeilen[i + 1:]]
             raus += ["Weitergeleiteter Text:", "\n".join(z for z in rest if not (_VON.match(z) or _KOPFZEILE.match(z))).strip()]
             break
-        if not zeile.startswith(">") and _ist_zitatkopf(zeilen, i):
+        if _ist_zitatkopf(zeilen, i):
             break
         raus.append(nackt)
     return "\n".join(raus).strip()
@@ -181,6 +185,8 @@ def zerlegen(uid: str, roh: bytes, pruefserver: str = "") -> Eingang:
     e = Eingang(uid=uid, absender=von, betreff=betreff, text=text(msg), message_id=msg.get("Message-ID", "").strip(),
                 kennung=kennung(betreff), bilder=bilder(msg), bestaetigt=ok, pruefung=info,
                 datum=msg.get("Date", ""), automatisch=msg.get("Auto-Submitted", "no").strip().lower() != "no")
+    if re.search(r"^Kassandra · [\d.]+ Tokens", e.text, re.M):
+        e.warnungen.append("Im Mailtext steht noch eine frühere Antwort: Zitat nicht erkannt")
     if len(e.text) > MAX_ZEICHEN:
         e.warnungen.append(f"sehr lange Nachricht: {len(e.text)} Zeichen, gelesen werden {MAX_ZEICHEN}")
         e.text = e.text[:MAX_ZEICHEN].rsplit(None, 1)[0] + " …"

@@ -63,6 +63,18 @@ def test_eingefuegter_text_bleibt():
     assert "Lernen Sie" in _text(("plain", "Von: Dr. Muster\nDatum: 14.01.\n" + WEBINAR))      # kein Mailkopf
 
 
+def test_eingerueckter_zitatkopf():
+    """Apple Mail rückt auch die Zeile „Am … schrieb …:“ ein. Bleibt das Zitat stehen, liest Kassandra ihre alte Antwort als Frage."""
+    zitat = "> Am 23.12.2026 um 17:45 schrieb kassandra@example.de:\n> \n> \ufeff\n> Guten Abend! Alte Antwort.\n> \n> Kassandra · 2.949 Tokens"
+    assert _text(("plain", "Ist das Buch besser?\n\n" + zitat)) == "Ist das Buch besser?"
+    umbrochen = zitat.replace("schrieb kassandra", "schrieb Kassandra\n> <kassandra").replace(".de:", ".de>:")
+    assert _text(("plain", "Ist das Buch besser?\n\n" + umbrochen)) == "Ist das Buch besser?"
+    assert _text(("plain", "> Eingefügt.\n\n" + zitat)) == "Eingefügt."
+    assert _text(("plain", zitat)) == ""
+    unerkannt = MIMEText("Hallo.\n\nVom Bot:\n" + zitat.split("\ufeff\n> ")[1].replace("> ", ""), "plain", "utf-8")
+    assert "Zitat nicht erkannt" in lesen.zerlegen("1", unerkannt.as_bytes()).warnungen[0]
+
+
 def test_weiterleitung_ist_inhalt():
     weiter = "Anfang der weitergeleiteten Nachricht:\n\n" + KOPF + WEBINAR
     assert _text(("plain", "Lohnt sich das?\n\n" + weiter)) == "Lohnt sich das?\n\nWeitergeleiteter Text:\n" + WEBINAR

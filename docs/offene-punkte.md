@@ -119,7 +119,14 @@ niemand prüft die Summe: Verlauf, Erinnerungen, zwei Artikel, Wörterbuch und W
 dazu `max_tokens` 2048 für die Antwort). Wenn nötig, kürzt `kontext.py` nach Rang: zuerst Hintergrund und
 Erinnerungen, Werkzeugergebnisse zuletzt.
 
-## 7. Kleinere Punkte
+## 7. Lange Gespräche: Mitte des Fadens fehlt
+
+Ab dem vierten Turn sieht Kassandra ältere Turns nur als Kurzfassung (1500 Zeichen: der erste Turn und die jüngsten). Was
+dazwischen liegt, fehlt ganz, denn die Langzeitsuche lässt das laufende Gespräch aus. **Lösungsidee:** aus dem Fenster gefallene Turns
+des eigenen Fadens mitsuchen. Außerdem bleibt der erste Turn immer stehen, auch wenn sein Anliegen längst erledigt ist. Erst in
+einem langen Gespräch beobachten.
+
+## 8. Kleinere Punkte
 
 - **Letztes Ergebnis passt nicht:** In der Kurzfassung stand hinter einer Antwort zum Sonnenuntergang die Entfernung zur Sonne in
   Kilometern. `letzter_wert()` nimmt bei `astro` die falsche Zahl.
