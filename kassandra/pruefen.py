@@ -358,7 +358,8 @@ async def pruefe_werkzeuge(k: config_modul.Config, aus: Ausgabe):
 
 
 def _imap(m: config_modul.Mail) -> str:
-    with imaplib.IMAP4_SSL(m.imap_server, m.imap_port, timeout=m.imap_timeout) as c:
+    with imaplib.IMAP4_SSL(m.imap_server, m.imap_port, ssl_context=ssl.create_default_context(),
+                          timeout=m.imap_timeout) as c:
         c.login(m.login, m.passwort)
         status, _ = c.select(m.ordner, readonly=True)
         if status != "OK":
@@ -368,14 +369,9 @@ def _imap(m: config_modul.Mail) -> str:
 
 
 def _smtp(m: config_modul.Mail) -> str:
-    kontext = ssl.create_default_context()
-    if m.smtp_port == 465:
-        with smtplib.SMTP_SSL(m.smtp_server, m.smtp_port, timeout=m.smtp_timeout, context=kontext) as s:
-            s.login(m.login, m.passwort)
-    else:
-        with smtplib.SMTP(m.smtp_server, m.smtp_port, timeout=m.smtp_timeout) as s:
-            s.starttls(context=kontext)
-            s.login(m.login, m.passwort)
+    """Dieselbe Verbindung wie beim Versand (mail/senden.py): von Anfang an verschlüsselt, kein STARTTLS."""
+    with smtplib.SMTP_SSL(m.smtp_server, m.smtp_port, timeout=m.smtp_timeout, context=ssl.create_default_context()) as s:
+        s.login(m.login, m.passwort)
     return "ok"
 
 

@@ -105,10 +105,16 @@ Zum Ausprobieren ohne Mail: `kassandra frage "…"` (mit `--gespraech NAME` samt
 
 ## Sicherheit und Daten
 
+**Wie sicher ist der Weg?** Kassandra spricht mit dem Mailanbieter nur verschlüsselt (IMAP Port 993, SMTP Port 465, mindestens
+TLS 1.2) und prüft dessen Zertifikat. Stimmt etwas nicht, kommt keine Verbindung zustande. Auf den Weg zwischen zwei Anbietern hat
+sie keinen Einfluss; manche bieten an, unverschlüsselte Übertragung abzulehnen. Der Anbieter selbst kann eine Mail beim Eintreffen
+lesen, auch wenn er sie danach verschlüsselt ablegt. Man muss ihm also vertrauen. Ende-zu-Ende verschlüsselte Mails (PGP, S/MIME)
+kann Kassandra nicht lesen.
+
 **Wer bekommt eine Antwort?** Nur Adressen aus `erlaubt`. Weil sich Absender leicht fälschen lassen, verlangt `absender_pruefung =
-"streng"` zusätzlich eine bestandene Prüfung durch SPF, DKIM oder DMARC. Kassandra prüft das nicht selbst, sondern liest das
-Ergebnis aus dem obersten `Authentication-Results`-Kopf. Der eigene Mailanbieter muss ihn also setzen; tut er das nicht, ist die
-Prüfung nichts wert.
+"streng"` zusätzlich eine bestandene Prüfung durch SPF, DKIM oder DMARC. Fehlt sie, verarbeitet Kassandra die Mail nicht und
+antwortet auch nicht. Geprüft wird beim eigenen Mailanbieter; Kassandra liest sein Ergebnis aus dem obersten
+`Authentication-Results`-Kopf. Setzt der Anbieter diesen Kopf nicht, ist die Prüfung nichts wert.
 
 **Was kann eine manipulierte Mail anrichten?** Text aus weitergeleiteten Mails kann das Modell täuschen (Prompt Injection), und
 sicher verhindern lässt sich das nicht. Begrenzt ist der Schaden: Kassandra antwortet immer nur dem erlaubten Absender, und ihre

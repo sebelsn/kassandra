@@ -240,3 +240,14 @@ def test_mitschnitt_aufraeumen(tmp_path):
     neu = mitschnitt.schreiben(Zustand(frage="neu"), k)
     os.utime(alt, (time.time() - 100 * 86400,) * 2)
     assert mitschnitt.aufraeumen(k) == 1 and not alt.exists() and neu.exists() and not alt.parent.exists()
+
+
+def test_nur_gepruefte_verschluesselung():
+    """Ohne eigenen Kontext prüft imaplib/smtplib das Zertifikat nicht, dann ginge das Passwort an jeden, der sich dazwischensetzt."""
+    from pathlib import Path
+    import re
+    aufrufe = [(p.name, m.group(0)) for p in (Path(__file__).parent.parent / "kassandra").rglob("[!.]*.py")
+               for m in re.finditer(r"(imaplib\.IMAP4\w*|smtplib\.SMTP(_SSL)?)\([^\"].*(\n.*)?", p.read_text(encoding="utf-8"))]
+    assert len(aufrufe) == 4
+    for datei, aufruf in aufrufe:
+        assert "_SSL(" in aufruf and "ssl.create_default_context()" in aufruf, (datei, aufruf)
