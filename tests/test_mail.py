@@ -32,7 +32,7 @@ def test_zerlegen():
     assert e.absender == "ich@example.de" and e.betreff == "Frühschicht [k1A2b3C]"
     assert e.text == "Wann ist mein nächster Frühdienst?\nVon: 05.12. an bitte."
     assert e.kennung == "1a2b3c" and e.message_id == "<abc@example.de>"
-    assert e.bestaetigt and e.pruefung == "dkim=pass (example.de)"
+    assert e.bestaetigt and e.pruefung == "dkim=pass (example.de), geprüft von mx.example.de"
 
 
 def test_zitat_outlook():
@@ -90,7 +90,7 @@ def test_absender_bestaetigt():
         if kopf:
             m["Authentication-Results"] = kopf
         return m
-    assert lesen.absender_bestaetigt(msg("mx; dmarc=pass header.from=a.de"), "x@a.de") == (True, "dmarc=pass")
+    assert lesen.absender_bestaetigt(msg("mx; dmarc=pass header.from=a.de"), "x@a.de") == (True, "dmarc=pass, geprüft von mx")
     assert lesen.absender_bestaetigt(msg("mx; dkim=pass header.d=mail.a.de"), "x@a.de")[0]
     assert not lesen.absender_bestaetigt(msg("mx; dkim=pass header.d=boese.de; spf=fail"), "x@a.de")[0]
     assert lesen.absender_bestaetigt(msg(None), "x@a.de") == (False, "kein Authentication-Results-Kopf")

@@ -127,6 +127,8 @@ class Dienst:
         neu = e.kennung is None
         kenn = e.kennung or lesen.neue_kennung()
         log.info("Eingang von %s [k%s%s]: %s", e.absender, kenn, ", neu" if neu else "", e.text[:80].replace("\n", " "))
+        if e.bestaetigt:
+            log.info("Absender bestätigt: %s", e.pruefung)
         for w in e.warnungen:
             log.warning(w)
         z, hinweis = await self._beantworten(e, kenn, m, db, r)

@@ -130,23 +130,24 @@ def _passt(domain: str, absender_domain: str) -> bool:
 
 def absender_bestaetigt(msg: Message, adresse: str) -> tuple[bool, str]:
     """Wertet nur den OBERSTEN Authentication-Results-Kopf aus (den des eigenen Providers):
-    dmarc=pass, oder dkim/spf=pass mit zur Absenderadresse passender Domain."""
+    dmarc=pass, oder dkim/spf=pass mit zur Absenderadresse passender Domain. Dazu der Name des prüfenden Servers."""
     koepfe = msg.get_all("Authentication-Results") or []
     if not koepfe:
         return False, "kein Authentication-Results-Kopf"
     erster = " ".join(str(koepfe[0]).split())
     dom = adresse.split("@")[-1]
+    server = (erster.split(";")[0].split() or ["unbekannt"])[0]
     for m in re.finditer(r"\b(dkim|spf|dmarc)=(\w+)([^;]*)", erster, re.I):
         verfahren, urteil, rest = m.group(1).lower(), m.group(2).lower(), m.group(3)
         if urteil != "pass":
             continue
         if verfahren == "dmarc":
-            return True, "dmarc=pass"
+            return True, f"dmarc=pass, geprüft von {server}"
         muster = r"header\.(?:d|i)=@?([^\s;]+)" if verfahren == "dkim" else r"smtp\.(?:mailfrom|helo)=([^\s;]+)"
         d = re.search(muster, rest, re.I)
         domain = d.group(1).split("@")[-1] if d else ""
         if _passt(domain, dom):
-            return True, f"{verfahren}=pass ({domain})"
+            return True, f"{verfahren}=pass ({domain}), geprüft von {server}"
     return False, "keine passende bestandene Prüfung: " + erster[:160]
 
 
