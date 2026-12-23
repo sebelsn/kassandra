@@ -363,8 +363,8 @@ schalter = "ohne-regel"
 [gruss]
 art = "prompt"
 tut = "Mitten im Gespräch nicht noch einmal grüßen."
-warum = "Der Gruß aus der vorigen Antwort steht im Verlauf, das Modell übernahm ihn in die nächste."
-beleg = ["GR502", "GR602"]
+warum = "In zwei echten Mails grüßte das Modell erneut. Auf Probe: Im Katalog trat es auch ohne die Regel nicht auf."
+beleg = []
 schalter = "ohne-regel"
 
 [verlauf]
