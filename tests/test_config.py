@@ -108,3 +108,15 @@ def test_ohne_mail_reichen_die_modelle(config_datei):
     assert k.sprachmodell.modell == "bienenelfe-1.1"
     with pytest.raises(config.ConfigFehler):
         config.lade(config_datei("[sprachmodell]" + nur_modelle, geheim=None))
+
+
+def test_neue_dateien_nur_fuer_den_eigenen_benutzer(tmp_path):
+    import os
+    from kassandra import start
+    alt = os.umask(0o022)
+    try:
+        start.main(["--config", str(tmp_path / "fehlt.toml"), "pruefen", "--ohne-mail"])
+        (tmp_path / "neu").write_text("x")
+        assert (tmp_path / "neu").stat().st_mode & 0o077 == 0
+    finally:
+        os.umask(alt)

@@ -38,10 +38,16 @@ Konzept und Grundsätze stehen in [`docs/`](docs/).
 
 ## Voraussetzungen
 
-- Python 3.11 oder neuer
+- Linux, Python 3.11 oder neuer und [uv](https://docs.astral.sh/uv/) für die Installation
 - Ein Sprachmodell-Server mit OpenAI-kompatibler Schnittstelle (llama.cpp `llama-server` mit `--jinja`, oder vLLM)
 - Ein Embedding-Dienst (BGE-M3) und ein Reranker mit OpenAI-/vLLM-kompatibler Schnittstelle
 - Ein Mail-Konto mit IMAP und SMTP
+
+Bei mir läuft sie so: Bienenelfe 1.1 in llama.cpp auf einer Nvidia RTX 4000 Ada mit 8192 Tokens Kontext, das Embedding auf der
+NPU und der Reranker auf der iGPU eines Intel-Prozessors. Eine Antwort dauert damit im Schnitt 6 Sekunden (80 Fragen, längste
+unter 10). Andere Hardware habe ich nicht ausprobiert.
+
+Zugeschnitten ist sie auf meinen Alltag: Sie schreibt Deutsch, kennt die Feiertage in Brandenburg und rechnet mit Schichtarbeit.
 
 ## Einrichten
 
@@ -49,7 +55,7 @@ Der Projektordner bleibt reiner Code: Die Python-Umgebung legt uv in seinem eige
 Config und Daten liegen an den üblichen Orten im Home-Verzeichnis.
 
 ```bash
-uv tool install --editable /pfad/zu/kolibri     # stellt den Befehl "kassandra" bereit
+uv tool install --editable /pfad/zu/kassandra     # stellt den Befehl "kassandra" bereit
 mkdir -p ~/.config/kassandra
 cp kassandra.beispiel.toml ~/.config/kassandra/kassandra.toml
 cp geheim.beispiel.toml    ~/.config/kassandra/geheim.toml && chmod 600 ~/.config/kassandra/geheim.toml
@@ -58,7 +64,7 @@ kassandra pruefen
 ```
 
 Für das Nachschlagen mit `/kiwix!` (Wikipedia als ZIM-Datei) kommen drei Pakete dazu – im venv des Dienstes:
-`pip install -e '/pfad/zu/kolibri[kiwix]'` (libzim, beautifulsoup4, tokenizers), dazu `[wiki]` in der Config.
+`pip install -e '/pfad/zu/kassandra[kiwix]'` (libzim, beautifulsoup4, tokenizers), dazu `[wiki]` in der Config.
 
 Freie Tage und Dienst erkennt Kassandra im Kalender an Stichworten in Titel und Notiz. Zum Anpassen
 `cp kalender-stichworte.beispiel.txt ~/.config/kassandra/kalender-stichworte.txt` und die Datei bearbeiten; Änderungen
@@ -97,11 +103,33 @@ nachvollziehen.
 Zum Ausprobieren ohne Mail: `kassandra frage "…"` (mit `--gespraech NAME` samt Gedächtnis) und
 `kassandra frage --fragen pruefstand/fragen/benchmark.md` für einen ganzen Fragenkatalog.
 
+## Sicherheit und Daten
+
+**Wer bekommt eine Antwort?** Nur Adressen aus `erlaubt`. Weil sich Absender leicht fälschen lassen, verlangt `absender_pruefung =
+"streng"` zusätzlich eine bestandene Prüfung durch SPF, DKIM oder DMARC. Kassandra prüft das nicht selbst, sondern liest das
+Ergebnis aus dem obersten `Authentication-Results`-Kopf. Der eigene Mailanbieter muss ihn also setzen; tut er das nicht, ist die
+Prüfung nichts wert.
+
+**Was kann eine manipulierte Mail anrichten?** Text aus weitergeleiteten Mails kann das Modell täuschen (Prompt Injection), und
+sicher verhindern lässt sich das nicht. Begrenzt ist der Schaden: Kassandra antwortet immer nur dem erlaubten Absender, und ihre
+Werkzeuge können nachsehen und rechnen, aber keine Termine ändern und keine Mails an andere schicken. Rechenprogramme des Modells
+werden vorher geprüft und laufen getrennt mit Zeit- und Speicherlimit. HTML und Bilder aus der Antwort werden unschädlich gemacht.
+Den Inhalt einer Antwort auf fremden Text sollte man trotzdem nicht ungeprüft glauben.
+
+**Was wird gespeichert?** Gespräche, gemerkte Fakten und je Mail ein Mitschnitt, alles unverschlüsselt unter
+`~/.local/share/kassandra/` und nur für den eigenen Benutzer lesbar. Mitschnitte löscht der Dienst nach 90 Tagen
+(`aufbewahren_tage`), abschalten lassen sie sich mit `mitschnitt = false`. Gespräche bleiben, bis man die Datenbank löscht. Fakten
+zeigt `/fakten!` und löscht `/vergiss!`.
+
+**Was verlässt den Server?** Die Mails selbst laufen über den Mailanbieter. Fürs Wetter gehen der Ortsname an OpenStreetMap und die
+Koordinaten an Open-Meteo, für Kurse das Wertpapier an Yahoo. Alles andere bleibt lokal, sofern auch Sprachmodell, Embedding und
+Reranker auf eigenen Rechnern laufen.
+
 ## Für Entwicklung
 
 ```bash
-uv venv /tmp/kassandra-test && uv pip install -p /tmp/kassandra-test/bin/python -e '/pfad/zu/kolibri[test]'
-cd /pfad/zu/kolibri && /tmp/kassandra-test/bin/python -m pytest -p no:cacheprovider
+uv venv /tmp/kassandra-test && uv pip install -p /tmp/kassandra-test/bin/python -e '/pfad/zu/kassandra[test]'
+cd /pfad/zu/kassandra && /tmp/kassandra-test/bin/python -m pytest -p no:cacheprovider
 ```
 
 Die Tests laufen gegen nachgebaute Dienste (`tests/attrappen.py`), ohne echte Modelle.

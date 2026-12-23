@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
 
 def main(argv: list[str] | None = None) -> int:
+    os.umask(0o077)      # Datenbank und Mitschnitte enthalten Mails: neue Dateien nur für den eigenen Benutzer
     p = argparse.ArgumentParser(prog="kassandra", description="Kassandra – lokaler E-Mail-Assistent")
     p.add_argument("--config", help="Pfad zu kassandra.toml "
                                     "(Standard: $KASSANDRA_CONFIG, sonst ~/.config/kassandra/kassandra.toml)")

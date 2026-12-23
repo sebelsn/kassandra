@@ -7,7 +7,7 @@ An den Ordnern lässt sich die Schrittkette ablesen, und jede Datei hat genau ei
 ## Aufbau
 
 ```
-kolibri/
+kassandra/
 ├── kassandra.beispiel.toml     Vorlage für die Konfiguration
 ├── geheim.beispiel.toml        Vorlage für Passwörter
 ├── installieren.sh

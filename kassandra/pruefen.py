@@ -354,7 +354,7 @@ async def pruefe_werkzeuge(k: config_modul.Config, aus: Ausgabe):
     except WerkzeugFehler as e:
         aus.warnung(f"Ortssuche für das Wetter: {e}")
     if wz.etf and not etf.yfinance_da():
-        aus.warnung("ETF ist eingeschaltet, aber das Paket yfinance fehlt: pip install -e '/pfad/zu/kolibri[etf]'")
+        aus.warnung("ETF ist eingeschaltet, aber das Paket yfinance fehlt: pip install -e '/pfad/zu/kassandra[etf]'")
 
 
 def _imap(m: config_modul.Mail) -> str:

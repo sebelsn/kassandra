@@ -119,7 +119,12 @@ niemand prüft die Summe: Verlauf, Erinnerungen, zwei Artikel, Wörterbuch und W
 dazu `max_tokens` 2048 für die Antwort). Wenn nötig, kürzt `kontext.py` nach Rang: zuerst Hintergrund und
 Erinnerungen, Werkzeugergebnisse zuletzt.
 
-## 7. Kleinere Punkte
+## 7. Absenderprüfung vertraut dem obersten Kopf
+
+Setzt der eigene Mailanbieter keinen `Authentication-Results`-Kopf, steht ein mitgeschickter, gefälschter ganz oben und wird
+geglaubt. **Lösungsidee:** In der Config den Namen des prüfenden Servers angeben (er steht am Anfang des Kopfs) und nur diesem glauben.
+
+## 8. Kleinere Punkte
 
 - **Wohnort und Astro:** Ein gemerkter Wohnort gilt fürs Wetter und `city_distance`, Sonnen- und Mondzeiten
   rechnen weiter mit `[werkzeuge] breite/laenge`. Lösung: die Koordinaten des Wohnorts über die Ortssuche holen.
