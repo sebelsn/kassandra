@@ -43,9 +43,17 @@ Konzept und Grundsätze stehen in [`docs/`](docs/).
 - Ein Embedding-Dienst (BGE-M3) und ein Reranker mit OpenAI-/vLLM-kompatibler Schnittstelle
 - Ein Mail-Konto mit IMAP und SMTP
 
-Bei mir läuft sie so: Bienenelfe 1.1 in llama.cpp auf einer Nvidia RTX 4000 Ada mit 8192 Tokens Kontext, das Embedding auf der
-NPU und der Reranker auf der iGPU eines Intel-Prozessors. Eine Antwort dauert damit im Schnitt 6 Sekunden (80 Fragen, längste
-unter 10). Andere Hardware habe ich nicht ausprobiert.
+Bei mir läuft alles auf einem Rechner:
+
+| Teil | Hardware | Belegung |
+| --- | --- | --- |
+| Sprachmodell: Bienenelfe 1.1 (GGUF, Q4_K_M) in llama.cpp, 8192 Tokens Kontext | Nvidia RTX 4000 Ada, 20 GB | 17,7 GB Grafikspeicher, der Rest des Modells im Arbeitsspeicher (`--n-cpu-moe 33`) |
+| Embedding: BGE-M3 | NPU des Intel Core Ultra 9 285 | |
+| Reranker: bge-reranker-v2-m3 | iGPU desselben Prozessors | |
+| Arbeitsspeicher | 64 GB DDR5-6400 | |
+
+Eine Antwort dauert damit im Schnitt 6 Sekunden (80 Fragen, längste unter 10). Mit weniger Grafikspeicher lassen sich mehr Teile
+des Modells in den Arbeitsspeicher legen, dann wird es langsamer. Andere Hardware habe ich nicht ausprobiert.
 
 Zugeschnitten ist sie auf meinen Alltag: Sie schreibt Deutsch, kennt die Feiertage in Brandenburg und rechnet mit Schichtarbeit.
 
