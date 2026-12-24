@@ -13,8 +13,8 @@ bei gleicher Reihenfolge. Damit sind drei Artikel als Hintergrund bezahlbar, sob
 
 Offen:
 
-- **Embedding auf die Grafikkarte:** noch einmal gut 1 GB. Braucht auch die ColBERT-Vektoren. Der Index im Gedächtnis passt nur, wenn die Vektoren
-  gleich bleiben (`vektorsuche-vergleich`), sonst neu aufbauen.
+- **ColBERT streichen?** Mit `vorauswahl = 20` bewertet der Reranker alle Abschnitte selbst (Nachschlagen 3,9 → 0,5 s, gleich gute oder
+  bessere Abschnitte). Bewährt es sich, können ColBERT und ein Teil von `vektorsuche` weg. Das Embedding braucht dann nur noch das Gedächtnis.
 - **Reranker auf der NPU:** als Anleitung in `vektorsuche`, mit Datum und Versionen, ohne Versprechen auf Pflege.
 - Chunking ohne Überlappung messen.
 

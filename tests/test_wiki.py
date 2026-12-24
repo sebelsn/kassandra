@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime
 import re
 
 import numpy as np
@@ -14,7 +15,7 @@ from kassandra.pipeline import kontext, nachschlagen
 from kassandra.wiki import rangfolge
 from kassandra.wiki.abschnitte import Zerleger
 from kassandra.wiki.zim import Artikel, html_zu_text, ist_begriffsklaerung, zusammenfassung
-from kassandra.zustand import Analyse, Nachschlag, Zustand
+from kassandra.zustand import Analyse, Nachschlag, Zustand, Turn
 
 
 # --- Attrappen -------------------------------------------------------------------------------
@@ -338,6 +339,11 @@ def test_bewertungsfrage_bei_anschlussfrage():
     z.analyse = Analyse(thema="Tauchen", begriffe=["Pottwal"])
     assert nachschlagen.bewertungsfrage(z) == "Wie tauchen Pottwale?"
     assert nachschlagen.bewertungsfrage(Zustand(frage="PhysX")) == "PhysX"
+    z = Zustand(frage="Wie tief kann er tauchen?", letzte_turns=[Turn(zeit=datetime(2026, 12, 24), frage="?", antwort="!")])
+    z.analyse = Analyse(thema="Tauchtiefe Pottwal", begriffe=["Pottwal", "tauchen"], gegenstaende=["Pottwal"])
+    assert nachschlagen.bewertungsfrage(z) == "Pottwal: Wie tief kann er tauchen?"      # „tauchen“ allein genügt nicht
+    z.frage = "Wie tief tauchen Pottwale?"
+    assert nachschlagen.bewertungsfrage(z) == z.frage
 
 
 def test_stufe_ohne_lexikon_und_kontext():

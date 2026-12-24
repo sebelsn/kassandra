@@ -93,6 +93,8 @@ tokenizer = "/ai_data/models/BAAI/bge-m3"   # tokenizer.json von BGE-M3: zählt 
 wiktionary = "/ai_data/kiwix/wiktionary_de_all_nopic.zim"   # /dict! und Wortfragen ohne Befehl; leer = aus
 # abschnitt_tokens = 500  # NPU rechnet mit 512 Tokens (2 davon Sonderzeichen), höchstens 510
 # abschnitte       = 3    # so viele Abschnitte des Artikels kommen in den Kontext
+# vorauswahl       = 5    # so viele Abschnitte bewertet der Reranker. Läuft er auf einer Grafikkarte: 20, dann entfallen
+#                         # Embedding und ColBERT beim Nachschlagen
 
 [wochenmail]
 # Einmal pro Woche schreibt Kassandra von sich aus, was ansteht. Vorschau ohne Versand: kassandra wochenmail

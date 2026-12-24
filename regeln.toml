@@ -271,7 +271,7 @@ schalter = ""
 art = "material"
 tut = "Stellt bei Anschlussfragen das Thema vor die Suchfrage."
 warum = "„Wie tief kann er tauchen?“ führte zum Tiefenmesser statt zum Pottwal."
-beleg = []
+beleg = ["W116"]
 schalter = ""
 
 ["langzeit.zwei_vektoren"]

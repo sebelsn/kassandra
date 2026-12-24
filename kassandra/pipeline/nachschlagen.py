@@ -66,6 +66,9 @@ def bewertungsfrage(z: Zustand) -> str:
     if a is None or not a.thema.strip():
         return z.frage
     klein = z.frage.lower()
+    gegenstand = next((g.split(" (")[0].strip() for g in a.gegenstaende if g.strip()), "")
+    if z.letzte_turns and gegenstand and not any(g.split(" (")[0].strip().lower() in klein for g in a.gegenstaende if g.strip()):
+        return f"{gegenstand}: {z.frage}"        # „Wie tief kann er tauchen?“: „tauchen“ steht da, der Pottwal nicht
     if any(b.strip() and b.strip().lower() in klein for b in [a.thema] + a.begriffe + a.gegenstaende):
         return z.frage
     return f"{a.thema.strip()}: {z.frage}"
