@@ -33,7 +33,7 @@ Neue Abschnitte in `kassandra.toml`: `[dienst]`, `[mail]`, `[sprachmodell]`, `[e
 | KASSANDRA_LOGIN | mail.login | = mail.adresse | X | |
 | KASSANDRA_PASSWORD | geheim.toml: mail.passwort | – (Pflicht) | E | Nie in kassandra.toml |
 | ALLOWED_SENDER | mail.erlaubt | – (Pflicht) | E | Liste statt Komma-Text; leer = Dienst startet nicht |
-| IMAP_HOST | mail.imap_server | – (Pflicht) | E | Alter Standard posteo.de entfällt |
+| IMAP_HOST | mail.imap_server | – (Pflicht) | E | Der alte feste Standard entfällt |
 | IMAP_FOLDER | mail.ordner | INBOX | E | Alter Standard war kassandra_bot |
 | IMAP_TIMEOUT | mail.imap_timeout | 120 s | X | |
 | SMTP_HOST | mail.smtp_server | = imap_server | E | |

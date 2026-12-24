@@ -78,4 +78,14 @@ async def test_vergessen_macht_thema_veraltet():
     db, k, emb = await _db()
     await themen.aktualisieren(Zustand(frage="x", antwort="y"), db, _Modell(), emb, k)
     db.vergessen("h2")
-    assert db.sql.execute("SELECT veraltet FROM themen WHERE titel = 'Hochbeet im Garten'").fetchone()[0] == 1
+    assert db.sql.execute("SELECT COUNT(*) FROM themen WHERE veraltet = 1").fetchone()[0] == 1
+
+
+async def test_vergessenes_steht_nicht_mehr_in_der_zusammenfassung():
+    db, k, emb = await _db()
+    for thema in themen.zuordnen(db, k.memory.themen_schwelle):
+        await themen.zusammenfassen(db, _Modell(), emb, k, thema)
+    assert themen.kandidaten(db, "neu", k.embedding.modell)
+    db.vergessen("h2")
+    assert themen.kandidaten(db, "neu", k.embedding.modell) == []
+    assert not db.sql.execute("SELECT 1 FROM themen WHERE zusammenfassung != ''").fetchone()

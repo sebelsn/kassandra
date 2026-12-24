@@ -144,7 +144,9 @@ class Datenbank:
         self._db.execute(f"DELETE FROM kanten_fertig WHERE turn_id IN {ids}", (gespraech,))
         if self.fts:
             self._db.execute(f"DELETE FROM stichworte WHERE rowid IN {ids}", (gespraech,))
-        self._db.execute(f"UPDATE themen SET veraltet = 1 WHERE id IN (SELECT thema_id FROM thema_turns "
+        # Die Zusammenfassung enthält auch die gelöschten Turns: weg damit, aus dem Rest entsteht eine neue.
+        self._db.execute(f"UPDATE themen SET veraltet = 1, titel = '', zusammenfassung = '', vektor = NULL "
+                         f"WHERE id IN (SELECT thema_id FROM thema_turns "
                          f"WHERE turn_id IN {ids})", (gespraech,))
         self._db.execute(f"DELETE FROM thema_turns WHERE turn_id IN {ids}", (gespraech,))
         n = self._db.execute("DELETE FROM turns WHERE gespraech = ?", (gespraech,)).rowcount
