@@ -212,7 +212,7 @@ class WikiConfig:
     min_fuellung: float = 0.7          # beim Schneiden an Satzgrenzen bleibt ein Abschnitt mindestens so voll
     vorfilter: int = 20                # so viele Abschnitte (nach Stichwörtern, BM25) gehen ins Embedding; 0 = alle
     colbert_kandidaten: int = 15       # so viele Abschnitte (nach dem dichten Embedding) bewertet ColBERT
-    vorauswahl: int = 5                # so viele davon bewertet der Reranker
+    vorauswahl: int = 5                # so viele davon bewertet der Reranker; ab vorfilter ohne Embedding und ColBERT
     abschnitte: int = 3                # so viele kommen in den Kontext
     # Hintergrund (impliziter Modus, ohne /kiwix!): bei Fakten-, Beschreibungs- und Bewertungsfragen ohne Werkzeug
     hintergrund: bool = True

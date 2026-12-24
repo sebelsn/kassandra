@@ -390,10 +390,10 @@ def test_vorfilter_trigramme_finden_beugung_und_komposita():
 
 def test_vorfilter_begrenzt_das_embedding():
     zim = Zim({"Raubtiere": RAUBTIER}, {})
-    n, emb, _ = _lauf("Wie jagen Raubtiere ihre Beute?", ["Raubtiere"], zim, wk=_wk(vorfilter=3))
+    n, emb, _ = _lauf("Wie jagen Raubtiere ihre Beute?", ["Raubtiere"], zim, wk=_wk(vorfilter=6))
     a = n.artikel[0]
-    assert a["abschnitte_gesamt"] > 3 and emb.dicht_texte == 3 + 1                 # Frage + 3 Abschnitte
-    assert all(x["stichwort_rang"] <= 3 for x in a["abschnitte"])
+    assert a["abschnitte_gesamt"] > 6 and emb.dicht_texte == 6 + 1                 # Frage + 6 Abschnitte
+    assert all(x["stichwort_rang"] <= 6 for x in a["abschnitte"])
     assert "vorfilter" in n.zeiten_ms
     n, emb, _ = _lauf("Wie jagen Raubtiere ihre Beute?", ["Raubtiere"], zim, wk=_wk(vorfilter=0))
     assert emb.dicht_texte == n.artikel[0]["abschnitte_gesamt"] + 1                # aus: alle
@@ -491,3 +491,11 @@ def test_kurzer_erster_absatz_ist_keine_begriffsklaerung():
     assert a.zusammenfassung.startswith("Der Kilimandscharo ist")
     b = Artikel("Bank", "Bank", "Bank steht für:\n\nSitzbank, ein Möbelstück für mehrere Personen zum Sitzen im Freien")
     assert b.begriffsklaerung
+
+
+def test_grosse_vorauswahl_spart_das_embedding():
+    zim = Zim({"Raubtiere": RAUBTIER}, {})
+    n, emb, _ = _lauf("Wie jagen Raubtiere ihre Beute?", ["Raubtiere"], zim, wk=_wk(vorfilter=6, vorauswahl=6))
+    a = n.artikel[0]["abschnitte"]
+    assert emb.dicht_texte == 0 and len(a) == 3 and all("bewertung" in x and "dicht" not in x for x in a)
+    assert "Jagd schleichen" in n.text and not {"embedding", "colbert"} & set(n.zeiten_ms)

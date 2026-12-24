@@ -25,6 +25,8 @@ Besonderheiten:
     ähnlich klingende Fremde (Kondensator (Verfahrenstechnik) vor Akkumulator, Thomaskirche (Hemer) vor Leipzig).
   - Vorfilter (vorfilter.py): bei langen Artikeln gehen nur die [wiki] vorfilter besten Abschnitte nach Stichwörtern
     ins Embedding.
+  - Passen alle übrigen Abschnitte in die Vorauswahl ([wiki] vorauswahl ≥ vorfilter), entfallen Embedding und ColBERT:
+    Ein schneller Reranker bewertet sie gleich selbst.
   - Die Frage, gegen die bewertet wird, bringt der Aufrufer mit (bei Anschlussfragen mit dem Thema davor).
 """
 
@@ -186,6 +188,31 @@ def ohne_doppelte(teile: list[str], min_zeichen: int = 25) -> str:
     return "\n\n".join(aus)
 
 
+async def _nach_embedding(suchfrage: str, stuecke: list[str], auswahl: list[int], werte: dict[int, dict], embedding,
+                          wk: WikiConfig, colbert: bool, n: Nachschlag, uhr) -> list[int]:
+    """Abschnitte nach dem dichten Embedding sortiert, die besten davon nach ColBERT."""
+    with uhr("embedding"):
+        vektoren = await embedding.dicht([suchfrage])
+        for start in range(0, len(auswahl), STAPEL):
+            vektoren += await embedding.dicht([stuecke[i] for i in auswahl[start:start + STAPEL]])
+    dicht = _kosinus(np.asarray(vektoren[0], dtype=np.float32), np.asarray(vektoren[1:], dtype=np.float32))
+    for i, w in zip(auswahl, dicht):
+        werte[i]["dicht"] = round(float(w), 3)
+    reihe = [auswahl[int(j)] for j in np.argsort(-dicht)]
+
+    if colbert and wk.colbert_kandidaten > 0:
+        auswahl = reihe[:wk.colbert_kandidaten]
+        try:
+            with uhr("colbert"):
+                matrizen = await embedding.colbert([suchfrage] + [stuecke[i] for i in auswahl])
+            for i, m in zip(auswahl, matrizen[1:]):
+                werte[i]["colbert"] = round(maxsim(matrizen[0], m), 3)
+            reihe = sorted(auswahl, key=lambda i: -werte[i]["colbert"])
+        except DienstFehler as e:            # ohne ColBERT weiter mit der dichten Reihenfolge
+            n.hinweis = f"ColBERT nicht verfügbar ({e.meldung}), Vorauswahl nur über das dichte Embedding"
+    return reihe
+
+
 async def abschnitte_waehlen(frage: str, artikel: Artikel, anzahl: int, zerleger, embedding, reranker,
                              wk: WikiConfig, colbert: bool, n: Nachschlag, uhr) -> tuple[str, list[dict], int]:
     """(Auszug, gewählte Abschnitte mit Werten, Zahl aller Abschnitte). anzahl 0: nur die Einleitung, ohne Embedding."""
@@ -208,27 +235,12 @@ async def abschnitte_waehlen(frage: str, artikel: Artikel, anzahl: int, zerleger
     if 0 < wk.vorfilter < len(stuecke):
         auswahl = sorted(auswahl, key=lambda i: werte[i]["stichwort_rang"])[:wk.vorfilter]
 
-    with uhr("embedding"):
-        vektoren = await embedding.dicht([suchfrage])
-        for start in range(0, len(auswahl), STAPEL):
-            vektoren += await embedding.dicht([stuecke[i] for i in auswahl[start:start + STAPEL]])
-    dicht = _kosinus(np.asarray(vektoren[0], dtype=np.float32), np.asarray(vektoren[1:], dtype=np.float32))
-    for i, w in zip(auswahl, dicht):
-        werte[i]["dicht"] = round(float(w), 3)
-    reihe = [auswahl[int(j)] for j in np.argsort(-dicht)]
+    platz = max(wk.vorauswahl, anzahl)
+    reihe = auswahl
+    if len(auswahl) > platz:                     # sonst bewertet der Reranker ohnehin alle
+        reihe = await _nach_embedding(suchfrage, stuecke, auswahl, werte, embedding, wk, colbert, n, uhr)
 
-    if colbert and wk.colbert_kandidaten > 0:
-        auswahl = reihe[:wk.colbert_kandidaten]
-        try:
-            with uhr("colbert"):
-                matrizen = await embedding.colbert([suchfrage] + [stuecke[i] for i in auswahl])
-            for i, m in zip(auswahl, matrizen[1:]):
-                werte[i]["colbert"] = round(maxsim(matrizen[0], m), 3)
-            reihe = sorted(auswahl, key=lambda i: -werte[i]["colbert"])
-        except DienstFehler as e:            # ohne ColBERT weiter mit der dichten Reihenfolge
-            n.hinweis = f"ColBERT nicht verfügbar ({e.meldung}), Vorauswahl nur über das dichte Embedding"
-
-    vorauswahl = reihe[:max(wk.vorauswahl, anzahl)]
+    vorauswahl = reihe[:platz]
     with uhr("reranker_abschnitte"):
         bewertungen = await reranker.bewerten(suchfrage, [stuecke[i] for i in vorauswahl])
     for i, b in zip(vorauswahl, bewertungen):
