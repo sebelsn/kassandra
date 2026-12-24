@@ -61,17 +61,24 @@ def suchbegriffe(z: Zustand) -> list[str]:
     return [erster] if erster else []
 
 
+MAX_FRAGE = 400          # Zeichen; der Reranker liest die Frage zu jedem Abschnitt noch einmal mit
+
+
 def bewertungsfrage(z: Zustand) -> str:
     a = z.analyse
+    frage = z.frage
+    if len(frage) > MAX_FRAGE:                   # lange Mail: was die Analyse als gesucht nennt
+        gesucht = " ".join(a.gesucht.split()) if a is not None else ""
+        frage = gesucht if len(gesucht) >= 10 else frage[:MAX_FRAGE].rsplit(None, 1)[0]
     if a is None or not a.thema.strip():
-        return z.frage
-    klein = z.frage.lower()
+        return frage
+    klein = frage.lower()
     gegenstand = next((g.split(" (")[0].strip() for g in a.gegenstaende if g.strip()), "")
     if z.letzte_turns and gegenstand and not any(g.split(" (")[0].strip().lower() in klein for g in a.gegenstaende if g.strip()):
-        return f"{gegenstand}: {z.frage}"        # „Wie tief kann er tauchen?“: „tauchen“ steht da, der Pottwal nicht
+        return f"{gegenstand}: {frage}"          # „Wie tief kann er tauchen?“: „tauchen“ steht da, der Pottwal nicht
     if any(b.strip() and b.strip().lower() in klein for b in [a.thema] + a.begriffe + a.gegenstaende):
-        return z.frage
-    return f"{a.thema.strip()}: {z.frage}"
+        return frage
+    return f"{a.thema.strip()}: {frage}"
 
 
 HINTERGRUND_TYPEN = ("faktenfrage", "beschreibung", "bewertung")

@@ -344,6 +344,10 @@ def test_bewertungsfrage_bei_anschlussfrage():
     assert nachschlagen.bewertungsfrage(z) == "Pottwal: Wie tief kann er tauchen?"      # „tauchen“ allein genügt nicht
     z.frage = "Wie tief tauchen Pottwale?"
     assert nachschlagen.bewertungsfrage(z) == z.frage
+    z.frage, z.analyse.gesucht = "Wir waren am Meer und haben viel gesehen. " * 30, "maximale Tauchtiefe des Pottwals"
+    assert nachschlagen.bewertungsfrage(z) == "maximale Tauchtiefe des Pottwals"                # lange Mail: nur das Gesuchte
+    z.analyse.gesucht = "nichts"
+    assert len(nachschlagen.bewertungsfrage(z)) <= nachschlagen.MAX_FRAGE + 20
 
 
 def test_stufe_ohne_lexikon_und_kontext():
