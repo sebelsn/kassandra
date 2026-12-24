@@ -67,7 +67,7 @@ Berichte über Abbrüche gerade bei Bildmodellen (openvino #36404), mit `xe` nic
 - **Bedeutungsindex der Wikipedia:** die Einleitung jedes Artikels (5,15 Mio.) einmal einbetten und in einem
   ANN-Index ablegen (FAISS oder hnswlib). Kassandra fände Artikel dann auch nach Bedeutung, nicht nur über die
   Wörter der Volltextsuche („Berg in Afrika mit Schnee am Äquator“ → Kilimandscharo). Ergänzt die Volltextsuche
-  als weitere Kandidatenquelle vor dem Reranker. Aufwand: auf der Grafikkarte grob eine Nacht (vLLM, 1 bis 7 ms je
+  als weitere Kandidatenquelle vor dem Reranker. Aufwand: auf der Grafikkarte grob eine Nacht (vLLM, 1 bis 9 ms je
   Einleitung), auf der NPU etwa elf Tage (0,18 s je Einleitung); 5–10 GB Speicher. Gemessen: Die Vektoren von NPU (int8) und
   Grafikkarte stimmen fast überein (Ähnlichkeit 0,997). Der Index darf also auf der Karte entstehen und die Frage von der NPU kommen.
 - **Sprachnachrichten:** Whisper (OpenVINO GenAI) für Audio-Anhänge → Text → normale Kette. Auf der Arrow-Lake-NPU
