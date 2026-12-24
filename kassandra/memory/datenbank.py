@@ -18,7 +18,7 @@ from pathlib import Path
 
 from ..zustand import Turn
 
-VERSION = 8
+VERSION = 9
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS turns (
@@ -40,9 +40,7 @@ CREATE TABLE IF NOT EXISTS fakten (
     text         TEXT NOT NULL,
     quelle       TEXT NOT NULL DEFAULT 'befehl',   -- befehl (/merke!) | auto
     gespraech    TEXT NOT NULL DEFAULT '',
-    erstellt     TEXT NOT NULL,
-    aktiv        INTEGER NOT NULL DEFAULT 1,
-    vergessen    TEXT                               -- wann vergessen (der Eintrag bleibt zum Nachvollziehen)
+    erstellt     TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS vektoren (                -- Langzeitsuche (memory/langzeit.py)
     turn_id      INTEGER NOT NULL,
@@ -78,6 +76,7 @@ class Datenbank:
             Path(pfad).parent.mkdir(parents=True, exist_ok=True)
         self.pfad = pfad
         self._db = sqlite3.connect(str(pfad))
+        self._db.execute("PRAGMA secure_delete = ON")  # Gelöschtes in der Datei überschreiben, nicht nur freigeben
         spalten = [z[1] for z in self._db.execute("PRAGMA table_info(vektoren)").fetchall()]
         if spalten and "art" not in spalten:          # Version 4: ein Vektor je Turn → neu aufbauen (nachholen)
             self._db.execute("DROP TABLE vektoren")
@@ -86,6 +85,11 @@ class Datenbank:
         if "abrufe" not in spalten:                   # Version 7: Stärke einer Erinnerung (memory/staerke.py)
             self._db.execute("ALTER TABLE turns ADD COLUMN abrufe INTEGER NOT NULL DEFAULT 0")
             self._db.execute("ALTER TABLE turns ADD COLUMN zuletzt TEXT")
+        spalten = [z[1] for z in self._db.execute("PRAGMA table_info(fakten)").fetchall()]
+        if "aktiv" in spalten:                        # Version 8: Vergessenes war nur abgeschaltet
+            self._db.execute("DELETE FROM fakten WHERE aktiv = 0")
+            self._db.execute("ALTER TABLE fakten DROP COLUMN aktiv")
+            self._db.execute("ALTER TABLE fakten DROP COLUMN vergessen")
         try:                                          # Stichwortsuche (memory/stichworte.py), falls SQLite FTS5 kann
             self._db.execute("CREATE VIRTUAL TABLE IF NOT EXISTS stichworte USING fts5(frage, antwort, "
                              "tokenize = 'unicode61 remove_diacritics 2')")

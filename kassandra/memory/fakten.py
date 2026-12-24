@@ -1,7 +1,8 @@
 """Fakten: was der Nutzer über sich gesagt hat (Wohnort, Schichtdienst, Haustiere …). Gilt über Gespräche hinweg.
 
 Gespeichert wird per Befehl (/merke!, befehle.py) oder automatisch (fakten_auto.py, [fakten] auto = an).
-Im Kontext: bis [fakten] alle_bis alle, darüber die passendsten nach dem Reranker.
+Im Kontext: bis [fakten] alle_bis alle, darüber die passendsten nach dem Reranker, je mit Datum, damit bei einem
+Widerspruch das Neuere gilt.
 Ein Wohnort („Ich wohne in Hamburg.“) gilt als Standardort fürs Wetter und geht dem Heimatort aus der Config vor;
 /vergiss! nimmt ihn zurück, weil der Ort nur im Fakt selbst steht.
 """
@@ -32,7 +33,7 @@ def merken(db: Datenbank, text: str, max_anzahl: int, quelle: str = "befehl", ge
         return "leer", None, ""
     if len(t) > MAX_ZEICHEN:
         return "zu_lang", None, t
-    for fid, alt in db.sql.execute("SELECT id, text FROM fakten WHERE aktiv = 1").fetchall():
+    for fid, alt in db.sql.execute("SELECT id, text FROM fakten").fetchall():
         if alt.casefold().rstrip(".!") == t.casefold().rstrip(".!"):
             return "doppelt", fid, alt
     if anzahl(db) >= max_anzahl:
@@ -46,27 +47,25 @@ def merken(db: Datenbank, text: str, max_anzahl: int, quelle: str = "befehl", ge
 def liste(db: Datenbank) -> list[dict]:
     return [{"id": i, "text": t, "quelle": q, "erstellt": datetime.fromisoformat(e)}
             for i, t, q, e in db.sql.execute(
-                "SELECT id, text, quelle, erstellt FROM fakten WHERE aktiv = 1 ORDER BY id").fetchall()]
+                "SELECT id, text, quelle, erstellt FROM fakten ORDER BY id").fetchall()]
 
 
 def anzahl(db: Datenbank) -> int:
-    return db.sql.execute("SELECT COUNT(*) FROM fakten WHERE aktiv = 1").fetchone()[0]
+    return db.sql.execute("SELECT COUNT(*) FROM fakten").fetchone()[0]
 
 
 def vergessen(db: Datenbank, fid: int) -> str | None:
-    """Fakt deaktivieren. Rückgabe: sein Text oder None, wenn es ihn nicht (mehr) gibt."""
-    z = db.sql.execute("SELECT text FROM fakten WHERE id = ? AND aktiv = 1", (fid,)).fetchone()
+    """Fakt löschen. Rückgabe: sein Text oder None, wenn es ihn nicht (mehr) gibt."""
+    z = db.sql.execute("SELECT text FROM fakten WHERE id = ?", (fid,)).fetchone()
     if not z:
         return None
-    db.sql.execute("UPDATE fakten SET aktiv = 0, vergessen = ? WHERE id = ?",
-                   (datetime.now().isoformat(timespec="seconds"), fid))
+    db.sql.execute("DELETE FROM fakten WHERE id = ?", (fid,))
     db.sql.commit()
     return z[0]
 
 
 def alle_vergessen(db: Datenbank) -> int:
-    n = db.sql.execute("UPDATE fakten SET aktiv = 0, vergessen = ? WHERE aktiv = 1",
-                       (datetime.now().isoformat(timespec="seconds"),)).rowcount
+    n = db.sql.execute("DELETE FROM fakten").rowcount
     db.sql.commit()
     return n
 
@@ -95,7 +94,7 @@ def ort_aus_fakt(text: str) -> str | None:
 
 def wohnort(db: Datenbank) -> str:
     """Ort aus dem jüngsten Fakt mit Ortsangabe, sonst leer (dann gilt [werkzeuge] heimatort)."""
-    for (t,) in db.sql.execute("SELECT text FROM fakten WHERE aktiv = 1 ORDER BY id DESC").fetchall():
+    for (t,) in db.sql.execute("SELECT text FROM fakten ORDER BY id DESC").fetchall():
         if ort := ort_aus_fakt(t):
             return ort
     return ""
@@ -110,9 +109,11 @@ async def laden(z: Zustand, db: Datenbank, config: Config, reranker=None) -> Non
     if not (fk.aktiv and config.memory.aktiv):
         return
     z.heimatort = wohnort(db)
-    alle = [f["text"] for f in liste(db)]
+    eintraege = liste(db)
+    alle = [f["text"] for f in eintraege]
+    datiert = [f"{f['text']} (gesagt am {f['erstellt']:%d.%m.%Y})" for f in eintraege]
     if len(alle) <= fk.alle_bis:
-        z.fakten = alle
+        z.fakten = datiert
         return
     schritt = Schritt("fakten")
     z.schritte.append(schritt)
@@ -121,8 +122,8 @@ async def laden(z: Zustand, db: Datenbank, config: Config, reranker=None) -> Non
         if reranker is None:
             raise DienstFehler("Reranker", "nicht verbunden")
         reihenfolge = await reranker.sortieren(z.frage, alle)
-        z.fakten = [alle[i] for _, i in reihenfolge[:fk.auswahl]]
+        z.fakten = [datiert[i] for _, i in reihenfolge[:fk.auswahl]]
     except DienstFehler as e:
         z.eingriff("fakten.ohne_reranker", e.meldung, f"die {fk.auswahl} jüngsten von {len(alle)}")
-        z.fakten = alle[-fk.auswahl:]
+        z.fakten = datiert[-fk.auswahl:]
     schritt.dauer_ms = (datetime.now() - beginn).total_seconds() * 1000

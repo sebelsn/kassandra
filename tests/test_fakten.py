@@ -91,16 +91,16 @@ class _Reranker:
 async def test_laden_alle_oder_auswahl():
     with Datenbank(":memory:") as db:
         for t in ["Ich arbeite im Schichtdienst.", "Meine Katze heißt Mimi.", "Ich wohne in Wolfenbüttel."]:
-            fakten.merken(db, t, 60)
+            fakten.merken(db, t, 60, jetzt=T0)
         z = Zustand(frage="Was frisst meine Katze?", zeit=T0)
         await fakten.laden(z, db, _k(), None)
         assert len(z.fakten) == 3 and z.heimatort == "Wolfenbüttel"
         z = Zustand(frage="Was frisst meine Katze?", zeit=T0)
         await fakten.laden(z, db, _k(alle_bis=2, auswahl=1), _Reranker())
-        assert z.fakten == ["Meine Katze heißt Mimi."] and not z.eingriffe
+        assert z.fakten == [f"Meine Katze heißt Mimi. (gesagt am {T0:%d.%m.%Y})"] and not z.eingriffe
         z = Zustand(frage="?", zeit=T0)
         await fakten.laden(z, db, _k(alle_bis=2, auswahl=2), _Reranker(fehler=True))
-        assert z.fakten == ["Meine Katze heißt Mimi.", "Ich wohne in Wolfenbüttel."]
+        assert [f.split(" (")[0] for f in z.fakten] == ["Meine Katze heißt Mimi.", "Ich wohne in Wolfenbüttel."]
         assert z.eingriffe[0].regel == "fakten.ohne_reranker" and not z.fehler
 
 
@@ -108,7 +108,7 @@ def test_kontext_mit_fakten():
     z = Zustand(frage="Was soll ich kochen?", zeit=T0, fakten=["Ich esse kein Fleisch."], analyse=Analyse(typ="frage"))
     t = kontext.bauen(z)
     assert "#### Über den Nutzer (von ihm selbst gesagt)\n- Ich esse kein Fleisch." in t
-    assert "selbst gemacht" in t.split("### Regeln")[1]
+    assert "gilt die neuere" in t.split("### Regeln")[1]
     z.analyse.typ = "abschluss"
     assert "Über den Nutzer" not in kontext.bauen(z)
 
@@ -147,3 +147,21 @@ async def test_auto_log_und_an():
         aus = Zustand(frage="Meine Katze heißt Mimi.", zeit=T0)
         await fakten_auto.pruefen(aus, db, _Modell(), _k(auto="aus"))
         assert not aus.schritte
+
+
+def test_vergessenes_ist_wirklich_weg(tmp_path):
+    """Früher wurde nur abgeschaltet: Beim Öffnen verschwinden auch solche Reste, die übrigen Nummern bleiben."""
+    import sqlite3
+    datei = tmp_path / "alt.db"
+    alt = sqlite3.connect(datei)
+    alt.execute("CREATE TABLE fakten (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, quelle TEXT NOT NULL DEFAULT "
+                "'befehl', gespraech TEXT NOT NULL DEFAULT '', erstellt TEXT NOT NULL, aktiv INTEGER NOT NULL DEFAULT 1, vergessen TEXT)")
+    alt.executemany("INSERT INTO fakten (text, erstellt, aktiv) VALUES (?, '2026-12-20T10:00:00', ?)",
+                    [("Ich mag Geheimtinte.", 0), ("Ich arbeite nachts.", 1), ("Ich sammle Zebrabilder.", 1)])
+    alt.commit(), alt.close()
+    with Datenbank(datei) as db:
+        assert [f["id"] for f in fakten.liste(db)] == [2, 3]
+        assert fakten.vergessen(db, 3) == "Ich sammle Zebrabilder." and fakten.vergessen(db, 3) is None
+        assert fakten.merken(db, "Ich trinke Tee.", 60)[1] == 4               # Nummern werden nicht neu vergeben
+    roh = datei.read_bytes()
+    assert b"Geheimtinte" not in roh and b"Zebrabilder" not in roh and b"nachts" in roh
