@@ -56,6 +56,13 @@ Baustein: `modell/embedding.py`, `werkzeuge/wiki/`, `memory/abruf.py`. Der NPU-S
 
 Siehe `vision-alt.md`. Erste Ausbaustufe: OCR.
 
+**Granite als Bildstation (24.12.2026):** Das alte, selbst trainierte Granite 4.1 3B (SigLIP2, Projektor, LoRA) muss nicht auf Bienenelfe
+umziehen. Es beschreibt das Bild, Bienenelfe bekommt den Text als Material. Kein neues Training nötig.
+- Projektor und LoRA passen nur zu ihrem eigenen Modell (innere Breite: Granite 3B 2560, 8B 4096, Bienenelfe-Mini 1024). vLLM lädt einen
+  schmaleren Adapter ohne Fehlermeldung auch in ein breiteres Modell; das heißt nicht, dass er dort wirkt.
+- Danach: Granite 4.0 1B mit demselben Verfahren trainieren (volles Fine-Tuning statt LoRA) und gegen das 3B messen. Vorher einen Teil der
+  Beispiele als Prüfung zurücklegen. Lohnt sich, wenn der Grafikspeicher für das 3B neben Bienenelfe fehlt.
+
 Weg aus der Zeit mit Mistral 7B: Ein kleines Vision-Modell als eigene Station bekommt das Bild UND eine Kopie der Frage. So
 notiert es, wonach gefragt ist, statt alles gleichmäßig zu beschreiben. Das Hauptmodell sieht nur diese Notiz.
 
