@@ -140,3 +140,8 @@ einem langen Gespräch beobachten.
 - **ETF:** IE00B4L5Y983 wurde zu IWDA.L (London, USD) aufgelöst, nicht zur Xetra-Notierung in Euro. Prüfen,
   welche Börse gewünscht ist, und die Suche in `etf.py` danach ausrichten.
 - **Analyse „Hast du Hobbys?“** → typ `bewertung` statt `frage`. Bisher ohne Folgen für die Antwort; beobachten.
+- **Zusammengeschriebene Titel:** „ExMachina“ fand den Artikel „Ex Machina (Film)“ nicht, die Antwort kam ohne Nachschlagen aus dem Modell.
+  Kommt es im Alltag wieder vor: der Analyse sagen, dass sie Namen in üblicher Schreibweise nennt.
+- **Irrtum in der Frage:** Gefragt war nach dem Mitarbeiter, der einen Chatbot für bewusst hielt, der Nutzer nannte dabei die falsche Firma.
+  Kassandra fand eine andere Person dieser Firma und bestätigte sie („Ja, das mit …“). Besser wäre: sagen, was gefunden wurde, und
+  nachfragen, ob das gemeint ist. Beobachten.

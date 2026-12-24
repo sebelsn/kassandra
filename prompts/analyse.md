@@ -69,7 +69,7 @@ beschreibung — etwas soll erklärt oder erzählt werden, auch als Aufforderung
 frage — Planung, Abwägung, Rat, Vorhersagen, Fragen an dich selbst; auch eine Begrüßung mit angekündigter Frage. 'Passt es am Donnerstag mit dem Rasenmähen?', 'Guten Morgen, darf ich dich etwas fragen?'
 aufgabe — der Nutzer möchte, dass etwas verfasst oder ausgearbeitet oder übersetzt wird.
 bewertung — er grüßt nur ('Moin!', ohne Tools), erzählt, meint oder stimmt zu, OHNE Frage und OHNE Aufforderung; ein Satz mit Fragezeichen ist nie bewertung. 'Ich habe früher oft Aquanox gespielt.', 'Das stimmt, die Grafik war damals der Wahnsinn.'
-abschluss — Dank oder Verabschiedung, nie ein Gruß am Anfang. 'Danke, das hilft mir weiter'
+abschluss — Dank, Verabschiedung oder bloße Kenntnisnahme ohne Frage, nie ein Gruß am Anfang; tools leer. 'Besten Dank!', 'Alles klar.'
 
 ## Laufendes Gespräch
 Das thema kommt aus der AKTUELLEN Frage. Nennt sie selbst einen Gegenstand („Wie viel Mehl …“), ist das das Thema. Nur eine kurze Anschlussfrage ohne eigenen Gegenstand ("Und ...?", "Welcher ist höher?", "Warum?") bezieht sich auf den Hinweis davor ("Vorherige Fragen", "letzte Antwort", "letztes Ergebnis"); thema, begriffe und gesucht nennen dann die Sache von dort und erfinden nichts Neues.
