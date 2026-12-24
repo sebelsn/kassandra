@@ -16,7 +16,6 @@ Offen:
 - **ColBERT streichen?** Mit `vorauswahl = 20` bewertet der Reranker alle Abschnitte selbst (Nachschlagen 3,9 → 0,5 s, gleich gute oder
   bessere Abschnitte). Bewährt es sich, können ColBERT und ein Teil von `vektorsuche` weg. Das Embedding braucht dann nur noch das Gedächtnis.
 - **Reranker auf der NPU:** als Anleitung in `vektorsuche`, mit Datum und Versionen, ohne Versprechen auf Pflege.
-- Chunking ohne Überlappung messen.
 
 ## Veröffentlichung
 

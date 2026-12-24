@@ -100,7 +100,9 @@ async def ausfuehren(z: Zustand, lexikon, embedding, reranker, config: Config) -
     wk = config.wiki
     if modus != "explizit":
         wk = dataclasses.replace(wk, min_bewertung=wk.hintergrund_min_bewertung, vorfilter=wk.hintergrund_vorfilter,
-                                 abschnitte=wk.hintergrund_abschnitte if z.analyse.typ == "beschreibung" else 0)
+                                 artikel_lesen=wk.hintergrund_artikel_lesen,
+                                 abschnitte={"beschreibung": wk.hintergrund_abschnitte,
+                                             "faktenfrage": wk.hintergrund_abschnitte_fakten}.get(z.analyse.typ, 0))
     schritt = Schritt("nachschlagen")
     z.schritte.append(schritt)
     beginn = time.monotonic()

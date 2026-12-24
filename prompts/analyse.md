@@ -13,7 +13,7 @@ gesucht: [was beantwortet werden soll]
 typ: [frage/aufgabe/berechnung/faktenfrage/beschreibung/bewertung/abschluss]
 tools: [Liste benötigter Tools, leer wenn keins nötig. NUR diese Namen sind gültig: {{werkzeuge}}]
 unklar: [was fehlt, oder 'nichts']
-gegenstaende: [die Dinge, Lebewesen, Personen oder Orte, um die es geht, als Stichwort wie in einem Lexikon (Einzahl, Grundform). Meist einer. Zwei, wenn die Frage zwei Dinge vergleicht oder verbindet. Bei jeder Wissensfrage und Erklärung ausfüllen. Einen Zusatz in Klammern wie in der Wikipedia nur, wenn das Stichwort allein mehrdeutig ist. Leer nur bei Smalltalk, Rechnungen und Fragen nach Terminen oder Wetter]
+gegenstaende: [die Dinge, Lebewesen, Personen oder Orte, um die es geht, als Stichwort wie in einem Lexikon (Einzahl, Grundform). Meist einer. Zwei oder drei, wenn die Frage so viele Dinge vergleicht oder verbindet. Bei jeder Wissensfrage und Erklärung ausfüllen. Einen Zusatz in Klammern wie in der Wikipedia nur, wenn das Stichwort allein mehrdeutig ist. Leer nur bei Smalltalk, Rechnungen und Fragen nach Terminen oder Wetter]
 wort: [nur wenn nach einem WORT gefragt wird – seiner Bedeutung, Herkunft, Schreibung, Trennung, Mehrzahl, Grammatik, Synonymen oder einer Redewendung damit, auch wenn daneben nach der Sache gefragt ist: das Wort in der Grundform, wie es im Wörterbuch steht. Sonst leer]
 
 Beispiele für gegenstaende:

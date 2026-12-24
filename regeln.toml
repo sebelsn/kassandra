@@ -267,6 +267,13 @@ warum = "Mit dem Artikelanfang in der Suchfrage gewann immer der erste Abschnitt
 beleg = []
 schalter = ""
 
+["wiki.hineinlesen"]
+art = "material"
+tut = "Wählt den Artikel nach seinem besten Abschnitt statt nach der Einleitung."
+warum = "„Wie viele Monde hat Uranus?“ führte zum Mond Portia, weil die Einleitung zu Uranus keine Monde nennt."
+beleg = ["W101", "W110"]
+schalter = ""
+
 ["wiki.thema_vor_der_frage"]
 art = "material"
 tut = "Stellt bei Anschlussfragen das Thema vor die Suchfrage."

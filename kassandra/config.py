@@ -219,6 +219,12 @@ class WikiConfig:
     hintergrund_min_bewertung: float = 0.02    # strenger als /kiwix!: lieber keiner als ein falscher
     hintergrund_abschnitte: int = 2            # nur bei typ beschreibung; sonst nur die Einleitung (ohne Embedding)
     hintergrund_vorfilter: int = 10
+    hintergrund_abschnitte_fakten: int = 0     # dasselbe bei typ faktenfrage; 0 = nur die Einleitung
+    # Hineinlesen statt nach der Einleitung wählen: so viele Kandidaten bewertet der Reranker ganz (1 = aus)
+    artikel_lesen: int = 1
+    hintergrund_artikel_lesen: int = 1
+    artikel_max: int = 1               # aus so vielen Artikeln dürfen Abschnitte kommen, wenn sie gut genug sind
+    gegenstaende_max: int = 2          # so viele Gegenstände bekommen bei Vergleichen je einen eigenen Artikel
     # Wörterbuch (Wiktionary als ZIM-Datei): /dict! und ohne Befehl, wenn die Analyse ein Wort nennt („wort“)
     wiktionary: str = ""                       # z. B. /ai_data/kiwix/wiktionary_de_all_nopic.zim; leer = aus
     woerterbuch_hintergrund: bool = True
@@ -560,6 +566,9 @@ def _pruefe(k: Config, fehler: list[str], warnungen: list[str], geheim_pfad: Pat
         fehler.append("[wiki] tokenizer fehlt: Pfad zur tokenizer.json von BGE-M3 (oder zu ihrem Ordner), "
                       "z. B. /ai_data/models/BAAI/bge-m3")
     wm = k.wochenmail
+    if min(wk.artikel_lesen, wk.hintergrund_artikel_lesen, wk.artikel_max, wk.gegenstaende_max) < 1 or wk.hintergrund_abschnitte_fakten < 0:
+        fehler.append("[wiki] artikel_lesen, hintergrund_artikel_lesen, artikel_max, gegenstaende_max: mindestens 1; "
+                      "hintergrund_abschnitte_fakten: 0 oder mehr.")
     if wm.tag.strip().capitalize() not in WOCHENTAGE:
         fehler.append(f"[wochenmail] tag: „{wm.tag}“ – erlaubt sind {', '.join(WOCHENTAGE)}.")
     wm.tag = wm.tag.strip().capitalize()

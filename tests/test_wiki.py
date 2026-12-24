@@ -509,3 +509,44 @@ def test_grosse_vorauswahl_spart_das_embedding():
     a = n.artikel[0]["abschnitte"]
     assert emb.dicht_texte == 0 and len(a) == 3 and all("bewertung" in x and "dicht" not in x for x in a)
     assert "Jagd schleichen" in n.text and not {"embedding", "colbert"} & set(n.zeiten_ms)
+
+
+# --- Hineinlesen ------------------------------------------------------------------------------
+
+FUELL = "Weitere Angaben stehen hier ohne Bezug zum Thema und füllen den Platz. " * 12
+URANUS = {"Uranus": "Uranus ist ein großer Planet weit draußen im Sonnensystem und kalt.\n\n" + FUELL
+                    + "\n\nBekannte Monde von Uranus: 29, die ersten entdeckte Herschel.\n\n" + FUELL,
+          "Portia": "Portia gehört zu den Monde genannten Begleitern von Uranus und ist klein.\n\n" + FUELL,
+          "Honda": "Honda baut Motorräder und Autos und sitzt in der Stadt Tokio in Japan.\n\n" + FUELL}
+
+
+def _lesen(frage, begriffe, zim, gegenstaende=None, **k):
+    return asyncio.run(rangfolge.nachschlagen(frage, begriffe, zim, Zerleger(WortTokenizer(), 20, 0.0), Embedding(), Reranker(),
+                                              _wk(vorfilter=0, **k), gegenstaende=gegenstaende))
+
+
+def test_hineinlesen_findet_den_artikel_ueber_seinen_abschnitt():
+    zim = Zim(URANUS, {"Monde": ["Portia", "Uranus", "Honda"]})
+    frage = "Wieviele Monde Uranus erste entdeckte?"
+    assert _lesen(frage, ["Monde"], zim).titel == "„Portia“"                             # nach der Einleitung
+    n = _lesen(frage, ["Monde"], zim, artikel_lesen=3, abschnitte=2)
+    assert n.titel == "„Uranus“" and "29" in n.text and n.text.startswith("Uranus ist ein großer Planet")
+    assert "embedding" not in n.zeiten_ms and "hineinlesen" in n.zeiten_ms and n.artikel[0]["abschnitte"][0]["bewertung"] > 0.5
+
+
+def test_weitere_artikel_nur_wenn_gut_genug():
+    zim = Zim(URANUS, {"Monde": ["Portia", "Uranus", "Honda"]})
+    n = _lesen("Monde Uranus?", ["Monde"], zim, artikel_lesen=3, abschnitte=4, artikel_max=3)
+    assert {a["titel"] for a in n.artikel} == {"Uranus", "Portia"} and "Aus „Portia“:" in n.text and "Honda" not in n.text
+    n = _lesen("Monde Uranus?", ["Monde"], zim, artikel_lesen=3, abschnitte=4)
+    assert len(n.artikel) == 1
+    n = _lesen("Kartoffelsuppe kochen?", ["Monde"], zim, artikel_lesen=3)
+    assert n.artikel == [] and "kein Artikel mit passendem Abschnitt" in n.hinweis
+
+
+def test_drei_gegenstaende_je_ein_artikel():
+    zim = Zim(URANUS, {})
+    n = _lesen("Was verbindet sie?", [], zim, ["Uranus", "Portia", "Honda"], artikel_lesen=2, abschnitte=5, gegenstaende_max=3)
+    assert [a["gegenstand"] for a in n.artikel] == ["Uranus", "Portia", "Honda"]
+    assert all(len(a["abschnitte"]) <= 2 for a in n.artikel)
+    assert len(_lesen("Was verbindet sie?", [], zim, ["Uranus", "Portia", "Honda"], artikel_lesen=2).artikel) == 2

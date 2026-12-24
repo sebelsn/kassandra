@@ -95,6 +95,12 @@ wiktionary = "/ai_data/kiwix/wiktionary_de_all_nopic.zim"   # /dict! und Wortfra
 # abschnitte       = 3    # so viele Abschnitte des Artikels kommen in den Kontext
 # vorauswahl       = 5    # so viele Abschnitte bewertet der Reranker. Läuft er auf einer Grafikkarte: 20, dann entfallen
 #                         # Embedding und ColBERT beim Nachschlagen
+# Mit einem Reranker auf der Grafikkarte kann Kassandra mehrere Artikel ganz lesen, statt nur nach der Einleitung zu wählen:
+# artikel_lesen             = 6   # so viele Artikel liest der Reranker ganz (Standard 1 = aus)
+# hintergrund_artikel_lesen = 3   # dasselbe beim stillen Nachschlagen
+# artikel_max               = 3   # aus so vielen Artikeln dürfen Abschnitte kommen, wenn sie gut genug zur Frage passen
+# gegenstaende_max          = 3   # so viele Dinge bekommen bei Vergleichen je einen eigenen Artikel
+# hintergrund_abschnitte_fakten = 2   # Abschnitte auch bei Faktenfragen im Hintergrund (Standard 0 = nur die Einleitung)
 
 [wochenmail]
 # Einmal pro Woche schreibt Kassandra von sich aus, was ansteht. Vorschau ohne Versand: kassandra wochenmail

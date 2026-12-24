@@ -27,6 +27,8 @@ Besonderheiten:
     ins Embedding.
   - Passen alle übrigen Abschnitte in die Vorauswahl ([wiki] vorauswahl ≥ vorfilter), entfallen Embedding und ColBERT:
     Ein schneller Reranker bewertet sie gleich selbst.
+  - Hineinlesen ([wiki] artikel_lesen > 1): Statt nach der Einleitung zu wählen, bewertet der Reranker mehrere Artikel ganz.
+    Die Einleitung zu Uranus nennt keine Monde, der Abschnitt darin schon.
   - Die Frage, gegen die bewertet wird, bringt der Aufrufer mit (bei Anschlussfragen mit dem Thema davor).
 """
 
@@ -48,7 +50,9 @@ from .zim import Artikel
 SCHNIPSEL = 300             # so viel der Zusammenfassung sieht der Reranker in Runde 1
 RUNDE2 = 3                  # so viele Artikel kommen in Runde 2
 STAPEL = 16                 # so viele Abschnitte je Anfrage an das Embedding
-MAX_GEGENSTAENDE = 2
+MIN_WEITERER = 0.5          # ab dieser Bewertung darf ein Abschnitt aus einem weiteren Artikel mit
+VIELE_CHANCEN = 5           # beim Hineinlesen gilt min_bewertung mal diesem Faktor: der beste von hundert Abschnitten liegt
+                            # auch in einem unpassenden Artikel höher als eine einzelne Einleitung
 
 
 class _Uhr:
@@ -113,7 +117,21 @@ async def kandidaten(zim, suchbegriffe: list[str], je_suche: int, titel_reicht: 
 
 async def artikel_waehlen(frage: str, liste: list[Kandidat], zim, reranker, wk: WikiConfig, n: Nachschlag,
                           uhr, gegenstand: str = "") -> Artikel | None:
-    """Runde 1 und 2. Schreibt die Kandidaten mit ihren Werten nach n.kandidaten."""
+    """Der beste Artikel nach seiner Einleitung, oder None unter min_bewertung."""
+    folge, wert = await einleitungen_bewerten(frage, liste, zim, reranker, n, uhr, gegenstand)
+    if not folge:
+        return None
+    if wert < wk.min_bewertung:
+        vor = f"{gegenstand}: " if gegenstand else ""
+        n.hinweis = (f"{n.hinweis}; " if n.hinweis else "") + (
+            f"{vor}bester Artikel „{folge[0].titel}“ nur {wert:.3f} (Schwelle {wk.min_bewertung:g})")
+        return None
+    return folge[0]
+
+
+async def einleitungen_bewerten(frage: str, liste: list[Kandidat], zim, reranker, n: Nachschlag, uhr, gegenstand: str = "",
+                                anzahl: int = RUNDE2) -> tuple[list[Artikel], float]:
+    """Runde 1 und 2: die besten Artikel nach ihrer Einleitung und der Wert des ersten. Schreibt n.kandidaten."""
     texte = [f"{k.artikel.titel}: {k.schnipsel or k.artikel.zusammenfassung[:SCHNIPSEL]}" for k in liste]
     with uhr("runde1"):
         r1 = await reranker.bewerten(frage, texte)
@@ -121,7 +139,7 @@ async def artikel_waehlen(frage: str, liste: list[Kandidat], zim, reranker, wk: 
     if gegenstand:
         for e in eintraege:
             e["gegenstand"] = gegenstand
-    folge = sorted(range(len(liste)), key=lambda i: -r1[i])[:RUNDE2]
+    folge = sorted(range(len(liste)), key=lambda i: -r1[i])[:anzahl]
     for i in folge:                                  # Ziele einer Begriffsklärung erst jetzt laden
         if not liste[i].artikel.text:
             liste[i].artikel = await asyncio.to_thread(zim.laden, liste[i].artikel)
@@ -137,15 +155,52 @@ async def artikel_waehlen(frage: str, liste: list[Kandidat], zim, reranker, wk: 
         folge = echte + [i for i in folge if i not in echte]
     n.kandidaten += sorted(eintraege, key=lambda e: (-e.get("wert", -1), -e["runde1"]))
     if not folge:
-        return None
-    beste = folge[0]
-    wert = eintraege[beste].get("wert", eintraege[beste]["runde1"])
-    if wert < wk.min_bewertung:
-        vor = f"{gegenstand}: " if gegenstand else ""
-        n.hinweis = (f"{n.hinweis}; " if n.hinweis else "") + (
-            f"{vor}bester Artikel „{liste[beste].artikel.titel}“ nur {wert:.3f} (Schwelle {wk.min_bewertung:g})")
-        return None
-    return liste[beste].artikel
+        return [], 0.0
+    return [liste[i].artikel for i in folge], eintraege[folge[0]].get("wert", eintraege[folge[0]]["runde1"])
+
+
+async def hineinlesen(frage: str, artikel: list[Artikel], anzahl: int, zerleger, reranker, wk: WikiConfig,
+                      hoechstens: int, uhr) -> tuple[list[tuple[Artikel, str, list[dict], int]], float]:
+    """Alle Abschnitte mehrerer Artikel gegen die Frage bewerten. Der Artikel mit dem besten Abschnitt gewinnt. Unter den besten
+    `anzahl` Abschnitten dürfen welche aus weiteren Artikeln sein (zusammen höchstens `hoechstens`), wenn sie gut genug sind.
+    Rückgabe: je Artikel Auszug, Abschnitte mit Werten und ihre Gesamtzahl, dazu der beste Wert.
+    # Regel: wiki.hineinlesen"""
+    alle: list[tuple[int, int, str]] = []                    # (Artikel, Nummer, Text)
+    gesamt = []
+    for a, art in enumerate(artikel):
+        stuecke = zerleger.zerlegen(art.text) or [art.zusammenfassung]
+        gesamt.append(len(stuecke))
+        nummern = list(range(len(stuecke)))
+        if 0 < wk.vorfilter < len(stuecke):
+            with uhr("vorfilter"):
+                raenge = vorfilter.raenge(vorfilter.bewerten(f"{art.titel}: {frage}", stuecke))
+            nummern = sorted(nummern, key=lambda i: raenge[i])[:wk.vorfilter]
+        alle += [(a, i, stuecke[i]) for i in nummern]
+    with uhr("hineinlesen"):
+        # Der Titel steht beim Abschnitt, nicht bei der Frage: So werden alle Artikel an derselben Frage gemessen.
+        werte = await reranker.bewerten(frage, [f"{artikel[a].titel}: {text}" for a, _, text in alle])
+    bester = {a: max(w for w, (b, _, _) in zip(werte, alle) if b == a) for a in {a for a, _, _ in alle}}
+    folge = sorted(bester, key=lambda a: (-round(bester[a], 2), a))     # gleichauf: die bessere Einleitung
+    erster = folge[0]
+    dabei = {erster}
+    gewaehlt: list[int] = []
+    for k in sorted(range(len(alle)), key=lambda k: -werte[k]):
+        a = alle[k][0]
+        if len(gewaehlt) == anzahl:
+            break
+        if a not in dabei:
+            if len(dabei) >= hoechstens or werte[k] < MIN_WEITERER:
+                continue
+            dabei.add(a)
+        gewaehlt.append(k)
+    aus = []
+    for a in folge:
+        meine = sorted(k for k in gewaehlt if alle[k][0] == a)
+        if a == erster or meine:
+            text = ohne_doppelte([artikel[a].zusammenfassung] + [alle[k][2] for k in meine])
+            aus.append((artikel[a], text, [{"nr": alle[k][1], "bewertung": round(werte[k], 3)}
+                                           for k in sorted(meine, key=lambda k: -werte[k])], gesamt[a]))
+    return aus, bester[erster]
 
 
 def _kosinus(q: np.ndarray, m: np.ndarray) -> np.ndarray:
@@ -252,21 +307,48 @@ async def abschnitte_waehlen(frage: str, artikel: Artikel, anzahl: int, zerleger
 
 async def nachschlagen(frage: str, suchbegriffe: list[str], zim, zerleger, embedding, reranker,
                        wk: WikiConfig, colbert: bool = True, gegenstaende: list[str] | None = None) -> Nachschlag:
-    gegenstaende = list(dict.fromkeys(g for g in (gegenstaende or []) if g.strip()))[:MAX_GEGENSTAENDE]
+    gegenstaende = list(dict.fromkeys(g for g in (gegenstaende or []) if g.strip()))[:wk.gegenstaende_max]
     vergleich = len(gegenstaende) >= 2
     n = Nachschlag(quelle="kiwix", suchbegriffe=suchbegriffe, frage=frage,
                    gegenstaende=gegenstaende if vergleich else [])
     uhr = _Uhr(n.zeiten_ms)
+    lesen = wk.artikel_lesen if wk.abschnitte > 0 else 1
+    anzahl = wk.abschnitte
 
     # (Gegenstand, Suchbegriffe, Frage für den Reranker)
     gruppen = ([(g, [g], f"{g}: {frage}") for g in gegenstaende] if vergleich else [("", suchbegriffe, frage)])
     gewaehlt: list[tuple[str, str, Artikel]] = []
+    if lesen > 1 and vergleich:                      # je Gegenstand ein Artikel, die Abschnitte gerecht geteilt
+        anzahl = max(1, -(-(wk.abschnitte + 1) // len(gruppen)))
+    teile = []
     for gegenstand, begriffe, bewertet in gruppen:
         with uhr("suche"):
             liste = await kandidaten(zim, begriffe, wk.treffer_je_suche, titel_reicht=vergleich)
         if not liste:
             vor = f"{gegenstand}: " if gegenstand else ""
             n.hinweis = (f"{n.hinweis}; " if n.hinweis else "") + f"{vor}kein Artikel zu den Suchbegriffen"
+            continue
+        if lesen > 1:
+            for versuch in (1, 2) if vergleich else (1,):
+                if versuch == 2:                     # Regel: wiki.liste_statt_artikel
+                    with uhr("suche"):
+                        liste = await kandidaten(zim, begriffe, wk.treffer_je_suche, verweise_immer=True)
+                folge, _ = await einleitungen_bewerten(bewertet, liste, zim, reranker, n, uhr, gegenstand, lesen)
+                folge = [a for a in folge if not a.begriffsklaerung] or folge
+                if not folge:
+                    continue
+                treffer, wert = await hineinlesen(bewertet, folge, anzahl, zerleger, reranker, wk,
+                                                  1 if vergleich else wk.artikel_max, uhr)
+                if wert >= wk.min_bewertung * VIELE_CHANCEN:
+                    for artikel, text, abschnitte, gesamt in treffer:
+                        if all(artikel.titel != a["titel"] for a in n.artikel):
+                            n.artikel.append({"titel": artikel.titel, "url": artikel.url, "gegenstand": gegenstand,
+                                              "abschnitte": abschnitte, "abschnitte_gesamt": gesamt})
+                            teile.append((artikel.titel, text))
+                    break
+            else:
+                vor = f"{gegenstand}: " if gegenstand else ""
+                n.hinweis = (f"{n.hinweis}; " if n.hinweis else "") + f"{vor}kein Artikel mit passendem Abschnitt"
             continue
         artikel = await artikel_waehlen(bewertet, liste, zim, reranker, wk, n, uhr, gegenstand)
         if artikel is None and vergleich:
@@ -276,13 +358,15 @@ async def nachschlagen(frage: str, suchbegriffe: list[str], zim, zerleger, embed
             artikel = await artikel_waehlen(bewertet, liste, zim, reranker, wk, n, uhr, gegenstand)
         if artikel is not None and all(artikel.pfad != a.pfad for _, _, a in gewaehlt):
             gewaehlt.append((gegenstand, bewertet, artikel))
+    if lesen > 1:
+        n.text = _zusammen(teile)
+        return n
     if not gewaehlt:
         if not n.hinweis:
             n.hinweis = "kein Artikel zu den Suchbegriffen"
         return n
 
     anzahl = wk.abschnitte if len(gewaehlt) == 1 or wk.abschnitte <= 0 else max(1, wk.abschnitte - 1)
-    teile = []
     with uhr("abschnitte"):
         for gegenstand, bewertet, artikel in gewaehlt:
             text, abschnitte, gesamt = await abschnitte_waehlen(bewertet, artikel, anzahl, zerleger, embedding,
@@ -290,5 +374,11 @@ async def nachschlagen(frage: str, suchbegriffe: list[str], zim, zerleger, embed
             n.artikel.append({"titel": artikel.titel, "url": artikel.url, "gegenstand": gegenstand,
                               "abschnitte": abschnitte, "abschnitte_gesamt": gesamt})
             teile.append((artikel.titel, text))
-    n.text = teile[0][1] if len(teile) == 1 else "\n\n".join(f"Aus „{t}“:\n{x}" for t, x in teile)
+    n.text = _zusammen(teile)
     return n
+
+
+def _zusammen(teile: list[tuple[str, str]]) -> str:
+    if len(teile) <= 1:
+        return teile[0][1] if teile else ""
+    return "\n\n".join(f"Aus „{t}“:\n{x}" for t, x in teile)
