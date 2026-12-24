@@ -1,0 +1,43 @@
+# Fragen mit bekannter Antwort für pruefstand/abschnitte_messen.py: Steht die Antwort im Auszug, den Kassandra bekäme?
+# Aufbau:  Frage ;; Titel des Wikipedia-Artikels ;; Muster der Antwort (regulärer Ausdruck, Groß/klein egal)
+# Steht die Antwort schon in der Einleitung oder gar nicht im Artikel, zählt die Frage nicht mit.
+Wie viele Zähne hat eine ausgewachsene Katze? ;; Hauskatze ;; (30|dreißig) Zähne
+Wie lange ist eine Katze trächtig? ;; Hauskatze ;; (Tragzeit|Trächtigkeit|trächtig)[^.]{0,120}\d+
+Bis zu welcher Frequenz können Katzen hören? ;; Hauskatze ;; \d ?(kHz|Kilohertz|000 Hz)
+Wie schwer ist das Gehirn eines Pottwals? ;; Pottwal ;; Gehirn[^.]{0,100}\d ?(kg|Kilogramm)|\d ?(kg|Kilogramm)[^.]{0,60}Gehirn
+Wie lange trägt eine Pottwalkuh ihr Junges aus? ;; Pottwal ;; (Tragzeit|Trächtigkeit|Tragezeit|trächtig)[^.]{0,100}Monat
+Wer bestieg als Erster die Mittelspitze? ;; Watzmann ;; Stanig
+Wer durchstieg als Erster die Ostwand? ;; Watzmann ;; Kederbacher|Johann Grill
+Wer stand als Erster oben auf dem Gipfel? ;; Zugspitze ;; Naus
+Wann fuhr die erste Seilbahn von Tirol hinauf? ;; Zugspitze ;; 1926
+Wer war der erste Flüchtling, der dort erschossen wurde? ;; Berliner Mauer ;; Litfin
+Wer verkündete auf der Pressekonferenz aus Versehen die Öffnung der Grenze? ;; Berliner Mauer ;; Schabowski
+Wie viel Farbe braucht ein neuer Anstrich? ;; Eiffelturm ;; Tonnen (Farbe|Lack)|Farbe[^.]{0,80}Tonnen
+Wie viele Nieten halten ihn zusammen? ;; Eiffelturm ;; \d[^.]{0,30}Nieten|Nieten[^.]{0,30}\d
+Welches natürliche Kältemittel wird verwendet? ;; Wärmepumpe ;; Propan
+Weshalb saß er in Weimar im Gefängnis? ;; Johann Sebastian Bach ;; Arrest|Haft\b|inhaftiert|Landrichterstube
+Welcher Arzt operierte ihn an den Augen? ;; Johann Sebastian Bach ;; Taylor
+Wofür bekam er den Nobelpreis? ;; Albert Einstein ;; photoelektrisch|Photoeffekt
+Bei welcher Behörde arbeitete er in Bern? ;; Albert Einstein ;; Patentamt|Amt für geistiges Eigentum
+Woran starb sie? ;; Marie Curie ;; Anämie|Leukämie
+Welches Schiff nahm die Überlebenden auf? ;; Titanic (Schiff) ;; Carpathia
+Für wie viele Menschen reichten die Rettungsboote? ;; Titanic (Schiff) ;; 1\.?178
+Wer entdeckte die beiden Monde? ;; Mars (Planet) ;; Asaph Hall
+Wie hoch ist der größte Vulkan dort? ;; Mars (Planet) ;; Olympus Mons[^.]{0,200}\d ?(km|Kilometer)
+Wie hoch ist der Luftdruck am Boden? ;; Venus (Planet) ;; 9[0-5] ?bar|9\d-fach
+Welche Raumsonde ist bisher als einzige vorbeigeflogen? ;; Uranus (Planet) ;; Voyager 2
+Wer eröffnete das erste Kaffeehaus in Wien? ;; Kaffee ;; Deodat|Diodato|Theodat|Kolschitzky
+Wie viele Eier legt eine Königin am Tag? ;; Westliche Honigbiene ;; \d Eier|Eier[^.]{0,60}(pro|am) Tag
+Wie schwer ist die größte Glocke? ;; Kölner Dom ;; Petersglocke[^.]{0,200}(Tonnen|\d ?t\b|kg)|24[^.]{0,8}(Tonnen|t\b|kg)
+Wer ließ die Quadriga nach Paris bringen? ;; Brandenburger Tor ;; Napoleon
+Was ist an grünen Stellen giftig? ;; Kartoffel ;; Solanin
+Was verbesserte James Watt? ;; Dampfmaschine ;; Watt[^.]{0,250}Kondensator|Kondensator[^.]{0,250}Watt
+Wer baute die erste Laufmaschine? ;; Fahrrad ;; Drais
+Wer erfand die Leidener Flasche? ;; Kondensator (Elektrotechnik) ;; Kleist|Musschenbroek
+Wer spielt Nathan? ;; Ex Machina (Film) ;; Oscar Isaac
+In welchem Schriftstück beschreibt er seine Verzweiflung über die Taubheit? ;; Ludwig van Beethoven ;; Heiligenstädter Testament
+Wer begradigte ihn im 19. Jahrhundert? ;; Rhein ;; Tulla
+Wie lange dauert die Tragzeit? ;; Elefanten ;; 22 Monate|(Tragzeit|Trächtigkeit)[^.]{0,120}(Monat|Tage)
+Wie schwer ist sein Herz? ;; Blauwal ;; Herz[^.]{0,120}(kg|Kilogramm|Tonne)
+Wie viel Mondgestein brachten sie mit? ;; Apollo 11 ;; 2[12],\d+ ?(kg|Kilogramm)
+Wann wurde der Grundstein gelegt? ;; Kölner Dom ;; 1248
