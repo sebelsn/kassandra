@@ -15,6 +15,9 @@ Offen:
 
 - **ColBERT streichen?** Mit `vorauswahl = 20` bewertet der Reranker alle Abschnitte selbst (Nachschlagen 3,9 → 0,5 s, gleich gute oder
   bessere Abschnitte). Bewährt es sich, können ColBERT und ein Teil von `vektorsuche` weg. Das Embedding braucht dann nur noch das Gedächtnis.
+- **Embedding auf der Grafikkarte als zweite Meinung?** Beim Hineinlesen bewertet der Reranker oft mehrere hundert Abschnitte. Laut
+  arXiv 2411.11767 werden Reranker bei sehr vielen Texten wieder schlechter und bewerten einzelne unpassende hoch; ein Embedding stuft
+  solche Texte oft niedrig ein. Erst messen: `abschnitte_messen.py` mit mehreren Artikeln je Frage, Reranker allein gegen Reranker plus Embedding.
 - **Reranker auf der NPU:** als Anleitung in `vektorsuche`, mit Datum und Versionen, ohne Versprechen auf Pflege.
 
 ## Veröffentlichung
