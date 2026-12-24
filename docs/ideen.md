@@ -8,16 +8,15 @@ Sammlung von Ideen, die beim Neubau noch nicht umgesetzt werden. Jede Idee mit H
 
 ## Vektorsuche beschleunigen (24.12.2026)
 
-Anlass: In 31 echten Mails brauchte der Reranker 83 % der Zeit beim Nachschlagen, das Embedding 11 %. Dazu hängt die iGPU
-gelegentlich (siehe `offene-punkte.md`). Zwei Wege, die sich gegenseitig ersetzen:
+**Reranker auf der Grafikkarte (gebaut 24.12.2026):** bge-reranker-v2-m3 in vLLM, rund 1 GB, 10- bis 20-mal so schnell wie auf der iGPU
+bei gleicher Reihenfolge. Damit sind drei Artikel als Hintergrund bezahlbar, sobald die Auswahl stimmt („Data“ führte zu „Data (Berg)“).
 
-- **Embedding und Reranker auf die Grafikkarte**, wie früher mit vLLM. Dafür mehr Schichten von Bienenelfe in den Arbeitsspeicher
-  (`--n-cpu-moe`). Messen: Was gewinnt das Nachschlagen, was verliert jede einzelne Station des Sprachmodells?
-- **Reranker auf die NPU.** Feste Länge, also gleiche Zeit für kurze und lange Texte; teilt sich die NPU mit dem Embedding.
-  Auch ohne eigenen Einsatz als Anleitung in `vektorsuche` nützlich, mit Datum und Versionen, ohne Versprechen auf Pflege.
+Offen:
 
-Kleinere Versuche: mehrere Paare je Inferenz (`buendel`), kürzere Texte in Runde 1, Chunking ohne Überlappung. Danach
-drei Artikel statt zwei als Hintergrund, sobald die Auswahl stimmt („Data“ führte zu „Data (Berg)“).
+- **Embedding auf die Grafikkarte:** noch einmal gut 1 GB. Braucht auch die ColBERT-Vektoren. Der Index im Gedächtnis passt nur, wenn die Vektoren
+  gleich bleiben (`vektorsuche-vergleich`), sonst neu aufbauen.
+- **Reranker auf der NPU:** als Anleitung in `vektorsuche`, mit Datum und Versionen, ohne Versprechen auf Pflege.
+- Chunking ohne Überlappung messen.
 
 ## Veröffentlichung
 
@@ -58,7 +57,7 @@ Siehe `vision-alt.md`. Erste Ausbaustufe: OCR.
 Weg aus der Zeit mit Mistral 7B: Ein kleines Vision-Modell als eigene Station bekommt das Bild UND eine Kopie der Frage. So
 notiert es, wonach gefragt ist, statt alles gleichmäßig zu beschreiben. Das Hauptmodell sieht nur diese Notiz.
 
-Platz dafür wäre die iGPU, wenn der Reranker dort auszieht. Vorher klären, ob sie stabil läuft: Mit dem Treiber `i915` gibt es
+Platz dafür wäre die iGPU, dort läuft seit dem 24.12.2026 nichts mehr. Vorher klären, ob sie stabil läuft: Mit dem Treiber `i915` gibt es
 Berichte über Abbrüche gerade bei Bildmodellen (openvino #36404), mit `xe` nicht.
 
 ## Aufgaben für die NPU, falls das Embedding umzieht (21.12.2026)
