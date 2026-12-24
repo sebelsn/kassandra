@@ -135,6 +135,7 @@ nachvollziehen.
 
 Zum Ausprobieren ohne Mail: `kassandra frage "…"` (mit `--gespraech NAME` samt Gedächtnis) und
 `kassandra frage --fragen pruefstand/fragen/benchmark.md` für einen ganzen Fragenkatalog.
+Ein ganzes Gespräch im Terminal, ohne Spuren im Gedächtnis: `python pruefstand/gespraech.py`.
 
 ## Sicherheit und Daten
 

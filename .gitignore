@@ -23,3 +23,6 @@ laeufe/
 
 # Private Notizen: Messungen mit echten Terminen, Zeiten und Antworten
 notizen/
+
+# Zwischendateien von vim
+.*.sw?
