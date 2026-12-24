@@ -38,3 +38,21 @@ async def test_messen_laeuft_durch(capsys):
     await am.messen([aufgabe], Reranker(), lambda g, u: Zerleger(WortTokenizer(), g, u), [20, 60], einzeln=True)
     aus = capsys.readouterr().out
     assert aus.count("|") > 20 and "100%" in aus and "fehlt bei 1500: nichts" in aus
+
+
+def test_aufgaben_laden_holt_den_text(tmp_path, capsys):
+    """Wie die echte ZIM-Datei: titel() findet nur, erst laden() bringt den Text."""
+    from kassandra.wiki.zim import Artikel
+    texte = {"Wal": "Der Wal ist ein sehr großes Säugetier und lebt im Meer, nicht an Land.\n\nEr taucht tausend Meter tief."}
+
+    class Zim:
+        def titel(self, t):
+            return Artikel(t, t) if t in texte else None
+
+        def laden(self, a):
+            return Artikel(a.titel, a.pfad, texte[a.pfad])
+    liste = tmp_path / "t.txt"
+    liste.write_text("Wie tief? ;; Wal ;; tausend\nWas? ;; Wal ;; Säugetier\nWo? ;; Wal ;; Mond\nWer? ;; Hai ;; x\n", encoding="utf-8")
+    assert [a[0] for a in am.aufgaben_laden(Zim(), liste)] == ["Wie tief?"]
+    aus = capsys.readouterr().out
+    assert "schon in der Einleitung" in aus and "nicht im Artikel" in aus and "Artikel fehlt" in aus

@@ -103,6 +103,22 @@ async def messen(aufgaben, reranker, zerleger_bauen, groessen, einzeln=False):
                 print("      fehlt bei 1500: " + ("; ".join(fehlt) or "nichts"))
 
 
+def aufgaben_laden(zim, pfad: Path) -> list[tuple]:
+    """Nur Fragen, deren Antwort im Artikel steht, aber nicht schon in der Einleitung (die bekommt Kassandra immer)."""
+    aufgaben = []
+    for frage, titel, muster in fragen_lesen(pfad):
+        artikel = zim.titel(titel)
+        if artikel is not None and not artikel.text:
+            artikel = zim.laden(artikel)
+        grund = ("Artikel fehlt" if artikel is None or not artikel.text else "steht nicht im Artikel" if not muster.search(artikel.text)
+                 else "steht schon in der Einleitung" if muster.search(artikel.zusammenfassung) else "")
+        if grund:
+            print(f"ohne: {titel} – {frage} ({grund})")
+        else:
+            aufgaben.append((frage, artikel, muster))
+    return aufgaben
+
+
 async def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--groessen", default="100,175,250,350,500")
@@ -116,15 +132,9 @@ async def main() -> None:
     lexikon = offen.laden()
     if lexikon is None:
         raise SystemExit(f"Nachschlagewerk nicht verfügbar: {offen.grund}")
-    aufgaben = []
-    for frage, titel, muster in fragen_lesen(Path(__file__).with_name("treffer.txt")):
-        artikel = lexikon.zim.titel(titel)
-        grund = ("Artikel fehlt" if artikel is None else "steht nicht im Artikel" if not muster.search(artikel.text)
-                 else "steht schon in der Einleitung" if muster.search(artikel.zusammenfassung) else "")
-        if grund:
-            print(f"ohne: {titel} – {frage} ({grund})")
-        else:
-            aufgaben.append((frage, artikel, muster))
+    aufgaben = aufgaben_laden(lexikon.zim, Path(__file__).with_name("treffer.txt"))
+    if not aufgaben:
+        raise SystemExit("Keine Frage übrig, nichts zu messen.")
     async with Reranker(k.reranker) as reranker:
         await messen(aufgaben, reranker, lambda g, u: Zerleger(lexikon.zerleger.tokenizer, g, u, k.wiki.min_fuellung),
                      [int(g) for g in a.groessen.split(",")], a.einzeln)
