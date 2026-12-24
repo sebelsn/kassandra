@@ -2,15 +2,22 @@
 
 Sammlung von Ideen, die beim Neubau noch nicht umgesetzt werden. Jede Idee mit Herkunft und dem Baustein, zu dem sie gehört.
 
-## Reihenfolge (23.12.2026)
+## Reihenfolge (24.12.2026)
 
-1. Wochenmail, 2. Veröffentlichung vorbereiten, 3. Vision. Nacheinander, nicht nebeneinander.
+1. Veröffentlichung, 2. Vektorsuche beschleunigen, 3. Vision. Nacheinander, nicht nebeneinander.
 
-## Wochenmail (gebaut 23.12.2026, Ton noch nicht geprüft)
+## Vektorsuche beschleunigen (24.12.2026)
 
-`pipeline/lage.py` rechnet (Termine im Bezug zur Schicht, Frost und Glätte auf dem Weg), `pipeline/wochenmail.py` formuliert.
-Dieselbe Lage liefert den stillen Hintergrund (Regel `situation`): Wetter und Termine von heute und morgen, nur bei Gesprächen
-und Abwägungen ohne Werkzeug. Offen: Ton prüfen, Wirkung des Hintergrunds mit `--ohne-regel situation` vergleichen.
+Anlass: In 31 echten Mails brauchte der Reranker 83 % der Zeit beim Nachschlagen, das Embedding 11 %. Dazu hängt die iGPU
+gelegentlich (siehe `offene-punkte.md`). Zwei Wege, die sich gegenseitig ersetzen:
+
+- **Embedding und Reranker auf die Grafikkarte**, wie früher mit vLLM. Dafür mehr Schichten von Bienenelfe in den Arbeitsspeicher
+  (`--n-cpu-moe`). Messen: Was gewinnt das Nachschlagen, was verliert jede einzelne Station des Sprachmodells?
+- **Reranker auf die NPU.** Feste Länge, also gleiche Zeit für kurze und lange Texte; teilt sich die NPU mit dem Embedding.
+  Auch ohne eigenen Einsatz als Anleitung in `vektorsuche` nützlich, mit Datum und Versionen, ohne Versprechen auf Pflege.
+
+Kleinere Versuche: mehrere Paare je Inferenz (`buendel`), kürzere Texte in Runde 1, Chunking ohne Überlappung. Danach
+drei Artikel statt zwei als Hintergrund, sobald die Auswahl stimmt („Data“ führte zu „Data (Berg)“).
 
 ## Veröffentlichung
 
@@ -51,13 +58,17 @@ Siehe `vision-alt.md`. Erste Ausbaustufe: OCR.
 Weg aus der Zeit mit Mistral 7B: Ein kleines Vision-Modell als eigene Station bekommt das Bild UND eine Kopie der Frage. So
 notiert es, wonach gefragt ist, statt alles gleichmäßig zu beschreiben. Das Hauptmodell sieht nur diese Notiz.
 
-## Aufgaben für die NPU, falls das Embedding auf die iGPU zieht (21.12.2026)
+Platz dafür wäre die iGPU, wenn der Reranker dort auszieht. Vorher klären, ob sie stabil läuft: Mit dem Treiber `i915` gibt es
+Berichte über Abbrüche gerade bei Bildmodellen (openvino #36404), mit `xe` nicht.
+
+## Aufgaben für die NPU, falls das Embedding umzieht (21.12.2026)
 
 - **Bedeutungsindex der Wikipedia:** die Einleitung jedes Artikels (5,15 Mio.) einmal einbetten und in einem
   ANN-Index ablegen (FAISS oder hnswlib). Kassandra fände Artikel dann auch nach Bedeutung, nicht nur über die
   Wörter der Volltextsuche („Berg in Afrika mit Schnee am Äquator“ → Kilimandscharo). Ergänzt die Volltextsuche
   als weitere Kandidatenquelle vor dem Reranker. Aufwand: etwa elf Tage NPU im Hintergrund (0,19 s je Einleitung),
-  fortsetzbar; 5–10 GB Speicher; Fragen bettet das Embedding auf der iGPU ein.
+  fortsetzbar; 5–10 GB Speicher. Fragen und Index müssen vom selben Modell kommen; rechnet eines auf der NPU (int8) und das andere
+  auf der Grafikkarte, vorher vergleichen (`vektorsuche-vergleich`).
 - **Sprachnachrichten:** Whisper (OpenVINO GenAI) für Audio-Anhänge → Text → normale Kette. Auf der Arrow-Lake-NPU
   erst ausprobieren.
 - **Vision:** SigLIP2-Bild-Encoder (feste Patchzahl passt zur festen Form der NPU), wenn Vision drankommt.
