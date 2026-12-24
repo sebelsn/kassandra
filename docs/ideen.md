@@ -63,6 +63,14 @@ umziehen. Es beschreibt das Bild, Bienenelfe bekommt den Text als Material. Kein
 - Danach: Granite 4.0 1B mit demselben Verfahren trainieren (volles Fine-Tuning statt LoRA) und gegen das 3B messen. Vorher einen Teil der
   Beispiele als Prüfung zurücklegen. Lohnt sich, wenn der Grafikspeicher für das 3B neben Bienenelfe fehlt.
 
+**Ganz ohne Bild-Sprachmodell (24.12.2026):** SigLIP2 vergleicht das Bild mit einer festen Liste von Begriffen, nicht nur Dinge, auch
+„Gegenlicht“, „Froschperspektive“ oder „unscharfer Hintergrund“. YOLOE liefert Objekte mit Ort und Größe, daraus berechnet Python den
+Bildaufbau. Farben und Helligkeit aus `vision_shared.py`, Text per OCR. Bienenelfe macht daraus Sätze.
+- Für Licht, Perspektive und Tiefenschärfe reicht vielleicht ein kleiner Klassifikator auf den SigLIP2-Vektoren, trainiert mit den alten
+  Beispielen: Minuten statt Tage.
+- Grenze: Handlungen und Beziehungen („Hund klaut Wurst“) und alles, was nicht auf der Liste steht. Dafür bleibt Granite.
+- Vor einer Veröffentlichung die Lizenz von YOLOE prüfen.
+
 Weg aus der Zeit mit Mistral 7B: Ein kleines Vision-Modell als eigene Station bekommt das Bild UND eine Kopie der Frage. So
 notiert es, wonach gefragt ist, statt alles gleichmäßig zu beschreiben. Das Hauptmodell sieht nur diese Notiz.
 
