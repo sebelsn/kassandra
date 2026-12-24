@@ -70,6 +70,9 @@ Bildaufbau. Farben und Helligkeit aus `vision_shared.py`, Text per OCR. Bienenel
   Beispielen: Minuten statt Tage.
 - Grenze: Handlungen und Beziehungen („Hund klaut Wurst“) und alles, was nicht auf der Liste steht. Dafür bleibt Granite.
 - Vor einer Veröffentlichung die Lizenz von YOLOE prüfen.
+- **Messen, korrigieren, lesen:** SigLIP2 erkennt „Dokument“. Dann sucht Python die vier Ecken des Blatts (Kontur, notfalls die Maske von
+  YOLOE), entzerrt es, gleicht das Licht aus und gibt es der OCR. Schärfe wird gemessen: zu unscharf → Kassandra bittet um ein neues Foto,
+  statt zu raten. Die alten Trainingsbilder (TAD66K) sind Alltagsfotos, für Dokumente braucht es eigene Testbilder.
 
 Weg aus der Zeit mit Mistral 7B: Ein kleines Vision-Modell als eigene Station bekommt das Bild UND eine Kopie der Frage. So
 notiert es, wonach gefragt ist, statt alles gleichmäßig zu beschreiben. Das Hauptmodell sieht nur diese Notiz.
