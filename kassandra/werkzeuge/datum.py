@@ -80,7 +80,7 @@ def _zerlegen(frueher: date, spaeter: date) -> tuple[int, int, int]:
 
 @werkzeug("date_diff",
           "Berechnet die Differenz zwischen zwei Daten in Tagen, Monaten und Jahren.",
-          parameter({"date1": {"type": "string", "description": "Startdatum im Format YYYY-MM-DD, ein Wochentag wie 'Dienstag' "
+          parameter({"date1": {"type": "string", "description": "Startdatum: 'heute', wenn nur 'bis …' gefragt ist, sonst YYYY-MM-DD, ein Wochentag wie 'Dienstag' "
                                                               "oder ein Feiertag wie 'Ostern'"},
                      "date2": {"type": ["string", "null"], "description": "Enddatum im Format YYYY-MM-DD oder ein Feiertag "
                                                                          "(leer = heute). Feiertage mit genau dem Wort aus der Frage übergeben ('Ostern 2028', 'Heiligabend') – bewegliche Feiertage NIE selbst ausrechnen"}},

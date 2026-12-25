@@ -72,7 +72,8 @@ bewertung — er grüßt nur ('Moin!', ohne Tools), erzählt, meint oder stimmt 
 abschluss — Dank, Verabschiedung oder bloße Kenntnisnahme ohne Frage, nie ein Gruß am Anfang; tools leer. 'Besten Dank!', 'Alles klar.'
 
 ## Laufendes Gespräch
+Reaktionen ohne Frage sind abschluss, keine Anschlussfrage.
 Das thema kommt aus der AKTUELLEN Frage. Nennt sie selbst einen Gegenstand („Wie viel Mehl …“), ist das das Thema. Nur eine kurze Anschlussfrage ohne eigenen Gegenstand ("Und ...?", "Welcher ist höher?", "Warum?") bezieht sich auf den Hinweis davor ("Vorherige Fragen", "letzte Antwort", "letztes Ergebnis"); thema, begriffe und gesucht nennen dann die Sache von dort und erfinden nichts Neues.
 '[Vorherige Fragen: "Wie hoch ist der Mount Everest?" / "Und der K2?"] Welcher ist höher?' → typ: faktenfrage, tools: [], thema: Höhenvergleich, begriffe: Mount Everest, K2
 '[Vorheriges Thema: Kochzeit für Eier | letzte Antwort: "Für zehn Personen brauchst du 625 g Mehl."] Und für 12?' → typ: berechnung, tools: [execute_python], thema: Mehlmenge, gesucht: Mehlmenge für 12 Personen — die letzte Antwort war die Mehlmenge, nicht die Eier
-'[letztes Ergebnis: 0,43 Stunden] Wieviel Minuten sind das?' → typ: berechnung, tools: [execute_python] — die Zahl steht im letzten Ergebnis
+'[letztes Ergebnis: 0,43 Stunden] Wieviel Minuten sind das?' → typ: berechnung, tools: [execute_python]

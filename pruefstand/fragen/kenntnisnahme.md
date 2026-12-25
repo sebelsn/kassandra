@@ -1,7 +1,8 @@
 # Prüfstand-Fragen: „ok“ und andere kurze Reaktionen (Kennung N)
 
-„ok“ nach einer Wetterauskunft holte dieselbe Auskunft noch einmal. Erwartet: N102, N202, N302 und N402 sind abschluss ohne Werkzeug und
-wiederholen nichts. Gegenprobe: N502 und N602 sind trotz „ok“ echte Fragen und brauchen ihr Werkzeug.
+„ok“ nach einer Wetterauskunft holte dieselbe Auskunft noch einmal, „Verstehe.“ brachte ein Beispiel aus dem Prompt (K2). Erwartet: N102,
+N202, N302 und N402 sind abschluss (oder bewertung) ohne Werkzeug und wiederholen nichts. Gegenprobe: N502 und N602 sind trotz „ok“
+echte Fragen und brauchen ihr Werkzeug; N602 zählt ab heute, nicht ab Silvester.
 
 ## 1. Kurze Reaktionen (6 Ketten, 12 Fragen)
 **NK1**
