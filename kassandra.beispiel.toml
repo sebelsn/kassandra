@@ -31,7 +31,8 @@ kontext = 8192                        # muss zur Einstellung des Modellservers p
 [embedding]
 # Dienste aus dem Projekt vektorsuche (ov-embedding, ov-reranker)
 adresse = "unix:///run/ov-embedding/embedding.sock"
-modell  = "bge-m3-npu"
+modell  = "bge-m3-npu"                 # Diesen Namen später nicht mehr ändern: Das Gedächtnis legt seine Vektoren darunter ab.
+#                                       # Zieht dasselbe Modell um, bekommt es am neuen Ort wieder diesen Namen.
 colbert = true                        # liefert der Server ColBERT-Vektoren (/v1/embeddings/colbert)?
 
 [reranker]
