@@ -60,6 +60,8 @@ PDFs aus dem eigenen Regal durchsuchbar machen, nur auf dem eigenen Rechner. Bef
 - **Quelle nennen:** Buch, Kapitel und Seite in der Antwort.
 - **Grenzen:** Bücher, Index und Pfade liegen außerhalb des Projekts und kommen nie ins Repo. Mitschnitte enthalten Auszüge. Antworten gehen per
   Mail hinaus: nur für den Besitzer freischalten, in eigenen Worten antworten.
+- **Erster Versuch (`pruefstand/buch_fragen.py`):** Bei einem englischen Buch fand die Suche das richtige Kapitel, die deutschen Antworten
+  klangen aber übersetzt. Mit deutschen Büchern weitermachen. Zwischen zwei Sprachen vergibt der Reranker niedrige Werte: keine festen Schwellen.
 - **Zuerst prüfen:** Kommt aus den PDFs sauberer Text (Kopfzeilen, Spalten, Tabellen, Scans)? Fünf Fragen mit bekannter Seite als Test.
 
 ## Vision
