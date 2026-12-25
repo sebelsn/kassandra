@@ -62,7 +62,9 @@ PDFs aus dem eigenen Regal durchsuchbar machen, nur auf dem eigenen Rechner. Bef
   Mail hinaus: nur für den Besitzer freischalten, in eigenen Worten antworten.
 - **Erster Versuch (`pruefstand/buch_fragen.py`):** Bei einem englischen Buch fand die Suche das richtige Kapitel, die deutschen Antworten
   klangen aber übersetzt. Mit deutschen Büchern weitermachen. Zwischen zwei Sprachen vergibt der Reranker niedrige Werte: keine festen Schwellen.
-- **Zuerst prüfen:** Kommt aus den PDFs sauberer Text (Kopfzeilen, Spalten, Tabellen, Scans)? Fünf Fragen mit bekannter Seite als Test.
+- **Zweiter Versuch:** ein deutsches Buch als EPUB, 651 Abschnitte in 2,9 s eingebettet, Suche 0,5 s, richtige Kapitel, deutlich natürlichere
+  Antworten. EPUB statt PDF nehmen: Kapitel und Überschriften sind echt vorhanden.
+- **Offen:** eine Frage, auf die das Buch keine Antwort hat. Erst danach der Befehl für Kassandra.
 
 ## Vision
 

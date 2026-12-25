@@ -137,7 +137,8 @@ def zeigen(beste, nach_e, stellen, mit_text: bool) -> None:
 
 
 async def antworten(frage: str, beste, stellen, modell) -> str:
-    auszuege = "\n\n".join(f"[{stellen[i].quelle}]\n{stellen[i].text}" for i, _ in beste[:BESTE])
+    gewaehlt = sorted(i for i, _ in beste[:BESTE])               # in der Reihenfolge des Buchs, nicht nach Bewertung
+    auszuege = "\n\n".join(f"[{stellen[i].quelle}]\n{stellen[i].text}" for i in gewaehlt)
     a = await modell.chat([{"role": "system", "content": AUFTRAG},
                            {"role": "user", "content": f"Buchauszüge:\n\n{auszuege}\n\nFrage: {frage}"}], denken="low", max_tokens=1500)
     return a.text.strip()
