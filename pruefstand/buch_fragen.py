@@ -18,6 +18,7 @@ import posixpath
 import re
 import readline  # noqa: F401 – Pfeiltasten und Umlaute beim Tippen
 import time
+import warnings
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -58,7 +59,8 @@ def lesen(pfad: Path) -> tuple[list[str], str]:
 
 def epub_lesen(pfad: Path) -> list[tuple[list[str], str]]:
     """(Überschriften bis hierher, Text) je Abschnitt, in der Reihenfolge des Buchs."""
-    from bs4 import BeautifulSoup
+    from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
+    warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)      # EPUB ist XHTML, der HTML-Leser kommt damit zurecht
     with zipfile.ZipFile(pfad) as z:
         namen = set(z.namelist())
         if "META-INF/encryption.xml" in namen and b"font" not in z.read("META-INF/encryption.xml").lower():
