@@ -64,7 +64,8 @@ PDFs aus dem eigenen Regal durchsuchbar machen, nur auf dem eigenen Rechner. Bef
   klangen aber übersetzt. Mit deutschen Büchern weitermachen. Zwischen zwei Sprachen vergibt der Reranker niedrige Werte: keine festen Schwellen.
 - **Zweiter Versuch:** ein deutsches Buch als EPUB, 651 Abschnitte in 2,9 s eingebettet, Suche 0,5 s, richtige Kapitel, deutlich natürlichere
   Antworten. EPUB statt PDF nehmen: Kapitel und Überschriften sind echt vorhanden.
-- **Offen:** eine Frage, auf die das Buch keine Antwort hat. Erst danach der Befehl für Kassandra.
+- **Gegenprobe bestanden:** Auf eine Frage, die nicht ins Buch gehört, lagen alle Bewertungen bei 0,000, und die Antwort sagte es ehrlich.
+  Trotzdem nannte sie einen Abschnitt als Quelle. Im Befehl nennt deshalb der Code die Quelle, nicht das Modell.
 
 ## Vision
 
