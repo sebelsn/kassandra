@@ -52,6 +52,16 @@ Nutzen: Der Rechenweg wird nachvollziehbar und kann in der Antwort erklärt werd
 
 Baustein: `modell/embedding.py`, `werkzeuge/wiki/`, `memory/abruf.py`. Der NPU-Server liefert bisher dichte und ColBERT-Vektoren. Spärliche Vektoren (Stichwortgewichte) würden bei Eigennamen, Zahlen und seltenen Begriffen helfen. Voraussetzung: ein zusätzlicher Endpunkt im NPU-Server.
 
+## Eigene Bücher (25.12.2026)
+
+PDFs aus dem eigenen Regal durchsuchbar machen, nur auf dem eigenen Rechner. Befehl `/buch!`, zunächst nicht von allein.
+- **Ablage:** je Kapitel ein Artikel in einer eigenen ZIM-Datei. Dann passen Suche, Hineinlesen und Reranker der Wikipedia fast unverändert.
+- **Embedding lohnt sich hier:** Die Vektoren werden einmal berechnet und gespeichert, nicht bei jeder Frage neu.
+- **Quelle nennen:** Buch, Kapitel und Seite in der Antwort.
+- **Grenzen:** Bücher, Index und Pfade liegen außerhalb des Projekts und kommen nie ins Repo. Mitschnitte enthalten Auszüge. Antworten gehen per
+  Mail hinaus: nur für den Besitzer freischalten, in eigenen Worten antworten.
+- **Zuerst prüfen:** Kommt aus den PDFs sauberer Text (Kopfzeilen, Spalten, Tabellen, Scans)? Fünf Fragen mit bekannter Seite als Test.
+
 ## Vision
 
 Siehe `vision-alt.md`. Erste Ausbaustufe: OCR.
