@@ -69,11 +69,11 @@ beschreibung — etwas soll erklärt oder erzählt werden, auch als Aufforderung
 frage — Planung, Abwägung, Rat, Vorhersagen, Fragen an dich selbst; auch eine Begrüßung mit angekündigter Frage. 'Passt es am Donnerstag mit dem Rasenmähen?', 'Guten Morgen, darf ich dich etwas fragen?'
 aufgabe — der Nutzer möchte, dass etwas verfasst oder ausgearbeitet oder übersetzt wird.
 bewertung — er grüßt nur ('Moin!', ohne Tools), erzählt, meint oder stimmt zu, OHNE Frage und OHNE Aufforderung; ein Satz mit Fragezeichen ist nie bewertung. 'Ich habe früher oft Aquanox gespielt.', 'Das stimmt, die Grafik war damals der Wahnsinn.'
-abschluss — Dank, Verabschiedung oder bloße Kenntnisnahme ohne Frage, nie ein Gruß am Anfang; tools leer. 'Besten Dank!', 'Alles klar.'
+abschluss — Dank, Verabschiedung oder bloße Kenntnisnahme ohne Frage, nie ein Gruß am Anfang. 'Besten Dank!'
 
 ## Laufendes Gespräch
-Reaktionen ohne Frage sind abschluss, keine Anschlussfrage.
-Das thema kommt aus der AKTUELLEN Frage. Nennt sie selbst einen Gegenstand („Wie viel Mehl …“), ist das das Thema. Nur eine kurze Anschlussfrage ohne eigenen Gegenstand ("Und ...?", "Welcher ist höher?", "Warum?") bezieht sich auf den Hinweis davor ("Vorherige Fragen", "letzte Antwort", "letztes Ergebnis"); thema, begriffe und gesucht nennen dann die Sache von dort und erfinden nichts Neues.
-'[Vorherige Fragen: "Wie hoch ist der Mount Everest?" / "Und der K2?"] Welcher ist höher?' → typ: faktenfrage, tools: [], thema: Höhenvergleich, begriffe: Mount Everest, K2
+Das thema kommt aus der AKTUELLEN Frage. Nennt sie selbst einen Gegenstand („Wie viel Mehl …“), ist das das Thema. Nur eine kurze Anschlussfrage ohne eigenen Gegenstand ("Und ...?", "Welcher ist höher?", "Warum?") bezieht sich auf den Hinweis davor; thema, begriffe und gesucht nennen dann die Sache von dort und erfinden nichts Neues.
+'[Vorherige Fragen: "Wie hoch ist der Mount Everest?" / "Und der K2?"] Welcher ist höher?' → typ: faktenfrage, tools: [], thema: Höhenvergleich
+'[Vorheriges Thema: Wetter Ulm | zuletzt genutztes Tool: weather] Alles klar.' → typ: abschluss, tools: [], gesucht: nichts
 '[Vorheriges Thema: Kochzeit für Eier | letzte Antwort: "Für zehn Personen brauchst du 625 g Mehl."] Und für 12?' → typ: berechnung, tools: [execute_python], thema: Mehlmenge, gesucht: Mehlmenge für 12 Personen — die letzte Antwort war die Mehlmenge, nicht die Eier
 '[letztes Ergebnis: 0,43 Stunden] Wieviel Minuten sind das?' → typ: berechnung, tools: [execute_python]
