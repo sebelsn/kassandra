@@ -54,18 +54,26 @@ Baustein: `modell/embedding.py`, `werkzeuge/wiki/`, `memory/abruf.py`. Der NPU-S
 
 ## Eigene Bücher (25.12.2026)
 
-PDFs aus dem eigenen Regal durchsuchbar machen, nur auf dem eigenen Rechner. Befehl `/buch!`, zunächst nicht von allein.
-- **Ablage:** je Kapitel ein Artikel in einer eigenen ZIM-Datei. Dann passen Suche, Hineinlesen und Reranker der Wikipedia fast unverändert.
-- **Embedding lohnt sich hier:** Die Vektoren werden einmal berechnet und gespeichert, nicht bei jeder Frage neu.
-- **Quelle nennen:** Buch, Kapitel und Seite in der Antwort.
-- **Grenzen:** Bücher, Index und Pfade liegen außerhalb des Projekts und kommen nie ins Repo. Mitschnitte enthalten Auszüge. Antworten gehen per
-  Mail hinaus: nur für den Besitzer freischalten, in eigenen Worten antworten.
-- **Erster Versuch (`pruefstand/buch_fragen.py`):** Bei einem englischen Buch fand die Suche das richtige Kapitel, die deutschen Antworten
-  klangen aber übersetzt. Mit deutschen Büchern weitermachen. Zwischen zwei Sprachen vergibt der Reranker niedrige Werte: keine festen Schwellen.
-- **Zweiter Versuch:** ein deutsches Buch als EPUB, 651 Abschnitte in 2,9 s eingebettet, Suche 0,5 s, richtige Kapitel, deutlich natürlichere
-  Antworten. EPUB statt PDF nehmen: Kapitel und Überschriften sind echt vorhanden.
-- **Gegenprobe bestanden:** Auf eine Frage, die nicht ins Buch gehört, lagen alle Bewertungen bei 0,000, und die Antwort sagte es ehrlich.
-  Trotzdem nannte sie einen Abschnitt als Quelle. Im Befehl nennt deshalb der Code die Quelle, nicht das Modell.
+Bücher aus dem eigenen Regal durchsuchbar machen, nur auf dem eigenen Rechner. **Empfehlung: ja, als Befehl `/buch!`, frühestens Mitte Januar
+2027**, wenn der alte Nachschlageweg entfernt ist. Dann gibt es eine Suche für Wikipedia und Bücher statt zwei.
+
+**Erprobt mit `pruefstand/buch_fragen.py`:**
+
+| Versuch | Ergebnis |
+| --- | --- |
+| Englisches Buch, Markdown | richtiges Kapitel dreimal auf Platz 1, deutsche Antworten klangen übersetzt |
+| Deutsches Buch, EPUB, 651 Abschnitte | in 2,9 s eingebettet, Suche 0,5 s, richtige Kapitel, natürliches Deutsch |
+| Frage, die nicht ins Buch gehört | alle Bewertungen 0,000, die Antwort sagte es ehrlich |
+
+**So bauen:**
+- EPUB lesen, an den Überschriften zerlegen (250 Tokens, ohne Überlappung), Vektoren einmal berechnen und speichern. Eine ZIM-Datei ist unnötig.
+- Embedding wählt vor, Reranker entscheidet, die fünf besten Stellen gehen in Buchreihenfolge an das Modell.
+- Die Quelle nennt der Code, nicht das Modell: Es gab auch dann einen Abschnitt an, wenn nichts gefunden war.
+- Nur auf Befehl, nicht von allein: Ein Buch ist eine Meinung zu seiner Zeit, kein Nachschlagewerk. Die Antwort sagt, aus welchem Buch sie stammt.
+- Keine festen Schwellen zwischen zwei Sprachen, dort vergibt der Reranker niedrige Werte.
+
+**Grenzen:** Bücher und Index liegen außerhalb des Projekts und kommen nie ins Repo. Mitschnitte enthalten Auszüge. Antworten gehen per Mail
+hinaus: nur für den Besitzer freischalten, in eigenen Worten antworten.
 
 ## Vision
 
