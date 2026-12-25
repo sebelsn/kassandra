@@ -3,9 +3,10 @@
   ~/.venvs/kassandra/bin/python pruefstand/buch_fragen.py ORDNER              fragen im Terminal, leere Zeile beendet
   … buch_fragen.py ORDNER --fragen fragen.txt                                nur die Suche messen, ohne Sprachmodell
 
-Der Ordner enthält Markdown-Dateien, je Abschnitt eine. Die Überschriften am Dateianfang sind Buch, Teil, Kapitel und Titel: Die letzte
+Der Ordner enthält ein EPUB oder Markdown-Dateien. Ein EPUB wird an seinen Überschriften in Abschnitte zerlegt; Kopierschutz umgeht das
+Werkzeug nicht. Bei Markdown gilt: je Abschnitt eine Datei. Die Überschriften am Dateianfang sind Buch, Teil, Kapitel und Titel: Die letzte
 gilt als Titel, alle stehen in der Quelle, keine im durchsuchten Text (sonst sähen sich alle Abschnitte ähnlich).
-fragen.txt: je Zeile „Frage ;; Teil des Dateinamens“, oder „Frage ;; -“, wenn das Buch darauf keine Antwort hat.
+fragen.txt: je Zeile „Frage ;; Teil des Dateinamens (Markdown) oder der Überschriften (EPUB)“, oder „Frage ;; -“, wenn das Buch darauf keine Antwort hat.
 Es wird nichts gespeichert. Die Ausgabe nennt Dateinamen und Werte; Buchtext zeigt sie nur mit --text und in der Antwort des Modells.
 """
 
@@ -13,19 +14,26 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import posixpath
 import re
 import readline  # noqa: F401 – Pfeiltasten und Umlaute beim Tippen
 import time
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote
 
 import numpy as np
 
 BESTE = 5
 ALLE_BIS = 600          # bis zu so vielen Abschnitten liest der Reranker das ganze Buch, darüber die ähnlichsten 100
 UEBERSCHRIFT = re.compile(r"^#{1,6}\s+(.+?)\s*#*$")
+OHNE = re.compile(r"^((copyright|impressum|inhalt|inhaltsverzeichnis|index|stichwortverzeichnis|cover|titel)\s*$|rechtliche hinweise|"
+                  r"nutzungs- und verwertungsrechte|hinweise zur benutzung|über (dieses|das) e-?book)", re.I)
+KENNUNG = re.compile(r"\b[a-z0-9]{4}(-[a-z0-9]{4}){3}\b")          # Wasserzeichen des Käufers, gehört nicht in die Suche
 AUFTRAG = ("Beantworte die Frage auf Deutsch und nur aus den Buchauszügen, in eigenen Worten und in Fließtext. Steht die Antwort nicht "
-           "darin, sag das klar und ergänze nichts aus eigenem Wissen. Nenne am Ende den Titel des Abschnitts, aus dem sie stammt.")
+           "darin, sag das klar und ergänze nichts aus eigenem Wissen. Schreib natürliches, flüssiges Deutsch. Nenne am Ende den Titel des "
+           "Abschnitts, aus dem sie stammt.")
 
 
 @dataclass
@@ -48,8 +56,53 @@ def lesen(pfad: Path) -> tuple[list[str], str]:
     return kopf, "\n".join(zeilen[i:]).strip()
 
 
+def epub_lesen(pfad: Path) -> list[tuple[list[str], str]]:
+    """(Überschriften bis hierher, Text) je Abschnitt, in der Reihenfolge des Buchs."""
+    from bs4 import BeautifulSoup
+    with zipfile.ZipFile(pfad) as z:
+        namen = set(z.namelist())
+        if "META-INF/encryption.xml" in namen and b"font" not in z.read("META-INF/encryption.xml").lower():
+            raise ValueError("Das Buch ist verschlüsselt (Kopierschutz) und lässt sich so nicht lesen.")
+        opf = BeautifulSoup(z.read("META-INF/container.xml"), "html.parser").find("rootfile")["full-path"]
+        paket = BeautifulSoup(z.read(opf), "html.parser")
+        dateien = {i["id"]: i for i in paket.find_all("item")}
+        weg: list[tuple[int, str]] = []
+        abschnitte: list[tuple[list[str], list[str]]] = []
+        for verweis in paket.find_all("itemref"):
+            eintrag = dateien.get(verweis.get("idref"))
+            if eintrag is None or "nav" in (eintrag.get("properties") or "").split():
+                continue
+            name = posixpath.normpath(posixpath.join(posixpath.dirname(opf), unquote(eintrag["href"])))
+            if name not in namen:
+                continue
+            seite = BeautifulSoup(z.read(name), "html.parser")
+            for weg_damit in seite.find_all(["script", "style", "nav", "head"]):
+                weg_damit.decompose()
+            for e in seite.find_all(["h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "pre", "table", "dt", "dd", "figcaption"]):
+                if e.find_parent(["li", "table", "pre", "figcaption"]) or (e.name == "p" and e.find_parent("dd")):
+                    continue                                          # steht schon im Text des äußeren Elements
+                text = e.get_text() if e.name == "pre" else " ".join(e.get_text(" ").split())
+                if not text.strip():
+                    continue
+                if e.name[0] == "h":
+                    stufe = int(e.name[1])
+                    weg = [(s, t) for s, t in weg if s < stufe] + [(stufe, text)]
+                    abschnitte.append(([t for _, t in weg], []))
+                elif not KENNUNG.search(text):
+                    if not abschnitte:
+                        abschnitte.append(([], []))
+                    abschnitte[-1][1].append(f"- {text}" if e.name == "li" else text)
+    return [(kopf, "\n\n".join(teile)) for kopf, teile in abschnitte if teile and not any(OHNE.match(t) for t in kopf)]
+
+
 def buch_laden(ordner: Path, zerleger) -> list[Stelle]:
     stellen = []
+    for pfad in sorted(ordner.rglob("[!.]*.epub")):
+        for kopf, text in epub_lesen(pfad):
+            titel = kopf[-1] if kopf else "Anfang"
+            quelle = " / ".join(kopf) or "Anfang"
+            for nr, stueck in enumerate(zerleger.zerlegen(text) or [text], 1):
+                stellen.append(Stelle(quelle, titel, quelle, nr, stueck))
     for pfad in sorted(p for p in ordner.rglob("*") if p.suffix.lower() in (".md", ".txt") and not p.name.startswith(".")):
         kopf, text = lesen(pfad)
         if "copyright" in pfad.stem.lower() or not text or pfad.name.startswith("fragen"):
@@ -106,7 +159,7 @@ async def messen(fragen, stellen, vektoren, embedding, reranker) -> None:
         r = next((n for n, (i, _) in enumerate(beste, 1) if ziel.lower() in stellen[i].datei.lower()), None)
         e = next((n for n, i in enumerate(nach_e, 1) if ziel.lower() in stellen[i].datei.lower()), None)
         gut += r is not None and r <= BESTE
-        print(f"  {r or '–':>3} / {e or '–':>3}   {wert:.3f}  {frage}" + ("" if e else f"   (keine Datei mit „{ziel}“)"))
+        print(f"  {r or '–':>3} / {e or '–':>3}   {wert:.3f}  {frage}" + ("" if e else f"   (nichts mit „{ziel}“)"))
     print(f"\n{gut} von {zaehlt} Fragen: richtige Stelle unter den besten {BESTE}")
 
 
@@ -127,15 +180,19 @@ async def main() -> int:
     if not a.ordner.is_dir():
         print(f"✗ Ordner nicht gefunden: {a.ordner}")
         return 1
-    stellen = buch_laden(a.ordner, Zerleger(tokenizer_laden(k.wiki.tokenizer), 250, 0.0))
+    try:
+        stellen = buch_laden(a.ordner, Zerleger(tokenizer_laden(k.wiki.tokenizer), 250, 0.0))
+    except (ValueError, KeyError, TypeError, zipfile.BadZipFile) as e:
+        print(f"✗ Buch nicht lesbar: {e}")
+        return 1
     if not stellen:
-        print("✗ Keine Markdown- oder Textdateien mit Inhalt gefunden.")
+        print("✗ Kein EPUB und keine Markdown- oder Textdateien mit Inhalt gefunden.")
         return 1
     try:
         async with Embedding(k.embedding) as emb, Reranker(k.reranker) as rer, Sprachmodell(k.sprachmodell) as modell:
             beginn = time.monotonic()
             vektoren = await einbetten(emb, [f"{s.titel}: {s.text}" for s in stellen])
-            print(f"{len({s.datei for s in stellen})} Dateien, {len(stellen)} Abschnitte, eingebettet in {time.monotonic() - beginn:.1f} s")
+            print(f"{len({s.datei for s in stellen})} Kapitel und Unterkapitel, {len(stellen)} Abschnitte, eingebettet in {time.monotonic() - beginn:.1f} s")
             if a.fragen:
                 await messen(fragen_lesen(a.fragen), stellen, vektoren, emb, rer)
                 return 0
