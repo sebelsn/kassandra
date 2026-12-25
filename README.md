@@ -76,10 +76,12 @@ Bei mir läuft alles auf einem Rechner:
 
 | Teil | Hardware | Belegung |
 | --- | --- | --- |
-| Sprachmodell: Bienenelfe 1.1 (GGUF, Q4_K_M) in llama.cpp, 8192 Tokens Kontext | Nvidia RTX 4000 Ada, 20 GB | 17,7 GB Grafikspeicher, der Rest des Modells im Arbeitsspeicher (`--n-cpu-moe 33`) |
-| Embedding: BGE-M3 in vLLM, davor auf der NPU des Prozessors | dieselbe Nvidia RTX 4000 Ada | |
+| Sprachmodell: Bienenelfe 1.1 (GGUF, Q4_K_M) in llama.cpp, 8192 Tokens Kontext | Nvidia RTX 4000 Ada, 20 GB | größter Teil des Grafikspeichers, der Rest des Modells im Arbeitsspeicher (`--n-cpu-moe 34`) |
+| Embedding: BGE-M3 in vLLM (fp8), davor auf der NPU des Prozessors | dieselbe Nvidia RTX 4000 Ada | |
 | Reranker: bge-reranker-v2-m3 in vLLM (fp8) | dieselbe Nvidia RTX 4000 Ada | rund 1 GB Grafikspeicher |
 | Arbeitsspeicher | 64 GB DDR5-6400 | |
+
+Alle drei Modelle zusammen belegen rund 19,5 GB Grafikspeicher.
 
 Eine Antwort dauert damit im Schnitt 6 Sekunden (80 Fragen, längste unter 10). Mit weniger Grafikspeicher lassen sich mehr Teile
 des Modells in den Arbeitsspeicher legen, dann wird es langsamer. Andere Hardware habe ich nicht ausprobiert.
