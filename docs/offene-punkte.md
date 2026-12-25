@@ -128,6 +128,10 @@ einem langen Gespräch beobachten.
 
 ## 8. Kleinere Punkte
 
+- **Zwei Wege beim Nachschlagen:** `rangfolge.py` enthält den alten Weg (Auswahl nach Einleitung, Embedding, ColBERT) und das Hineinlesen.
+  Bewährt sich das Hineinlesen bis Mitte Januar 2027, fliegt der alte Weg samt seinen Config-Werten heraus (Grundsätze 1 und 7).
+- **Noch ohne Messung:** Vergleiche mit drei Gegenständen und die geschätzte Schwelle 0,5 für weitere Artikel. Braucht ein paar Katalogfragen.
+
 - **Letztes Ergebnis passt nicht:** In der Kurzfassung stand hinter einer Antwort zum Sonnenuntergang die Entfernung zur Sonne in
   Kilometern. `letzter_wert()` nimmt bei `astro` die falsche Zahl.
 
