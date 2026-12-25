@@ -4,6 +4,10 @@ Ein lokaler E-Mail-Assistent. Kassandra beantwortet Mails von erlaubten Absender
 eigenen Server und erinnert sich über einzelne Gespräche hinaus. Zurzeit ist das
 [Bienenelfe 1.1](https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1) von Aleph Alpha.
 
+![Animation: Eine Mail wird am Smartphone verschickt. Kassandra zerlegt sie, sucht in der Wikipedia den passenden Artikel und schreibt die Antwort.](docs/bilder/kassandra-animation.gif)
+
+*Ein echtes Gespräch mit gemessenen Zeiten, die Antworten sind gekürzt.*
+
 Kassandra ist ein persönliches Projekt und wird laufend weiterentwickelt. Die Anleitungen für Sprachmodell, Kalender und
 Vektorsuche folgen noch.
 

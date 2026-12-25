@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kassandra: der Weg einer Mail</title>
+<meta name="claude:search" content="Kurze Animation auf Deutsch: Eine Mail wird am Smartphone getippt und verschickt, danach sieht man, wie der Mail-Assistent Kassandra sie zerlegt, in der Wikipedia nachschlägt und antwortet. Nach einem aufgezeichneten Gespräch, mit echten Zeiten. Dunkles Petrol, helle Smartphone-Szenen, Abspielen, Pause und Zeitleiste.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--tief:#0d2b30;--tiefer:#081d21;--hell:#e9f3f0;--matt:#8fb3b1;--kehle:#ff5d8f;--papier:#fbfdfc;--tinte:#14282b;--grau:#5d7476;--flur:#cfe0dd}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--tiefer);color:var(--hell);font:400 16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+#rahmen{flex:1;position:relative;overflow:hidden;min-height:0}
+#buehne{position:absolute;left:50%;top:50%;transform-origin:0 0;overflow:hidden;background:var(--flur);width:1280px;height:720px}
+#buehne.hoch{width:720px;height:1200px}
+.voll{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<main id="rahmen"><div id="buehne" aria-label="Animation: Eine Mail geht an Kassandra, wird zerlegt, mit Nachgeschlagenem ergänzt und beantwortet.">
+
+<style>
+.telefon{position:absolute;left:50%;top:56px;width:660px;height:1240px;margin-left:-330px;background:#0f1f22;border-radius:76px;padding:16px;box-shadow:0 40px 90px #0d2b3055}
+.schirm{position:relative;height:100%;background:var(--papier);color:var(--tinte);border-radius:62px;overflow:hidden}
+.leiste{display:flex;align-items:center;justify-content:space-between;padding:34px 38px 18px;font-weight:600;font-size:30px}
+.senden{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#c9d6d4;position:relative}
+.senden svg{width:36px;height:36px;stroke:#fff;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ring{position:absolute;inset:0;border-radius:50%;border:4px solid var(--kehle);opacity:0}
+.an{padding:0 38px 16px;font-size:24px;color:var(--grau);border-bottom:1px solid #dbe6e4}
+.tippen{padding:26px 38px;font-size:33px;line-height:1.36;min-height:256px;white-space:pre-wrap}
+.strich{display:inline-block;width:3px;height:1.05em;background:var(--kehle);vertical-align:-.17em;margin-left:2px}
+.zitat{margin:0 38px;padding-top:20px;border-top:1px solid #dbe6e4;font-size:24px;line-height:1.42;color:var(--grau)}
+.zitat b{font-weight:600;color:var(--tinte);display:block}
+.post{padding:26px 38px;font-size:29px;line-height:1.42}
+#blatt{position:absolute;left:0;right:0;top:0;bottom:0;background:var(--papier);border-radius:44px 44px 0 0;box-shadow:0 -14px 50px #0d2b3040}
+#brief{position:absolute;left:50%;width:118px;height:80px;margin-left:-59px;background:var(--papier);border-radius:12px;box-shadow:0 10px 34px #0008}
+#brief svg{width:100%;height:100%;fill:none;stroke:var(--kehle);stroke-width:3;stroke-linejoin:round}
+</style>
+<section class="voll" id="handy">
+  <div class="telefon" id="tel1"><div class="schirm">
+    <div class="leiste"><span>Ex Machina</span><span class="senden" id="s1"><i class="ring"></i><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11.5 12 4.5l7 7"/></svg></span></div>
+    <div class="an">An: Kassandra</div>
+    <div class="tippen"><span id="t1"></span><i class="strich" id="c1"></i></div>
+    <div class="zitat"><b>Kassandra schrieb:</b>Ava dagegen ist eher ein Experiment, das ausbricht, und genau das macht sie so unheimlich.</div>
+  </div></div>
+  <div class="telefon" id="tel2"><div class="schirm">
+    <div class="leiste"><span>Kassandra</span><span style="font-weight:400;font-size:24px;color:var(--grau)">jetzt</span></div>
+    <div class="an">Re: Ex Machina</div>
+    <div class="post" id="post"></div>
+    <div id="blatt">
+      <div class="leiste"><span>Antworten</span><span class="senden" id="s2"><i class="ring"></i><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11.5 12 4.5l7 7"/></svg></span></div>
+      <div class="an">An: Kassandra</div>
+      <div class="tippen"><span id="t2"></span><i class="strich" id="c2"></i></div>
+    </div>
+  </div></div>
+</section>
+
+<style>
+#innen{background:var(--tief);color:var(--hell)}
+#kopf{position:absolute;left:72px;right:72px;top:44px;display:flex;justify-content:space-between;align-items:baseline;font:500 25px 'JetBrains Mono',monospace}
+#uhr{font-size:44px;color:var(--hell);font-variant-numeric:tabular-nums}
+#tempo{color:var(--matt);font-size:21px;margin-right:22px;font-weight:400}
+#gleis{position:absolute;left:72px;right:72px;bottom:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;font-size:24px}
+#gleis div{padding-top:14px;position:relative;color:var(--matt)}
+#gleis div::before,#gleis i{content:"";position:absolute;left:0;top:0;height:5px;width:100%;background:#1f474c;border-radius:3px}
+#gleis i{background:var(--kehle);width:0}
+.feld{position:absolute;left:72px;right:72px;top:136px;bottom:130px}
+#satz{font-size:34px;line-height:1.4;max-width:1080px}
+#satz span{border-radius:6px}
+#formular{margin-top:34px;display:grid;grid-template-columns:200px 1fr;row-gap:14px;font-size:32px;align-items:baseline}
+#formular dt{font:400 24px 'JetBrains Mono',monospace;color:var(--matt)}
+#formular dd{margin:0}
+.flug{position:absolute;left:0;top:0;color:var(--kehle);white-space:nowrap;transform-origin:0 0;pointer-events:none}
+#frageR{font-size:28px;color:var(--matt);margin-bottom:20px}
+.kand{display:grid;grid-template-columns:600px 1fr 80px;gap:24px;align-items:center;font-size:27px;height:46px}
+.kand u{display:block;height:14px;border-radius:7px;background:#5f9a9b;width:0}
+.kand em{font:400 24px 'JetBrains Mono',monospace;text-align:right}
+#fund{position:absolute;left:0;right:0;top:146px;font-size:34px;line-height:1.4}
+#fund small{display:block;font-size:28px;color:var(--matt);margin-top:8px}
+#wer{font-size:26px;color:var(--matt);margin-bottom:22px}
+#antwort{font-size:37px;line-height:1.42;max-width:1090px}
+#schluss{background:var(--tiefer);display:grid;place-content:center;padding:0 130px;text-align:left}
+#schluss p{margin:0;font-size:54px;line-height:1.25;font-weight:500;text-wrap:balance}
+#schluss footer{margin-top:44px;font-size:27px;line-height:1.5;color:var(--matt)}
+#schluss footer b{color:var(--kehle);font-weight:600}
+.hoch .telefon{top:90px}
+.hoch #kopf,.hoch #gleis,.hoch .feld{left:44px;right:44px}
+.hoch #gleis{font-size:21px;gap:8px}
+.hoch .feld{top:170px}
+.hoch #formular{grid-template-columns:1fr;row-gap:4px}.hoch #formular dd{margin-bottom:18px}
+.hoch .kand{grid-template-columns:1fr 70px;height:auto;row-gap:8px;margin-bottom:24px}.hoch .kand div{grid-row:2;grid-column:1/-1}
+.hoch #fund{top:240px}
+.hoch #schluss{padding:0 56px}.hoch #schluss p{font-size:50px}
+</style>
+<section class="voll" id="innen">
+  <div id="kopf"><span>kassandra</span><span><span id="tempo"></span><span id="uhr">0,0 s</span></span></div>
+  <div class="feld" id="f1"><div id="satz"></div><dl id="formular">
+    <dt>thema</dt><dd><span data-z="Google">Google</span> <span data-z="LaMDA">LaMDA</span></dd>
+    <dt>gesucht</dt><dd>Was war der <span data-z="Eklat">Eklat</span> um LaMDA bei Google?</dd>
+    <dt>typ</dt><dd>Faktenfrage</dd>
+    <dt>werkzeuge</dt><dd>keins nötig, also selbst nachschlagen</dd></dl></div>
+  <div class="feld" id="f2"><div id="frageR">Wikipedia, auf dem eigenen Rechner. Welche Einleitung passt zur Frage?</div><div id="liste"></div>
+    <div id="fund">5 Abschnitte, ganz gelesen.<br>2 passen und gehen weiter an das Sprachmodell.<small>Bewertung 0,99 und 0,96 von 1</small></div></div>
+  <div class="feld" id="f3"><div id="wer">Bienenelfe 1.1 schreibt, auf demselben Rechner</div><div id="antwort"></div></div>
+  <div id="gleis"><div><i></i>Mail</div><div><i></i>Analyse</div><div><i></i>Nachschlagen</div><div><i></i>Antwort</div></div>
+</section>
+<section class="voll" id="schluss"><p id="wort"></p><footer id="fuss"><b>Kassandra</b><br>Ein Mail-Assistent, der zu Hause läuft.<br>Echtes Gespräch, echte Zeiten, Antworten gekürzt.</footer></section>
+<div id="brief"><svg viewBox="0 0 118 80"><path d="M10 14 59 48l49-34"/></svg></div>
+</div></main>
+
+<style>
+#steuer{display:flex;gap:14px;align-items:center;padding:8px 16px;background:var(--tiefer)}
+#steuer button{min-width:104px;height:44px;border:0;border-radius:22px;background:var(--hell);color:var(--tinte);font:600 16px Figtree,sans-serif;cursor:pointer}
+#steuer input{flex:1;height:44px;accent-color:var(--kehle)}
+:focus-visible{outline:3px solid var(--kehle);outline-offset:2px}
+.film #steuer{display:none}
+</style>
+<div id="steuer"><button id="knopf">Pause</button><input id="zeit" type="range" min="0" max="1000" value="0" aria-label="Stelle in der Animation"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i), B=$('buehne');
+const MAIL1='Ja eben! Gab es da nicht einmal so einen Eklat bei Google? Ich glaube das Sprachmodel war LaMDA, bin mir aber nicht sicher.';
+const MAIL2='Hmmm,und nun? Es ist fast 2027. Was denkst du wo die Reise hingeht?';
+const ANTWORT='Ja, genau, du erinnerst dich richtig: Es war LaMDA, das Google-Sprachmodell, das 2022 für Aufsehen gesorgt hat. […] Auch bei LaMDA ging es um die Frage, ob ein Sprachmodell wirklich versteht oder nur so tut als ob.';
+const SCHLUSS='Was mich eher beschäftigt, ist, wie wir damit umgehen, wenn solche Systeme immer menschlicher wirken, ohne es zu sein.';
+const KAND=[['Language Model for Dialogue Applications',.798],['Gemini (Sprachmodell)',.467],['Lamda',.42],['Sprachmodell',.386],['Eklat',.028],['Reasoning-Sprachmodell',.015],['PaLM',.008]];
+// Schnitt in Sekunden: Szenen der Animation. Die Uhr im Bild zeigt die gemessene Zeit.
+const S={tipp:.8,sende:6.2,innen:7.1,ana:8,such:14.4,schreib:21.4,zurueck:28.6,blatt:32,tipp2:32.6,sende2:35.8,ende:36.6,aus:45};
+const UHR=[[S.innen,0],[S.ana,0],[S.such-.6,4.1],[S.such,4.1],[S.schreib-.5,4.8],[S.schreib,4.8],[S.zurueck-1,14.5]];
+const k=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))), weich=x=>x*x*(3-2*x), aus=x=>1-(1-x)**3, mix=(a,b,x)=>a+(b-a)*x;
+const komma=(x,n)=>x.toFixed(n).replace('.',',');
+const worte=(ziel,text)=>{ziel.replaceChildren(...text.split(' ').flatMap(w=>{const s=document.createElement('span');s.textContent=w;return[s,' ']}));return[...ziel.querySelectorAll('span')]};
+const satz=worte($('satz'),MAIL1), antw=worte($('antwort'),ANTWORT), wort=worte($('wort'),SCHLUSS);
+$('post').textContent=ANTWORT;
+$('liste').innerHTML=KAND.map(([t])=>`<div class="kand"><span>${t}</span><div><u></u></div><em></em></div>`).join('');
+const reihen=[...document.querySelectorAll('.kand')], dts=[...document.querySelectorAll('#formular dt')], dds=[...document.querySelectorAll('#formular dd')];
+const gleis=[...document.querySelectorAll('#gleis i')];
+let H=720,B0=1280,mass=1,fluege=[];
+const ort=e=>{const r=e.getBoundingClientRect(),b=B.getBoundingClientRect();return{x:(r.left-b.left)/mass,y:(r.top-b.top)/mass,h:r.height/mass}};
+function einrichten(){
+  const r=$('rahmen').getBoundingClientRect(), hoch=r.width<r.height*.9;
+  B.classList.toggle('hoch',hoch); B0=hoch?720:1280; H=hoch?1200:720;
+  mass=Math.min(r.width/B0,r.height/H);
+  B.style.transform=`scale(${mass}) translate(-50%,-50%)`;
+  document.querySelectorAll('.flug').forEach(e=>e.remove());
+  reihen.forEach(e=>e.style.transform='');
+  fluege=[...document.querySelectorAll('[data-z]')].map((z,i)=>{
+    const q=satz.find(s=>s.textContent.startsWith(z.dataset.z)), f=document.createElement('span');
+    f.className='flug';f.textContent=z.dataset.z;f.style.fontSize='34px';$('innen').append(f);
+    const a=ort(q),b=ort(z);return{f,q,z,a,b,ab:S.ana+1.1+i*.55}});
+}
+const zeige=(e,x)=>{e.style.opacity=x;e.style.visibility=x<=.001?'hidden':'visible'};
+const tipp=(el,strich,text,t,a,b)=>{const n=Math.round(text.length*k(t,a,b));el.textContent=text.slice(0,n);strich.style.opacity=(t<a||t>b)&&(t*1.8%1)>.5?0:1};
+const druck=(el,t,wann)=>{const x=k(t,wann-.45,wann-.2),p=k(t,wann-.1,wann+.05)-k(t,wann+.05,wann+.2),r=k(t,wann,wann+.5);
+  el.style.background=x>0?`color-mix(in srgb,var(--kehle) ${x*100}%,#c9d6d4)`:'#c9d6d4';el.style.transform=`scale(${1-.14*p})`;
+  const g=el.firstElementChild;g.style.opacity=r>0?1-r:0;g.style.transform=`scale(${1+r*1.1})`};
+function zeichne(t){
+  // Smartphone
+  tipp($('t1'),$('c1'),MAIL1,t,S.tipp,S.sende-.7); druck($('s1'),t,S.sende);
+  tipp($('t2'),$('c2'),MAIL2,t,S.tipp2,S.sende2-.6); druck($('s2'),t,S.sende2);
+  zeige($('tel1'),t<S.zurueck-.8?1:0); zeige($('tel2'),t>=S.zurueck-.8?1:0);
+  $('tel1').style.transform=`translateY(${mix(70,0,aus(k(t,0,.8)))}px)`;
+  $('tel2').style.transform=`translateY(${mix(120,0,aus(k(t,S.zurueck-.5,S.zurueck+.5)))}px)`;
+  $('blatt').style.transform=`translateY(${mix(105,0,weich(k(t,S.blatt,S.blatt+.6)))}%)`;
+  // Der Brief fliegt voraus, das Dunkel folgt ihm
+  const auf1=weich(k(t,S.sende+.25,S.innen+.25)), zu=weich(k(t,S.zurueck-.7,S.zurueck)), auf2=weich(k(t,S.sende2+.25,S.ende+.25));
+  const vorhang=auf1<1?1-auf1:zu;
+  zeige($('innen'),t>S.sende+.2&&t<S.zurueck+.05?1:0);
+  $('innen').style.clipPath=auf1<1?`inset(${vorhang*100}% 0 0 0)`:`inset(0 0 ${zu*100}% 0)`;
+  zeige($('schluss'),auf2>0?1:0); $('schluss').style.clipPath=`inset(${(1-auf2)*100}% 0 0 0)`;
+  const br=$('brief'); let y=null,gr=1;
+  if(t>S.sende+.12&&t<S.innen+.35){const x=weich(k(t,S.sende+.12,S.innen+.35));y=mix(H*.62,-110,x);gr=k(t,S.sende+.12,S.sende+.35)}
+  if(t>S.zurueck-.95&&t<S.zurueck+.15){const x=weich(k(t,S.zurueck-.95,S.zurueck+.15));y=mix(-110,H*.42,x);gr=1-k(t,S.zurueck-.1,S.zurueck+.15)}
+  if(t>S.sende2+.12&&t<S.ende+.35){const x=weich(k(t,S.sende2+.12,S.ende+.35));y=mix(H*.62,-110,x);gr=k(t,S.sende2+.12,S.sende2+.35)}
+  zeige(br,y===null?0:1); if(y!==null){br.style.top=y+'px';br.style.transform=`scale(${gr})`}
+  // Uhr und Gleis
+  let u=0;for(let i=1;i<UHR.length;i++)u=t>=UHR[i-1][0]?mix(UHR[i-1][1],UHR[i][1],k(t,UHR[i-1][0],UHR[i][0])):u;
+  $('uhr').textContent=komma(u,1)+' s';
+  $('tempo').textContent=t<S.such-.3?'':t<S.schreib-.3?'Zeitlupe':'Zeitraffer';
+  [[S.innen,S.ana],[S.ana,S.such-.4],[S.such-.2,S.schreib-.4],[S.schreib,S.zurueck-1]].forEach(([a,b],i)=>{gleis[i].style.width=k(t,a,b)*100+'%';gleis[i].parentNode.style.color=t>=a?'var(--hell)':''});
+  // Analyse
+  zeige($('f1'),k(t,S.innen,S.innen+.5)*(1-k(t,S.such-.4,S.such)));
+  fluege.forEach(({f,q,a,b,z,ab})=>{const x=weich(k(t,ab,ab+.9));f.style.transform=`translate(${mix(a.x,b.x,x)}px,${mix(a.y,b.y,x)-Math.sin(x*Math.PI)*26}px) scale(${mix(1,32/34,x)})`;
+    f.style.lineHeight=a.h+'px'; zeige(f,x>0&&x<1&&t<S.such-.4?1:0); z.style.color=x>=1?'var(--kehle)':'transparent';});
+  satz.forEach(s=>{const fl=fluege.filter(f=>f.q===s);s.style.color=fl.length&&t>=fl[0].ab-.45?'var(--kehle)':fluege.length&&t>S.ana+.6?'var(--matt)':''});
+  dts.forEach((e,i)=>zeige(e,k(t,S.ana+.3+i*.15,S.ana+.7+i*.15)));
+  [2,3,4,4.6].forEach((a,i)=>{dds[i].style.opacity=i<2?1:k(t,S.ana+a-.4,S.ana+a);});
+  dds[0].style.color='var(--hell)'; dds[1].style.color=`color-mix(in srgb,var(--hell) ${k(t,S.ana+3.1,S.ana+3.5)*100}%,transparent)`;
+  // Nachschlagen
+  zeige($('f2'),k(t,S.such,S.such+.4)*(1-k(t,S.schreib-.4,S.schreib)));
+  const wahl=weich(k(t,S.such+3.3,S.such+4));
+  reihen.forEach((e,i)=>{const w=KAND[i][1],x=aus(k(t,S.such+.5+i*.16,S.such+1.7+i*.16));
+    e.children[1].firstElementChild.style.width=Math.max(x>0?.8:0,w*100*x)+'%';e.children[2].textContent=x>0?komma(w*x,2):'';
+    zeige(e,k(t,S.such+.3+i*.16,S.such+.6+i*.16)*(i?1-wahl:1));
+    if(!i){e.style.color=wahl>.5?'var(--kehle)':'';e.children[1].firstElementChild.style.background=wahl>.5?'var(--kehle)':''}});
+  $('fund').style.transform=`translateY(${mix(24,0,aus(k(t,S.such+4,S.such+4.6)))}px)`; zeige($('fund'),k(t,S.such+4,S.such+4.5));
+  // Antwort und Schluss
+  zeige($('f3'),k(t,S.schreib,S.schreib+.3));
+  antw.forEach((e,i)=>e.style.opacity=k(t,S.schreib+.4+i*.135,S.schreib+.55+i*.135));
+  wort.forEach((e,i)=>e.style.opacity=k(t,S.ende+.7+i*.17,S.ende+1.1+i*.17));
+  zeige($('fuss'),k(t,S.ende+4.9,S.ende+5.6));
+}
+let t=0,laeuft=!matchMedia('(prefers-reduced-motion:reduce)').matches,vor=0;
+const film=location.hash==='#film';
+const knopf=()=>$('knopf').textContent=laeuft?'Pause':t>=S.aus?'Nochmal':'Abspielen';
+const setze=x=>{t=x;zeichne(t);$('zeit').value=t/S.aus*1000};
+const bild=jetzt=>{if(laeuft){t+=Math.min(.1,(jetzt-vor)/1000);if(t>=S.aus){t=S.aus;laeuft=false;knopf()}setze(t)}vor=jetzt;if(!film)requestAnimationFrame(bild)};
+const umschalten=()=>{if(!laeuft&&t>=S.aus)t=0;laeuft=!laeuft;knopf()};
+$('knopf').onclick=umschalten; B.onclick=umschalten;
+$('zeit').oninput=e=>{laeuft=false;knopf();setze(e.target.value/1000*S.aus)};
+if(film){document.body.classList.add('film');laeuft=false}
+const neu=()=>{einrichten();zeichne(t)};
+new ResizeObserver(neu).observe($('rahmen'));
+if(!laeuft&&!film)t=S.such+3;
+neu();knopf();
+const start=()=>{neu();vor=performance.now();requestAnimationFrame(bild)};
+Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]).then(start);
+window.film={setze,dauer:S.aus,neu};
+}
+</script>
+</body>
+</html>
