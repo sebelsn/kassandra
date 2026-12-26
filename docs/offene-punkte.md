@@ -130,10 +130,9 @@ einem langen Gespräch beobachten.
 
 - **Zwei Wege beim Nachschlagen:** `rangfolge.py` enthält den alten Weg (Auswahl nach Einleitung, Embedding, ColBERT) und das Hineinlesen.
   Bewährt sich das Hineinlesen bis Mitte Januar 2027, fliegt der alte Weg samt seinen Config-Werten heraus (Grundsätze 1 und 7).
-- **Figur wird mit anderem Werk verwechselt:** „Ex Machina, und Ava im Vergleich zu Data und Lore?“ (25.12.2026, ohne Befehl). „Ava“ wurde ein
-  eigener Gegenstand, fand „Ava (Film)“ mit nur 0,053 (Schwelle 0,02), und die Antwort beschrieb diesen fremden Film. Für Data nannte die
-  Analyse einen Titel, den es nicht gibt. Beim zweiten Mal prüfen: höhere Schwelle je Gegenstand; Figuren nicht ohne ihr Werk suchen.
-- **Noch ohne Messung:** Vergleiche mit drei Gegenständen und die geschätzte Schwelle 0,5 für weitere Artikel. Braucht ein paar Katalogfragen.
+- **Mehrdeutige Namen ohne Zusatz:** Bei „Strauß, Star und Kranich“ las Kassandra über das Wappentier (0,934) und den Prominenten (0,291). Die
+  Analyse müsste „Strauß (Vogel)“ nennen, wie sie es bei „Merkur (Planet)“ schon tut. Gegen das Wappentier hilft keine Schwelle. Beobachten.
+- **Noch ohne Messung:** die geschätzte Schwelle 0,5 für weitere Artikel bei einer einzelnen Frage.
 
 - **Letztes Ergebnis passt nicht:** In der Kurzfassung stand hinter einer Antwort zum Sonnenuntergang die Entfernung zur Sonne in
   Kilometern. `letzter_wert()` nimmt bei `astro` die falsche Zahl.

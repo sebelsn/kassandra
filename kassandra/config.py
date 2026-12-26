@@ -216,7 +216,7 @@ class WikiConfig:
     abschnitte: int = 3                # so viele kommen in den Kontext
     # Hintergrund (impliziter Modus, ohne /kiwix!): bei Fakten-, Beschreibungs- und Bewertungsfragen ohne Werkzeug
     hintergrund: bool = True
-    hintergrund_min_bewertung: float = 0.02    # strenger als /kiwix!: lieber keiner als ein falscher
+    hintergrund_min_bewertung: float = 0.06    # strenger als /kiwix!: ein falscher Artikel schadet mehr als ein fehlender
     hintergrund_abschnitte: int = 2            # nur bei typ beschreibung; sonst nur die Einleitung (ohne Embedding)
     hintergrund_vorfilter: int = 10
     hintergrund_abschnitte_fakten: int = 0     # dasselbe bei typ faktenfrage; 0 = nur die Einleitung
