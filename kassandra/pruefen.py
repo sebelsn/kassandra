@@ -225,6 +225,10 @@ async def pruefe_grammatik(k: config_modul.Config, aus: Ausgabe):
         + ("" if erkannt else " – erkennt aber den Testfehler „einen Häuser“ nicht. Sprache richtig?"))
 
 
+def _tausender(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
 async def pruefe_wiki(k: config_modul.Config, aus: Ausgabe):
     import time
     from . import wiki
@@ -238,7 +242,7 @@ async def pruefe_wiki(k: config_modul.Config, aus: Ausgabe):
         aus.fehlschlag(f"Nachschlagewerk: {oeffner.grund}")
         return
     zim, zerleger = lexikon.zim, lexikon.zerleger
-    aus.ok(f"ZIM-Datei {wk.zim}: {zim.eintraege:,} Artikel, Sprache {zim.sprache}".replace(",", "."))
+    aus.ok(f"ZIM-Datei {wk.zim}: {_tausender(zim.eintraege)} Artikel, Sprache {zim.sprache}")
     try:
         treffer = zim.suchen("Berlin", 3)
         artikel = zim.titel("Berlin")
@@ -251,7 +255,7 @@ async def pruefe_wiki(k: config_modul.Config, aus: Ausgabe):
     artikel = zim.laden(artikel)
     stuecke = zerleger.zerlegen(artikel.text)
     laengen = [zerleger.zaehlen(s) for s in stuecke]
-    aus.ok(f"Artikel „{artikel.titel}“: {len(artikel.text):,} Zeichen, {len(stuecke)} Abschnitte, ".replace(",", ".")
+    aus.ok(f"Artikel „{artikel.titel}“: {_tausender(len(artikel.text))} Zeichen, {len(stuecke)} Abschnitte, "
            + f"{min(laengen)}–{max(laengen)} Tokens (höchstens {zerleger.tokens})")
     async with Reranker(k.reranker) as r:
         try:
