@@ -35,10 +35,10 @@ async def test_suchen_messen_antworten(tmp_path, capsys):
     beste, nach_e = await bf.suchen("Welche Band spielt Musik?", stellen, v, emb, rer)
     assert stellen[beste[0][0]].datei == "102-Musik.md" and nach_e[0] == 1
     liste = tmp_path / "fragen.txt"
-    liste.write_text("# Kommentar\nWelche Band spielt Musik? ;; 102\nWo steht das Geld? ;; -\nWas? ;; 999\n", encoding="utf-8")
+    liste.write_text("# Kommentar\nWelche Band spielt Musik? ;; 102\nWo steht das Geld? ;; -\nWelche Musik? ;; ?\nWas? ;; 999\n", encoding="utf-8")
     await bf.messen(bf.fragen_lesen(liste), stellen, v, emb, rer)
     aus = capsys.readouterr().out
-    assert "1 von 2 Fragen" in aus and "nicht im Buch" in aus and "nichts mit „999“" in aus
+    assert "1 von 2 Fragen" in aus and "→ 102-Musik.md" in aus and "gehört nicht ins Buch" in aus and "nichts mit „999“" in aus
 
     class Modell:
         async def chat(self, nachrichten, **_):
@@ -62,3 +62,6 @@ def test_epub(tmp_path):
                      (["1 Suche", "1.2 Graphen"], "Knoten und Kanten.")]
     stellen = bf.buch_laden(tmp_path, Zerleger(WortTokenizer(), 50, 0.0))
     assert stellen[1].quelle == "1 Suche / 1.1 Bäume" and stellen[1].titel == "1.1 Bäume"
+    (tmp_path / "implizit").mkdir()
+    (tmp_path / "implizit" / "Buch.epub").symlink_to(tmp_path / "Buch.epub")
+    assert len(bf.buch_laden(tmp_path, Zerleger(WortTokenizer(), 50, 0.0))) == 3

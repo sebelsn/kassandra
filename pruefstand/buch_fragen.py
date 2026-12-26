@@ -6,7 +6,8 @@
 Der Ordner enthält ein EPUB oder Markdown-Dateien. Ein EPUB wird an seinen Überschriften in Abschnitte zerlegt; Kopierschutz umgeht das
 Werkzeug nicht. Bei Markdown gilt: je Abschnitt eine Datei. Die Überschriften am Dateianfang sind Buch, Teil, Kapitel und Titel: Die letzte
 gilt als Titel, alle stehen in der Quelle, keine im durchsuchten Text (sonst sähen sich alle Abschnitte ähnlich).
-fragen.txt: je Zeile „Frage ;; Teil des Dateinamens (Markdown) oder der Überschriften (EPUB)“, oder „Frage ;; -“, wenn das Buch darauf keine Antwort hat.
+fragen.txt: je Zeile „Frage ;; Teil des Dateinamens (Markdown) oder der Überschriften (EPUB)“, „Frage ;; -“, wenn das Buch darauf keine Antwort hat,
+oder „Frage ;; ?“, um nur zu sehen, was gefunden wird.
 Es wird nichts gespeichert. Die Ausgabe nennt Dateinamen und Werte; Buchtext zeigt sie nur mit --text und in der Antwort des Modells.
 """
 
@@ -99,8 +100,11 @@ def epub_lesen(pfad: Path) -> list[tuple[list[str], str]]:
 
 def buch_laden(ordner: Path, zerleger) -> list[Stelle]:
     stellen = []
-    for pfad in sorted(ordner.rglob("[!.]*.epub")):
+    buecher = sorted({p.resolve() for p in ordner.rglob("[!.]*.epub")})          # Symlinks zählen nicht doppelt
+    for pfad in buecher:
         for kopf, text in epub_lesen(pfad):
+            if len(buecher) > 1:
+                kopf = [pfad.stem.replace("_", " ")] + kopf
             titel = kopf[-1] if kopf else "Anfang"
             quelle = " / ".join(kopf) or "Anfang"
             for nr, stueck in enumerate(zerleger.zerlegen(text) or [text], 1):
@@ -150,20 +154,26 @@ def fragen_lesen(pfad: Path) -> list[tuple[str, str]]:
 
 
 async def messen(fragen, stellen, vektoren, embedding, reranker) -> None:
-    print("\nPlatz der ersten richtigen Stelle (Reranker / Embedding), beste Bewertung:")
+    print("\nPlatz der richtigen Stelle (Reranker / Embedding), beste Bewertung:")
     gut, zaehlt = 0, 0
     for frage, ziel in fragen:
         beste, nach_e = await suchen(frage, stellen, vektoren, embedding, reranker)
         wert = beste[0][1]
         if ziel == "-":
-            print(f"   –  /  –   {wert:.3f}  {frage}   (nicht im Buch, der Wert sollte niedrig sein)")
+            print(f"   –  /  –   {wert:.3f}  {frage}" + (f"   ✗ {stellen[beste[0][0]].datei}" if wert >= 0.3 else ""))
+            continue
+        if ziel == "?":
+            s = stellen[beste[0][0]]
+            print(f"   ?  /  {nach_e.index(beste[0][0]) + 1:<2}  {wert:.3f}  {frage}   → {s.datei}")
             continue
         zaehlt += 1
         r = next((n for n, (i, _) in enumerate(beste, 1) if ziel.lower() in stellen[i].datei.lower()), None)
         e = next((n for n, i in enumerate(nach_e, 1) if ziel.lower() in stellen[i].datei.lower()), None)
         gut += r is not None and r <= BESTE
         print(f"  {r or '–':>3} / {e or '–':>3}   {wert:.3f}  {frage}" + ("" if e else f"   (nichts mit „{ziel}“)"))
-    print(f"\n{gut} von {zaehlt} Fragen: richtige Stelle unter den besten {BESTE}")
+    if zaehlt:
+        print(f"\n{gut} von {zaehlt} Fragen: richtige Stelle unter den besten {BESTE}")
+    print("\n– heißt: gehört nicht ins Buch, der Wert sollte niedrig sein; ✗ ab 0,3. ? heißt: beste Fundstelle, bitte selbst beurteilen.")
 
 
 async def main() -> int:

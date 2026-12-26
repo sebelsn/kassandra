@@ -1,0 +1,20 @@
+# Fragen für pruefstand/buch_fragen.py: Dürfen Linux-Bücher von allein mitlesen, wenn Kassandra eine Frage bekommt?
+# ? = sollte im Buch stehen, die Fundstelle selbst beurteilen.   - = gehört nicht hinein, der Wert muss niedrig bleiben.
+Wie finde ich alle Dateien, die größer als 100 MB sind? ;; ?
+Was macht chmod 750? ;; ?
+Wie schreibe ich in der Bash eine Schleife über alle Dateien eines Ordners? ;; ?
+Wie starte ich einen systemd-Dienst automatisch beim Booten? ;; ?
+Was ist der Unterschied zwischen einem Hardlink und einem Symlink? ;; ?
+Wie leite ich Fehlermeldungen in eine Datei um? ;; ?
+Wie zeige ich an, welcher Prozess einen Port belegt? ;; ?
+Wie lege ich einen Cronjob an, der jede Nacht läuft? ;; ?
+Wie funktioniert ein Kühlschrank? ;; -
+Wie hoch ist der Kilimandscharo? ;; -
+Was unterscheidet eine Bank von einer Sparkasse? ;; -
+Wie entstehen Polarlichter? ;; -
+Welches Holz eignet sich für ein Hochbeet? ;; -
+Ich möchte im Keller eine neue Schale für meine Schlüssel aufstellen, welches Material ist gut? ;; -
+Was frisst ein Pinguin? ;; -
+Wie lange dauert der Prozess vor dem Arbeitsgericht? ;; -
+Was macht man, wenn der Kern einer Kirsche verschluckt wurde? ;; -
+Wer hat das Penicillin entdeckt? ;; -
