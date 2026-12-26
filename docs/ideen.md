@@ -89,6 +89,12 @@ Bücher aus dem eigenen Regal durchsuchbar machen, nur auf dem eigenen Rechner. 
 **Grenzen:** Bücher und Index liegen außerhalb des Projekts und kommen nie ins Repo. Mitschnitte enthalten Auszüge. Antworten gehen per Mail
 hinaus: nur für den Besitzer freischalten, in eigenen Worten antworten.
 
+## Weitere Sammlungen von Kiwix (26.12.2026)
+
+Bleibendes Wissen auf Deutsch im selben Format wie die Wikipedia, Größen ohne Bilder: Wikiversity (878 MB), Wikibooks (2,6 GB). Beide sind
+vermutlich durchwachsen. Erst messen, dann bauen: denselben Fragenkatalog nur mit Wikipedia und mit der Sammlung dazu. Gewinnt sie fast nie,
+lohnt sich der Code nicht.
+
 ## Vision
 
 Siehe `vision-alt.md`. Erste Ausbaustufe: OCR.
