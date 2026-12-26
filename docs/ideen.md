@@ -69,7 +69,11 @@ Bücher aus dem eigenen Regal durchsuchbar machen, nur auf dem eigenen Rechner. 
 - EPUB lesen, an den Überschriften zerlegen (250 Tokens, ohne Überlappung), Vektoren einmal berechnen und speichern. Eine ZIM-Datei ist unnötig.
 - Embedding wählt vor, Reranker entscheidet, die fünf besten Stellen gehen in Buchreihenfolge an das Modell.
 - Die Quelle nennt der Code, nicht das Modell: Es gab auch dann einen Abschnitt an, wenn nichts gefunden war.
-- Nur auf Befehl, nicht von allein: Ein Buch ist eine Meinung zu seiner Zeit, kein Nachschlagewerk. Die Antwort sagt, aus welchem Buch sie stammt.
+- Alle Bücher im Ordner gelten auf Befehl. Im Unterordner `implizit/` liegen Symlinks auf die Bücher, die von allein mitlesen dürfen: nur
+  Nachschlagewerke (Linux, Shell), keine Bücher mit einer Meinung oder schnell veraltendem Stand. Die Antwort sagt, aus welchem Buch sie stammt.
+- Von allein nur unter denselben Bedingungen wie die Wikipedia (Wissensfrage, kein Werkzeug) und ab etwa 0,3. Von 1569 gewöhnlichen Fragen
+  blieben damit drei Fehlalarme. Buch und Wikipedia treten in derselben Bewertung an, sonst gewinnt eine Randbemerkung im Buch.
+- Zusätzlich BM25: Befehlsnamen wie `chmod` findet das Embedding schlecht.
 - Keine festen Schwellen zwischen zwei Sprachen, dort vergibt der Reranker niedrige Werte.
 
 **Grenzen:** Bücher und Index liegen außerhalb des Projekts und kommen nie ins Repo. Mitschnitte enthalten Auszüge. Antworten gehen per Mail
