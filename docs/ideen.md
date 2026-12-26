@@ -52,6 +52,18 @@ Nutzen: Der Rechenweg wird nachvollziehbar und kann in der Antwort erklärt werd
 
 Baustein: `modell/embedding.py`, `werkzeuge/wiki/`, `memory/abruf.py`. Der NPU-Server liefert bisher dichte und ColBERT-Vektoren. Spärliche Vektoren (Stichwortgewichte) würden bei Eigennamen, Zahlen und seltenen Begriffen helfen. Voraussetzung: ein zusätzlicher Endpunkt im NPU-Server.
 
+## Zitate aus Wikiquote (26.12.2026)
+
+Die deutsche Wikiquote gibt es bei Kiwix als ZIM-Datei, ohne Bilder 16 MB. Bleibendes Wissen, und eine Schwäche von Sprachmodellen: Sie
+erfinden Zitate oder ordnen sie falsch zu. **Empfehlung: ja, vor den Büchern,** als Probe für eine zweite Quelle.
+
+- **Wochenmail:** ein Zitat als Abschluss, wie „Quote of the Day“, passend zur Woche, ohne Wiederholung.
+- **Auf Nachfrage:** „Hast du ein Zitat über Geduld?“, „Von wem ist der Spruch …?“. Nie ungefragt in gewöhnlichen Antworten.
+- **Der Wortlaut kommt aus dem Code,** samt Autor und Quelle. Das Modell wählt höchstens aus und schreibt den Satz davor.
+- Nur belegte Zitate, keine „zugeschriebenen“, außer die Frage gilt genau der Herkunft.
+
+**Zuerst klären:** Wie sind die Seiten aufgebaut, und lassen sich Zitat, Autor und Quelle zuverlässig trennen?
+
 ## Eigene Bücher (25.12.2026)
 
 Bücher aus dem eigenen Regal durchsuchbar machen, nur auf dem eigenen Rechner. **Empfehlung: ja, als Befehl `/buch!`, frühestens Mitte Januar
