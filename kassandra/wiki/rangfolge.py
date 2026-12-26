@@ -3,32 +3,19 @@
 Ablauf:
   1. Kandidaten: je Suchbegriff der Artikel mit genau diesem Titel (Weiterleitungen aufgelöst) und die Treffer
      der Volltextsuche der ZIM-Datei. Ist der Titel eine Begriffsklärung („Mars“), kommen die dort verlinkten
-     Artikel dazu, mit ihrer Zeile als Kurztext („Mars (Planet), der vierte Planet …“).
-  2. Runde 1: der Reranker bewertet „Titel: Kurztext“ gegen die Frage. Ein Titel allein reicht bei mehrdeutigen
-     Begriffen nicht („Raubtier“ gegen die Band „Raubtier“).
-  3. Runde 2: die besten drei mit ihrer ganzen Zusammenfassung erneut. Entscheidend ist der Mittelwert beider
-     Runden. (# Regel: wiki.zwei_runden)
-     Begriffsklärungsseiten kommen nach hinten.
-     Liegt der beste unter [wiki] min_bewertung, gibt es keinen Auszug (ehrlich „nichts gefunden“ statt eines
-     fremden Artikels).
-  4. Abschnitte: der Artikel in Stücke, die genau ins Embedding passen (abschnitte.py). Vorauswahl über das dichte
-     Embedding aller Abschnitte, dann ColBERT für die besten, dann der Reranker. Die Suchfrage dafür ist
-     „Titel: Frage“: der Titel legt fest, welche Wortbedeutung gemeint ist.
+     Artikel dazu, mit ihrer Zeile als Kurztext („Mars (Planet), der vierte Planet …“). (# Regel: wiki.begriffsklaerung)
+  2. Einleitungen: Der Reranker bewertet erst „Titel: Kurztext“ gegen die Frage, dann bei den besten die ganze
+     Zusammenfassung; der Mittelwert zählt. (# Regel: wiki.zwei_runden) Begriffsklärungsseiten kommen nach hinten.
+  3. Hineinlesen: Die besten [wiki] artikel_lesen Artikel bewertet der Reranker Abschnitt für Abschnitt. Es gewinnt der Artikel mit dem
+     besten Abschnitt: Die Einleitung zu Uranus nennt keine Monde, der Abschnitt darin schon.
+     Sollen keine Abschnitte in den Auszug (Hintergrund „nur bei Nachfrage“), entscheidet die Einleitung allein.
+  4. Liegt der beste Wert unter der Schwelle, gibt es keinen Auszug (ehrlich „nichts gefunden“ statt eines fremden Artikels).
 Besonderheiten:
-  - Die Einleitung (erster Absatz) steht immer am Anfang des Auszugs, dazu die besten Abschnitte in der Reihenfolge
-    des Artikels. (# Regel: wiki.einleitung_zuerst)
-  - Begriffsklärungen werden aufgelöst. (# Regel: wiki.begriffsklaerung)
-  - Zwei Gegenstände (Vergleich, Verbindung; Feld „gegenstaende“ der Analyse): jeder bekommt seine eigene
-    Rangfolge – Kandidaten nur aus seinem Begriff (der Artikel mit genau dem Titel samt Begriffsklärung; nur ohne
-    ihn die Volltextsuche), bewertet gegen „Gegenstand: Frage“ – und gibt Einleitung und
-    zwei Abschnitte in den Auszug. Gegen die ganze Frage verlor ein Artikel, der nur eine Hälfte abdeckt, gegen
-    ähnlich klingende Fremde (Kondensator (Verfahrenstechnik) vor Akkumulator, Thomaskirche (Hemer) vor Leipzig).
-  - Vorfilter (vorfilter.py): bei langen Artikeln gehen nur die [wiki] vorfilter besten Abschnitte nach Stichwörtern
-    ins Embedding.
-  - Passen alle übrigen Abschnitte in die Vorauswahl ([wiki] vorauswahl ≥ vorfilter), entfallen Embedding und ColBERT:
-    Ein schneller Reranker bewertet sie gleich selbst.
-  - Hineinlesen ([wiki] artikel_lesen > 1): Statt nach der Einleitung zu wählen, bewertet der Reranker mehrere Artikel ganz.
-    Die Einleitung zu Uranus nennt keine Monde, der Abschnitt darin schon.
+  - Die Einleitung steht immer am Anfang des Auszugs, dazu die besten Abschnitte in der Reihenfolge des Artikels.
+    (# Regel: wiki.einleitung_zuerst)
+  - Mehrere Gegenstände (Vergleich, Verbindung; Feld „gegenstaende“ der Analyse): jeder bekommt seine eigene
+    Rangfolge – Kandidaten nur aus seinem Begriff, bewertet gegen „Gegenstand: Frage“ – und genau einen Artikel. Gegen die
+    ganze Frage verlor ein Artikel, der nur eine Hälfte abdeckt, gegen ähnlich klingende Fremde (Thomaskirche (Hemer) vor Leipzig).
   - Die Frage, gegen die bewertet wird, bringt der Aufrufer mit (bei Anschlussfragen mit dem Thema davor).
 """
 
@@ -39,17 +26,12 @@ import re
 import time
 from dataclasses import dataclass
 
-import numpy as np
-
 from ..config import WikiConfig
-from ..modell.verbindung import DienstFehler
 from ..zustand import Nachschlag
-from . import vorfilter
 from .zim import Artikel
 
 SCHNIPSEL = 300             # so viel der Zusammenfassung sieht der Reranker in Runde 1
 RUNDE2 = 3                  # so viele Artikel kommen in Runde 2
-STAPEL = 16                 # so viele Abschnitte je Anfrage an das Embedding
 MIN_WEITERER = 0.5          # ab dieser Bewertung darf ein Abschnitt aus einem weiteren Artikel mit
 VIELE_CHANCEN = 5           # beim Hineinlesen gilt min_bewertung mal diesem Faktor: der beste von hundert Abschnitten liegt
                             # auch in einem unpassenden Artikel höher als eine einzelne Einleitung
@@ -115,20 +97,6 @@ async def kandidaten(zim, suchbegriffe: list[str], je_suche: int, titel_reicht: 
     return list(gefunden.values())
 
 
-async def artikel_waehlen(frage: str, liste: list[Kandidat], zim, reranker, wk: WikiConfig, n: Nachschlag,
-                          uhr, gegenstand: str = "") -> Artikel | None:
-    """Der beste Artikel nach seiner Einleitung, oder None unter min_bewertung."""
-    folge, wert = await einleitungen_bewerten(frage, liste, zim, reranker, n, uhr, gegenstand)
-    if not folge:
-        return None
-    if wert < wk.min_bewertung:
-        vor = f"{gegenstand}: " if gegenstand else ""
-        n.hinweis = (f"{n.hinweis}; " if n.hinweis else "") + (
-            f"{vor}bester Artikel „{folge[0].titel}“ nur {wert:.3f} (Schwelle {wk.min_bewertung:g})")
-        return None
-    return folge[0]
-
-
 async def einleitungen_bewerten(frage: str, liste: list[Kandidat], zim, reranker, n: Nachschlag, uhr, gegenstand: str = "",
                                 anzahl: int = RUNDE2) -> tuple[list[Artikel], float]:
     """Runde 1 und 2: die besten Artikel nach ihrer Einleitung und der Wert des ersten. Schreibt n.kandidaten."""
@@ -159,8 +127,8 @@ async def einleitungen_bewerten(frage: str, liste: list[Kandidat], zim, reranker
     return [liste[i].artikel for i in folge], eintraege[folge[0]].get("wert", eintraege[folge[0]]["runde1"])
 
 
-async def hineinlesen(frage: str, artikel: list[Artikel], anzahl: int, zerleger, reranker, wk: WikiConfig,
-                      hoechstens: int, uhr) -> tuple[list[tuple[Artikel, str, list[dict], int]], float]:
+async def hineinlesen(frage: str, artikel: list[Artikel], anzahl: int, zerleger, reranker, hoechstens: int,
+                      uhr) -> tuple[list[tuple[Artikel, str, list[dict], int]], float]:
     """Alle Abschnitte mehrerer Artikel gegen die Frage bewerten. Der Artikel mit dem besten Abschnitt gewinnt. Unter den besten
     `anzahl` Abschnitten dürfen welche aus weiteren Artikeln sein (zusammen höchstens `hoechstens`), wenn sie gut genug sind.
     Rückgabe: je Artikel Auszug, Abschnitte mit Werten und ihre Gesamtzahl, dazu der beste Wert.
@@ -170,12 +138,7 @@ async def hineinlesen(frage: str, artikel: list[Artikel], anzahl: int, zerleger,
     for a, art in enumerate(artikel):
         stuecke = zerleger.zerlegen(art.text) or [art.zusammenfassung]
         gesamt.append(len(stuecke))
-        nummern = list(range(len(stuecke)))
-        if 0 < wk.vorfilter < len(stuecke):
-            with uhr("vorfilter"):
-                raenge = vorfilter.raenge(vorfilter.bewerten(f"{art.titel}: {frage}", stuecke))
-            nummern = sorted(nummern, key=lambda i: raenge[i])[:wk.vorfilter]
-        alle += [(a, i, stuecke[i]) for i in nummern]
+        alle += [(a, i, stueck) for i, stueck in enumerate(stuecke)]
     with uhr("hineinlesen"):
         # Der Titel steht beim Abschnitt, nicht bei der Frage: So werden alle Artikel an derselben Frage gemessen.
         werte = await reranker.bewerten(frage, [f"{artikel[a].titel}: {text}" for a, _, text in alle])
@@ -203,24 +166,11 @@ async def hineinlesen(frage: str, artikel: list[Artikel], anzahl: int, zerleger,
     return aus, bester[erster]
 
 
-def _kosinus(q: np.ndarray, m: np.ndarray) -> np.ndarray:
-    q = q / (np.linalg.norm(q) or 1.0)
-    m = m / np.maximum(np.linalg.norm(m, axis=1, keepdims=True), 1e-9)
-    return m @ q
-
-
-def maxsim(q: np.ndarray, d: np.ndarray) -> float:
-    """ColBERT: für jedes Token der Frage das ähnlichste Token des Abschnitts, gemittelt."""
-    if q.size == 0 or d.size == 0:
-        return 0.0
-    return float((q @ d.T).max(axis=1).mean())
-
-
 _SATZ_TRENNER = re.compile(r"((?<=[.!?])\s+(?=\S))")
 
 
 def ohne_doppelte(teile: list[str], min_zeichen: int = 25) -> str:
-    """Fügt Abschnitte zusammen und lässt Sätze weg, die schon vorkamen (Überlappung benachbarter Abschnitte)."""
+    """Fügt Abschnitte zusammen und lässt Sätze weg, die schon vorkamen (der erste Abschnitt enthält die Einleitung)."""
     gesehen: set[str] = set()
     aus = []
     for teil in teile:
@@ -243,137 +193,58 @@ def ohne_doppelte(teile: list[str], min_zeichen: int = 25) -> str:
     return "\n\n".join(aus)
 
 
-async def _nach_embedding(suchfrage: str, stuecke: list[str], auswahl: list[int], werte: dict[int, dict], embedding,
-                          wk: WikiConfig, colbert: bool, n: Nachschlag, uhr) -> list[int]:
-    """Abschnitte nach dem dichten Embedding sortiert, die besten davon nach ColBERT."""
-    with uhr("embedding"):
-        vektoren = await embedding.dicht([suchfrage])
-        for start in range(0, len(auswahl), STAPEL):
-            vektoren += await embedding.dicht([stuecke[i] for i in auswahl[start:start + STAPEL]])
-    dicht = _kosinus(np.asarray(vektoren[0], dtype=np.float32), np.asarray(vektoren[1:], dtype=np.float32))
-    for i, w in zip(auswahl, dicht):
-        werte[i]["dicht"] = round(float(w), 3)
-    reihe = [auswahl[int(j)] for j in np.argsort(-dicht)]
-
-    if colbert and wk.colbert_kandidaten > 0:
-        auswahl = reihe[:wk.colbert_kandidaten]
-        try:
-            with uhr("colbert"):
-                matrizen = await embedding.colbert([suchfrage] + [stuecke[i] for i in auswahl])
-            for i, m in zip(auswahl, matrizen[1:]):
-                werte[i]["colbert"] = round(maxsim(matrizen[0], m), 3)
-            reihe = sorted(auswahl, key=lambda i: -werte[i]["colbert"])
-        except DienstFehler as e:            # ohne ColBERT weiter mit der dichten Reihenfolge
-            n.hinweis = f"ColBERT nicht verfügbar ({e.meldung}), Vorauswahl nur über das dichte Embedding"
-    return reihe
-
-
-async def abschnitte_waehlen(frage: str, artikel: Artikel, anzahl: int, zerleger, embedding, reranker,
-                             wk: WikiConfig, colbert: bool, n: Nachschlag, uhr) -> tuple[str, list[dict], int]:
-    """(Auszug, gewählte Abschnitte mit Werten, Zahl aller Abschnitte). anzahl 0: nur die Einleitung, ohne Embedding."""
-    einleitung = artikel.zusammenfassung
+async def _lesen(frage: str, liste: list[Kandidat], anzahl: int, hoechstens: int, gegenstand: str, zim, zerleger, reranker,
+                 wk: WikiConfig, n: Nachschlag, uhr) -> tuple[list[tuple[Artikel, str, list[dict], int]], str]:
+    """Die passenden Artikel mit ihrem Auszug, oder ein leeres Ergebnis und der Grund."""
+    folge, wert = await einleitungen_bewerten(frage, liste, zim, reranker, n, uhr, gegenstand,
+                                              wk.artikel_lesen if anzahl > 0 else RUNDE2)
+    if not folge:
+        return [], "kein Artikel zu den Suchbegriffen"
     if anzahl <= 0:
-        return einleitung, [], 0
-    stuecke = zerleger.zerlegen(artikel.text)
-    if not stuecke:
-        return einleitung, [], 0
-    if len(stuecke) <= anzahl:
-        return ohne_doppelte([einleitung] + stuecke), [{"nr": i} for i in range(len(stuecke))], len(stuecke)
-    suchfrage = f"{artikel.titel}: {frage}"
-    werte: dict[int, dict] = {i: {"nr": i} for i in range(len(stuecke))}
-
-    # Stichwort-Rang immer protokollieren (billig): so zeigt auch ein Lauf ohne Vorfilter, was er verloren hätte.
-    with uhr("vorfilter"):
-        for i, r in enumerate(vorfilter.raenge(vorfilter.bewerten(suchfrage, stuecke))):
-            werte[i]["stichwort_rang"] = r
-    auswahl = list(range(len(stuecke)))
-    if 0 < wk.vorfilter < len(stuecke):
-        auswahl = sorted(auswahl, key=lambda i: werte[i]["stichwort_rang"])[:wk.vorfilter]
-
-    platz = max(wk.vorauswahl, anzahl)
-    reihe = auswahl
-    if len(auswahl) > platz:                     # sonst bewertet der Reranker ohnehin alle
-        reihe = await _nach_embedding(suchfrage, stuecke, auswahl, werte, embedding, wk, colbert, n, uhr)
-
-    vorauswahl = reihe[:platz]
-    with uhr("reranker_abschnitte"):
-        bewertungen = await reranker.bewerten(suchfrage, [stuecke[i] for i in vorauswahl])
-    for i, b in zip(vorauswahl, bewertungen):
-        werte[i]["bewertung"] = round(b, 3)
-    beste = sorted(vorauswahl, key=lambda i: -werte[i]["bewertung"])[:anzahl]
-    text = ohne_doppelte([einleitung] + [stuecke[i] for i in sorted(beste)])   # in der Reihenfolge des Artikels
-    return text, [werte[i] for i in beste], len(stuecke)
+        if wert < wk.min_bewertung:
+            return [], f"bester Artikel „{folge[0].titel}“ nur {wert:.3f} (Schwelle {wk.min_bewertung:g})"
+        return [(folge[0], folge[0].zusammenfassung, [], 0)], ""
+    folge = [a for a in folge if not a.begriffsklaerung] or folge
+    treffer, wert = await hineinlesen(frage, folge, anzahl, zerleger, reranker, hoechstens, uhr)
+    schwelle = wk.min_bewertung * VIELE_CHANCEN
+    if wert < schwelle:
+        return [], f"kein Artikel mit passendem Abschnitt, bester „{treffer[0][0].titel}“ {wert:.3f} (Schwelle {schwelle:g})"
+    return treffer, ""
 
 
-async def nachschlagen(frage: str, suchbegriffe: list[str], zim, zerleger, embedding, reranker,
-                       wk: WikiConfig, colbert: bool = True, gegenstaende: list[str] | None = None) -> Nachschlag:
+async def nachschlagen(frage: str, suchbegriffe: list[str], zim, zerleger, reranker, wk: WikiConfig,
+                       gegenstaende: list[str] | None = None) -> Nachschlag:
     gegenstaende = list(dict.fromkeys(g for g in (gegenstaende or []) if g.strip()))[:wk.gegenstaende_max]
     vergleich = len(gegenstaende) >= 2
-    n = Nachschlag(quelle="kiwix", suchbegriffe=suchbegriffe, frage=frage,
-                   gegenstaende=gegenstaende if vergleich else [])
+    n = Nachschlag(quelle="kiwix", suchbegriffe=suchbegriffe, frage=frage, gegenstaende=gegenstaende if vergleich else [])
     uhr = _Uhr(n.zeiten_ms)
-    lesen = wk.artikel_lesen if wk.abschnitte > 0 else 1
-    anzahl = wk.abschnitte
-
     # (Gegenstand, Suchbegriffe, Frage für den Reranker)
-    gruppen = ([(g, [g], f"{g}: {frage}") for g in gegenstaende] if vergleich else [("", suchbegriffe, frage)])
-    gewaehlt: list[tuple[str, str, Artikel]] = []
-    if lesen > 1 and vergleich:                      # je Gegenstand ein Artikel, die Abschnitte gerecht geteilt
-        anzahl = max(1, -(-(wk.abschnitte + 1) // len(gruppen)))
-    teile = []
+    gruppen = [(g, [g], f"{g}: {frage}") for g in gegenstaende] if vergleich else [("", suchbegriffe, frage)]
+    anzahl = wk.abschnitte
+    if vergleich and anzahl > 0:                     # je Gegenstand ein Artikel, die Abschnitte gerecht geteilt
+        anzahl = max(1, -(-(anzahl + 1) // len(gruppen)))
+    teile, hinweise = [], []
     for gegenstand, begriffe, bewertet in gruppen:
-        with uhr("suche"):
-            liste = await kandidaten(zim, begriffe, wk.treffer_je_suche, titel_reicht=vergleich)
-        if not liste:
-            vor = f"{gegenstand}: " if gegenstand else ""
-            n.hinweis = (f"{n.hinweis}; " if n.hinweis else "") + f"{vor}kein Artikel zu den Suchbegriffen"
-            continue
-        if lesen > 1:
-            for versuch in (1, 2) if vergleich else (1,):
-                if versuch == 2:                     # Regel: wiki.liste_statt_artikel
-                    with uhr("suche"):
-                        liste = await kandidaten(zim, begriffe, wk.treffer_je_suche, verweise_immer=True)
-                folge, _ = await einleitungen_bewerten(bewertet, liste, zim, reranker, n, uhr, gegenstand, lesen)
-                folge = [a for a in folge if not a.begriffsklaerung] or folge
-                if not folge:
-                    continue
-                treffer, wert = await hineinlesen(bewertet, folge, anzahl, zerleger, reranker, wk,
-                                                  1 if vergleich else wk.artikel_max, uhr)
-                if wert >= wk.min_bewertung * VIELE_CHANCEN:
-                    for artikel, text, abschnitte, gesamt in treffer:
-                        if all(artikel.titel != a["titel"] for a in n.artikel):
-                            n.artikel.append({"titel": artikel.titel, "url": artikel.url, "gegenstand": gegenstand,
-                                              "abschnitte": abschnitte, "abschnitte_gesamt": gesamt})
-                            teile.append((artikel.titel, text))
-                    break
-            else:
-                vor = f"{gegenstand}: " if gegenstand else ""
-                n.hinweis = (f"{n.hinweis}; " if n.hinweis else "") + f"{vor}kein Artikel mit passendem Abschnitt"
-            continue
-        artikel = await artikel_waehlen(bewertet, liste, zim, reranker, wk, n, uhr, gegenstand)
-        if artikel is None and vergleich:
-            # Regel: wiki.liste_statt_artikel
+        treffer, grund = [], ""
+        for mit_verweisen in (False, True) if vergleich else (False,):          # Regel: wiki.liste_statt_artikel
             with uhr("suche"):
-                liste = await kandidaten(zim, begriffe, wk.treffer_je_suche, verweise_immer=True)
-            artikel = await artikel_waehlen(bewertet, liste, zim, reranker, wk, n, uhr, gegenstand)
-        if artikel is not None and all(artikel.pfad != a.pfad for _, _, a in gewaehlt):
-            gewaehlt.append((gegenstand, bewertet, artikel))
-    if lesen > 1:
-        n.text = _zusammen(teile)
-        return n
-    if not gewaehlt:
-        if not n.hinweis:
-            n.hinweis = "kein Artikel zu den Suchbegriffen"
-        return n
-
-    anzahl = wk.abschnitte if len(gewaehlt) == 1 or wk.abschnitte <= 0 else max(1, wk.abschnitte - 1)
-    with uhr("abschnitte"):
-        for gegenstand, bewertet, artikel in gewaehlt:
-            text, abschnitte, gesamt = await abschnitte_waehlen(bewertet, artikel, anzahl, zerleger, embedding,
-                                                                reranker, wk, colbert, n, uhr)
-            n.artikel.append({"titel": artikel.titel, "url": artikel.url, "gegenstand": gegenstand,
-                              "abschnitte": abschnitte, "abschnitte_gesamt": gesamt})
-            teile.append((artikel.titel, text))
+                liste = await kandidaten(zim, begriffe, wk.treffer_je_suche, titel_reicht=vergleich and not mit_verweisen,
+                                         verweise_immer=mit_verweisen)
+            if not liste:
+                grund = grund or "kein Artikel zu den Suchbegriffen"
+                break
+            treffer, grund = await _lesen(bewertet, liste, anzahl, 1 if vergleich else wk.artikel_max, gegenstand, zim, zerleger,
+                                          reranker, wk, n, uhr)
+            if treffer:
+                break
+        if grund:
+            hinweise.append(f"{gegenstand}: {grund}" if gegenstand else grund)
+        for artikel, text, abschnitte, gesamt in treffer:
+            if all(artikel.titel != a["titel"] for a in n.artikel):
+                n.artikel.append({"titel": artikel.titel, "url": artikel.url, "gegenstand": gegenstand,
+                                  "abschnitte": abschnitte, "abschnitte_gesamt": gesamt})
+                teile.append((artikel.titel, text))
+    n.hinweis = "; ".join(hinweise)
     n.text = _zusammen(teile)
     return n
 

@@ -1,9 +1,9 @@
 """Nachschlagen in der Wikipedia (ZIM-Datei). Ohne Sprachmodell. Zwei Modi:
 
-  explizit (/kiwix!)  ein Auszug als Hauptquelle: Einleitung und die drei besten Abschnitte
+  explizit (/kiwix!)  ein Auszug als Hauptquelle: Einleitung und die besten Abschnitte, aus bis zu drei Artikeln
   Hintergrund         ohne Befehl, bei faktenfrage, beschreibung und bewertung, wenn die Analyse kein Werkzeug
                       angefordert hat (sonst verdrängt ein allgemeiner Absatz die konkrete Zahl des Werkzeugs).
-                      Nur die Einleitung, bei beschreibung zwei Abschnitte; strengere
+                      Weniger Abschnitte, bei bewertung nur die Einleitung; strengere
                       Schwelle. Im Kontext als ergänzender Hintergrund (Regel wiki_hintergrund), bei bewertung nur
                       „bei Nachfrage“. Findet er nichts, steht nichts im Kontext.
 
@@ -93,14 +93,13 @@ def hintergrund_modus(z: Zustand, config: Config) -> str:
     return "nachfrage" if a.typ == "bewertung" else "hintergrund"
 
 
-async def ausfuehren(z: Zustand, lexikon, embedding, reranker, config: Config) -> None:
+async def ausfuehren(z: Zustand, lexikon, reranker, config: Config) -> None:
     modus = "explizit" if z.nachschlagen else hintergrund_modus(z, config)
     if not modus or (modus != "explizit" and lexikon is None):
         return
     wk = config.wiki
     if modus != "explizit":
-        wk = dataclasses.replace(wk, min_bewertung=wk.hintergrund_min_bewertung, vorfilter=wk.hintergrund_vorfilter,
-                                 artikel_lesen=wk.hintergrund_artikel_lesen,
+        wk = dataclasses.replace(wk, min_bewertung=wk.hintergrund_min_bewertung, artikel_lesen=wk.hintergrund_artikel_lesen,
                                  abschnitte={"beschreibung": wk.hintergrund_abschnitte,
                                              "faktenfrage": wk.hintergrund_abschnitte_fakten}.get(z.analyse.typ, 0))
     schritt = Schritt("nachschlagen")
@@ -108,15 +107,14 @@ async def ausfuehren(z: Zustand, lexikon, embedding, reranker, config: Config) -
     beginn = time.monotonic()
     begriffe = suchbegriffe(z)
     try:
-        if lexikon is None or embedding is None or reranker is None:
+        if lexikon is None or reranker is None:
             z.nachschlag = Nachschlag(quelle=z.nachschlagen, suchbegriffe=begriffe,
                                       hinweis="Nachschlagewerk nicht eingerichtet")
         elif not begriffe:
             z.nachschlag = Nachschlag(quelle=z.nachschlagen or "kiwix", hinweis="keine Suchbegriffe")
         else:
-            z.nachschlag = await rangfolge.nachschlagen(bewertungsfrage(z), begriffe, lexikon.zim, lexikon.zerleger, embedding,
-                                                        reranker, wk, colbert=config.embedding.colbert,
-                                                        gegenstaende=z.analyse.gegenstaende if z.analyse else None)
+            z.nachschlag = await rangfolge.nachschlagen(bewertungsfrage(z), begriffe, lexikon.zim, lexikon.zerleger,
+                                                        reranker, wk, gegenstaende=z.analyse.gegenstaende if z.analyse else None)
     except Exception as e:          # Dienst oder ZIM-Datei: die Antwort kommt trotzdem, nur ohne Auszug
         meldung = getattr(e, "meldung", None) or f"{type(e).__name__}: {e}"
         schritt.fehler = meldung

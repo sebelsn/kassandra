@@ -11,7 +11,7 @@ Stand 22.12.2026. Steht hier statt in Code-Kommentaren. Die alten Dateien liegen
 | prompts/persona.md | DEFAULT_SYSTEM_PROMPT (kassandra_api_config.py) | nur der Teil vor „Text in eckigen Klammern“ |
 | prompts/regeln/ | _RULES_NEW (kassandra_pipeline_kassandra.py) | eine Datei je Regel, ohne Platzhalter |
 | pipeline/grammatik.py | Patch 66 | Rechtschreibung meldete vor allem Fachwörter und ist aus |
-| pipeline/nachschlagen.py, wiki/ | kassandra_api_tools_kiwix.py, _wiki_round1_round2, _best_chunks_text, _bge_sentence_chunks | ohne Nomen-Heuristik; Vorfilter, Begriffsklärung, zwei Gegenstände neu |
+| pipeline/nachschlagen.py, wiki/ | kassandra_api_tools_kiwix.py, _wiki_round1_round2, _best_chunks_text, _bge_sentence_chunks | ohne Nomen-Heuristik; Begriffsklärung, mehrere Gegenstände und Hineinlesen neu |
 | wiki/woerterbuch.py | kassandra_api_tools_wiktionary.py | ganzer deutscher Eintrag statt 900 Zeichen |
 | werkzeuge/datum.py | kassandra_api_tools_dates.py | „heute“ ist die Zeit der Mail |
 | werkzeuge/rechnen.py, einheiten.py, vektor.py | kassandra_api_tools_math.py | Rechnung in frisch gestartetem Prozess (spawn statt fork) |
@@ -22,4 +22,4 @@ Stand 22.12.2026. Steht hier statt in Code-Kommentaren. Die alten Dateien liegen
 | memory/fakten_auto.py | kassandra_api_memory.py (Patch 46/48) | |
 | memory/graph.py, themen.py, staerke.py | Kanten und Cluster in kassandra_api_memory.py | Themen mit Zusammenfassung; Vergessenskurve statt fester Fristen von 30 und 90 Tagen |
 
-Neu ohne Vorbild: werkzeuge/entfernung.py, _feiertage.py, _zeitbezug.py, zeitkonto.py, wiki/vorfilter.py, regeln.py.
+Neu ohne Vorbild: werkzeuge/entfernung.py, _feiertage.py, _zeitbezug.py, zeitkonto.py, regeln.py.

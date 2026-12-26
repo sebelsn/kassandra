@@ -7,7 +7,6 @@ Auch von Hand startbar:  python tests/attrappen.py /tmp/attrappen   (Sockets llm
 from __future__ import annotations
 
 import asyncio
-import base64
 import json
 import sys
 from pathlib import Path
@@ -89,21 +88,12 @@ def _vektor(text: str, dim: int = 1024) -> list[float]:
     return (v / n).tolist()
 
 
-def npu_app(ohne_colbert: bool = False) -> web.Application:
+def npu_app(ohne_embedding: bool = False) -> web.Application:
     app = web.Application()
 
     async def embeddings(req):
         d = await req.json()
         return web.json_response({"data": [{"index": i, "embedding": _vektor(t)} for i, t in enumerate(d["input"])]})
-
-    async def colbert(req):
-        d = await req.json()
-        daten = []
-        for i, t in enumerate(d["input"]):
-            m = np.ones((len(t.split()) + 2, 1024), dtype=np.float16)
-            daten.append({"index": i, "shape": list(m.shape), "dtype": "float16",
-                          "data": base64.b64encode(m.tobytes()).decode()})
-        return web.json_response({"data": daten})
 
     async def score(req):
         d = await req.json()
@@ -122,10 +112,9 @@ def npu_app(ohne_colbert: bool = False) -> web.Application:
                             "rule": {"id": "DE_AGREEMENT", "category": {"id": "GRAMMAR"}}})
         return web.json_response({"software": {"version": "6.5"}, "matches": treffer})
 
-    app.router.add_post("/v1/embeddings", embeddings)
+    if not ohne_embedding:
+        app.router.add_post("/v1/embeddings", embeddings)
     app.router.add_post("/v2/check", languagetool)
-    if not ohne_colbert:
-        app.router.add_post("/v1/embeddings/colbert", colbert)
     app.router.add_post("/v1/score", score)
     return app
 

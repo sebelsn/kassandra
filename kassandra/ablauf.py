@@ -58,7 +58,7 @@ async def beantworten(z: Zustand, modell: Sprachmodell, config: Config, db: Date
             gespraechsstand.speichern(z, db, ohne_antwort=True)
         return z
     werkzeug = werkzeugstufe.ausfuehren(z, modell, config) if z.analyse is not None else asyncio.sleep(0)
-    await asyncio.gather(werkzeug, nachschlagen.ausfuehren(z, lexikon, embedding, reranker, config),   # unabhängig
+    await asyncio.gather(werkzeug, nachschlagen.ausfuehren(z, lexikon, reranker, config),   # unabhängig
                          woerterbuch.ausfuehren(z, lexikon, config))
     await antwort.ausfuehren(z, modell, config)         # auch ohne Analyse: dann eben ohne Material
     await grammatik.ausfuehren(z, languagetool, config)

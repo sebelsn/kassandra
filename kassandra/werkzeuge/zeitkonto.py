@@ -25,7 +25,6 @@ from .. import regeln
 from ..zeit import MONATE, WOCHENTAGE
 from . import _stichworte, _zeitbezug
 from ._feiertage import gesetzlicher_feiertag
-from .kalender import _als_datum as als_datum
 from .kalender import VORAUS_TAGE, _folgen, _tage, tagesarten, termine_lesen
 
 DATEI = "zeitkonto.txt"

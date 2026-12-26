@@ -11,7 +11,6 @@ import math
 import smtplib
 import ssl
 import sys
-from pathlib import Path
 
 from . import config as config_modul
 from .modell.embedding import Embedding
@@ -189,12 +188,6 @@ async def pruefe_embedding(k: config_modul.Config, aus: Ausgabe):
         else:
             aus.warnung(f"Ähnliche Sätze liegen nicht näher beieinander ({nah:.2f} gegenüber {fern:.2f}) – "
                         "richtiges Modell?")
-        if k.embedding.colbert:
-            try:
-                mats = await e.colbert(saetze[:1])
-                aus.ok(f"ColBERT-Vektoren: {mats[0].shape[0]} Tokens × {mats[0].shape[1]} Dimensionen")
-            except DienstFehler as f:
-                aus.fehlschlag(f"{f.meldung} (falls der Server das nicht kann: [embedding] colbert = false)")
 
 
 async def pruefe_reranker(k: config_modul.Config, aus: Ausgabe):

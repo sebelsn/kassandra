@@ -45,8 +45,6 @@ def main(argv: list[str] | None = None) -> int:
         an.add_argument("--ohne-kurzfassung", action="store_true", help="laufende Kurzfassung ausschalten (zum Vergleich)")
         an.add_argument("--ohne-hintergrund", action="store_true",
                         help="kein Wiki-Hintergrund bei Faktenfragen ohne /kiwix! (zum Vergleich)")
-        an.add_argument("--ohne-vorfilter", action="store_true",
-                        help="Nachschlagen: alle Abschnitte ins Embedding (zum Vergleich; Stichwort-Rang wird trotzdem protokolliert)")
         an.add_argument("--ohne-regel", action="append", default=[], metavar="NAME",
                         help="Sonderregel für diesen Lauf abschalten (mehrfach möglich; Namen: kassandra regeln)")
         an.add_argument("--json", action="store_true", help="ganzes Formular als JSON ausgeben")
@@ -75,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
         return ausfuehren(a.config, "analyse" if a.befehl == "analyse" else "antwort",
                           a.frage, a.vorher, a.thema, a.wert, a.json, a.fragen, a.nur, a.abschnitt,
                           a.gespraech, a.vergessen, a.ohne_kurzfassung, a.denkstufe, a.ohne_langzeit,
-                          a.ohne_vorfilter, a.ohne_hintergrund, a.ohne_regel)
+                          a.ohne_hintergrund, a.ohne_regel)
     p.print_help()
     return 2
 

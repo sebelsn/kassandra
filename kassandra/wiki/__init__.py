@@ -1,8 +1,8 @@
 """Nachschlagewerk: die Wikipedia als ZIM-Datei (Kiwix), offline.
 
   zim.py         ZIM-Datei lesen: Titel, Suche, bereinigter Text
-  abschnitte.py  Artikel in Abschnitte zerlegen, die genau ins Embedding der NPU passen
-  rangfolge.py   Artikel wählen (Reranker in zwei Runden) und die passenden Abschnitte (Embedding, ColBERT, Reranker)
+  abschnitte.py  Artikel in Abschnitte zerlegen, die der Reranker einzeln bewertet
+  rangfolge.py   Artikel wählen (Reranker in zwei Runden) und darin die passenden Abschnitte
 
 oeffnen() liefert ein Lexikon oder None (nicht eingerichtet); der Grund steht dann in .grund.
 Die Pakete libzim, beautifulsoup4 und tokenizers sind optional: pip install -e '.[kiwix]'
@@ -45,8 +45,7 @@ class oeffnen:
             from .abschnitte import Zerleger, tokenizer_laden
             from .zim import Zim
             zim = Zim(str(Path(wk.zim).expanduser()))
-            zerleger = Zerleger(tokenizer_laden(wk.tokenizer), wk.abschnitt_tokens, wk.ueberlappung,
-                                wk.min_fuellung)
+            zerleger = Zerleger(tokenizer_laden(wk.tokenizer), wk.abschnitt_tokens, 0.0, wk.min_fuellung)
         except ImportError as e:
             self.grund = f"Paket fehlt ({e.name}): pip install -e '.[kiwix]'"
             return None

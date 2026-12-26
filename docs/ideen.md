@@ -13,8 +13,8 @@ bei gleicher Reihenfolge. Damit sind drei Artikel als Hintergrund bezahlbar, sob
 
 Offen:
 
-- **ColBERT streichen?** Mit `vorauswahl = 20` bewertet der Reranker alle Abschnitte selbst (Nachschlagen 3,9 → 0,5 s, gleich gute oder
-  bessere Abschnitte). Bewährt es sich, können ColBERT und ein Teil von `vektorsuche` weg. Das Embedding braucht dann nur noch das Gedächtnis.
+- **ColBERT ist entfernt (26.12.2026).** Der Reranker auf der Grafikkarte liest die Artikel selbst. Für einen Index wäre ColBERT zu groß: ein
+  Vektor je Token statt je Abschnitt, bei drei Büchern rund 2,5 GB statt 20 MB. Der Dienst dafür steckt weiter in `vektorsuche`.
 - **Embedding als zweite Meinung beim Hineinlesen: gemessen, verworfen.** Bei bis zu 379 Abschnitten je Frage änderten Vorauswahl und
   Veto durch das Embedding nichts, eine Mischung war nicht besser, und es kostet noch einmal so viel Zeit wie der Reranker
   (`pruefstand/embedding_messen.py`). Der Einbruch aus arXiv 2411.11767 zeigt sich bei dieser Menge nicht.
@@ -73,7 +73,8 @@ Bücher aus dem eigenen Regal durchsuchbar machen, nur auf dem eigenen Rechner. 
   Nachschlagewerke (Linux, Shell), keine Bücher mit einer Meinung oder schnell veraltendem Stand. Die Antwort sagt, aus welchem Buch sie stammt.
 - Von allein nur unter denselben Bedingungen wie die Wikipedia (Wissensfrage, kein Werkzeug) und ab etwa 0,3. Von 1569 gewöhnlichen Fragen
   blieben damit drei Fehlalarme. Buch und Wikipedia treten in derselben Bewertung an, sonst gewinnt eine Randbemerkung im Buch.
-- Zusätzlich BM25: Befehlsnamen wie `chmod` findet das Embedding schlecht.
+- Zusätzlich BM25: Befehlsnamen wie `chmod` findet das Embedding schlecht. Über Dreiergruppen von Buchstaben (SQLite FTS5 `trigram`) fände es auch
+  Beugungen und Tippfehler wie „ExMachina“. Eine fertige Fassung in Python lag bis zum 26.12.2026 in `wiki/vorfilter.py` (Git).
 - Keine festen Schwellen zwischen zwei Sprachen, dort vergibt der Reranker niedrige Werte.
 
 **Grenzen:** Bücher und Index liegen außerhalb des Projekts und kommen nie ins Repo. Mitschnitte enthalten Auszüge. Antworten gehen per Mail

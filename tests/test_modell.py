@@ -1,4 +1,3 @@
-import json
 
 import pytest
 
@@ -71,8 +70,6 @@ async def test_embedding_und_reranker(dienste):
     async with Embedding(config.Embedding(adresse=f"unix://{dienste}/npu.sock", modell="bge-m3")) as e:
         v = await e.dicht(["a b", "c"])
         assert len(v) == 2 and e.dimension == 1024
-        m = await e.colbert(["ein zwei drei"])
-        assert m[0].shape == (5, 1024)
     async with Reranker(config.Reranker(adresse=f"unix://{dienste}/npu.sock")) as r:
         s = await r.sortieren("hoch berg", ["kartoffel", "der berg ist hoch"])
         assert s[0][1] == 1
@@ -92,11 +89,11 @@ async def test_verstaendliche_fehler(ordner):
 
 
 async def test_404_meldung(ordner):
-    a = await starten(npu_app(ohne_colbert=True), f"{ordner}/npu.sock")
+    a = await starten(npu_app(ohne_embedding=True), f"{ordner}/npu.sock")
     try:
         async with Embedding(config.Embedding(adresse=f"unix://{ordner}/npu.sock")) as e:
             with pytest.raises(DienstFehler) as f:
-                await e.colbert(["x"])
+                await e.dicht(["x"])
             assert "404" in f.value.meldung
     finally:
         await a.cleanup()

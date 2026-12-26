@@ -153,7 +153,6 @@ def test_kurzfassung_kern_und_budget():
     assert kern("Canberra. Sie wurde 1913 gegründet. Mehr.") == "Canberra. Sie wurde 1913 gegründet."
     assert kern("Am 15. März 2027 ist es so weit. Danach nicht.") == "Am 15. März 2027 ist es so weit."
     assert kern("x" * 300).endswith("…") and len(kern("x" * 300)) == 200
-    from kassandra.zustand import Turn
     turns = [_turn(i, f"Frage {i}", f"Antwort Nummer {i} ist ein ganzer Satz mit etwas Länge.", letzter_wert=f"{i} km")
              for i in range(10)]
     voll = bauen(turns, 5000)

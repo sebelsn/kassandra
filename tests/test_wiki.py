@@ -6,7 +6,6 @@ import asyncio
 from datetime import datetime
 import re
 
-import numpy as np
 import pytest
 
 from kassandra import befehle, config as config_modul
@@ -37,7 +36,7 @@ def _woerter(text: str) -> set[str]:
 
 
 class Embedding:
-    """Dicht: Wortüberlappung als Vektor über ein festes Vokabular; ColBERT: ein Vektor je Wort."""
+    """Wortüberlappung als Vektor über ein festes Vokabular."""
     VOKABULAR = ["jagd", "jagen", "beute", "fleisch", "geschichte", "band", "musik", "geld", "sitzen", "zähne"]
 
     def __init__(self):
@@ -50,13 +49,6 @@ class Embedding:
     async def dicht(self, texte):
         self.dicht_texte += len(texte)
         return [self._vektor(t) for t in texte]
-
-    async def colbert(self, texte):
-        aus = []
-        for t in texte:
-            v = np.asarray(self._vektor(t), dtype=np.float32)
-            aus.append(np.stack([v / np.linalg.norm(v)] * 2))
-        return aus
 
 
 class Reranker:
@@ -217,43 +209,38 @@ def test_ohne_doppelte_saetze():
 
 # --- Rangfolge --------------------------------------------------------------------------------
 
-def _lauf(frage, begriffe, zim, wk=None, colbert=True):
-    zerleger = Zerleger(WortTokenizer(), tokens=60)
-    emb, rr = Embedding(), Reranker()
-    n = asyncio.run(rangfolge.nachschlagen(frage, begriffe, zim, zerleger, emb, rr, wk or _wk(), colbert=colbert))
-    return n, emb, rr
+def _lauf(frage, begriffe, zim, wk=None):
+    return asyncio.run(rangfolge.nachschlagen(frage, begriffe, zim, Zerleger(WortTokenizer(), 60, 0.0), Reranker(), wk or _wk()))
 
 
 def test_sachartikel_schlaegt_band_und_abschnitte_passen():
     zim = Zim({"Raubtiere": RAUBTIER, "Raubtier (Band)": BAND, "Bank": BANK},
               {"Raubtier": ["Raubtier (Band)", "Raubtiere"]})
-    n, emb, rr = _lauf("Wie jagen Raubtiere ihre Beute?", ["Raubtier"], zim)
+    n = _lauf("Wie jagen Raubtiere ihre Beute?", ["Raubtier"], zim)
     assert n.titel == "„Raubtiere“" and n.artikel[0]["url"].endswith("/Raubtiere")
     assert {k["titel"] for k in n.kandidaten} == {"Raubtiere", "Raubtier (Band)"}
     assert all("runde2" in k for k in n.kandidaten)
     a = n.artikel[0]
-    assert len(a["abschnitte"]) == 3 and a["abschnitte_gesamt"] > 3
+    assert len(a["abschnitte"]) == 5 and a["abschnitte_gesamt"] > 5
     assert "Jagd" in n.text or "jagen" in n.text
-    assert all({"dicht", "colbert", "bewertung"} <= set(x) for x in a["abschnitte"])
     assert n.text.startswith("Raubtiere sind")                       # die Einleitung steht immer vorn
     assert n.text.count("Raubtiere sind Tiere, die sich von Fleisch ernähren") == 1   # ohne Doppelung
     assert "Jagd schleichen" in n.text                               # der passende Abschnitt tief im Artikel
-    assert emb.dicht_texte == a["abschnitte_gesamt"] + 1
-    assert set(n.zeiten_ms) >= {"suche", "runde1", "runde2", "abschnitte", "embedding", "colbert"}
+    assert set(n.zeiten_ms) == {"suche", "runde1", "runde2", "hineinlesen"}
 
 
 def test_begriffsklaerung_kommt_nach_hinten():
     zim = Zim({"Bank": BANK + " Geld Geld", "Kreditinstitut": "Ein Kreditinstitut verwaltet Geld und vergibt "
                "Kredite. Bank ist ein anderes Wort dafür." * 2}, {"Bank": ["Kreditinstitut"]})
-    n, _, _ = _lauf("Was macht eine Bank mit Geld?", ["Bank"], zim)
+    n = _lauf("Was macht eine Bank mit Geld?", ["Bank"], zim)
     assert n.titel == "„Kreditinstitut“"
 
 
 def test_nichts_gefunden_unter_der_schwelle():
     zim = Zim({"Raubtier (Band)": BAND}, {"Raubtier": ["Raubtier (Band)"]})
-    n, _, _ = _lauf("Wie verdauen Wale Plankton?", ["Raubtier"], zim, wk=_wk(min_bewertung=0.1))
+    n = _lauf("Wie verdauen Wale Plankton?", ["Raubtier"], zim, wk=_wk(min_bewertung=0.1))
     assert n.titel == "" and n.text == "" and "Schwelle" in n.hinweis
-    n, _, _ = _lauf("Frage", ["Gibtsnicht"], Zim({}, {}))
+    n = _lauf("Frage", ["Gibtsnicht"], Zim({}, {}))
     assert n.hinweis == "kein Artikel zu den Suchbegriffen"
 
 
@@ -265,7 +252,7 @@ VENUS = ("Die Venus ist der zweite Planet im Sonnensystem. Ihr Durchmesser ist f
 
 def test_begriffsklaerung_wird_aufgeloest():
     zim = Zim({"Mars": MARS_BK, "Mars (Planet)": MARS, "Mars (Mythologie)": MARS_GOTT}, {})
-    n, _, _ = _lauf("Wie groß ist der Durchmesser vom Planet Mars?", ["Mars"], zim)
+    n = _lauf("Wie groß ist der Durchmesser vom Planet Mars?", ["Mars"], zim)
     assert n.titel == "„Mars (Planet)“"
     assert {"Mars (Planet)", "Mars (Mythologie)"} <= {k["titel"] for k in n.kandidaten
                                                        if k["weg"] == "begriffsklaerung"}
@@ -277,8 +264,8 @@ def test_zwei_gegenstaende_je_ein_artikel():
                          "verschieden groß." * 2}, {"Mars": ["Planet"], "Venus": ["Planet"]})
     zerleger = Zerleger(WortTokenizer(), tokens=60)
     n = asyncio.run(rangfolge.nachschlagen("Welcher Planet hat den größeren Durchmesser, Mars oder Venus?",
-                                           ["Planetenvergleich", "Mars", "Venus"], zim, zerleger, Embedding(),
-                                           Reranker(), _wk(), gegenstaende=["Mars", "Venus"]))
+                                           ["Planetenvergleich", "Mars", "Venus"], zim, zerleger, Reranker(),
+                                           _wk(), gegenstaende=["Mars", "Venus"]))
     assert [a["titel"] for a in n.artikel] == ["Mars (Planet)", "Venus"]
     assert [a["gegenstand"] for a in n.artikel] == ["Mars", "Venus"]
     assert n.text.startswith("Aus „Mars (Planet)“:") and "Aus „Venus“:" in n.text
@@ -286,21 +273,18 @@ def test_zwei_gegenstaende_je_ein_artikel():
     assert n.titel == "„Mars (Planet)“ und „Venus“"
 
 
-def test_ein_gegenstand_bleibt_beim_alten_weg():
+def test_ein_gegenstand_ist_kein_vergleich():
     zim = Zim({"Raubtiere": RAUBTIER}, {})
     zerleger = Zerleger(WortTokenizer(), tokens=60)
-    n = asyncio.run(rangfolge.nachschlagen("Wie jagen Raubtiere?", ["Raubtiere"], zim, zerleger, Embedding(),
-                                           Reranker(), _wk(), gegenstaende=["Raubtiere"]))
+    n = asyncio.run(rangfolge.nachschlagen("Wie jagen Raubtiere?", ["Raubtiere"], zim, zerleger, Reranker(),
+                                           _wk(), gegenstaende=["Raubtiere"]))
     assert n.gegenstaende == [] and len(n.artikel) == 1 and not n.text.startswith("Aus „")
 
 
-def test_ohne_colbert_und_kurzer_artikel():
-    zim = Zim({"Raubtiere": RAUBTIER}, {})
-    n, _, _ = _lauf("Wie jagen Raubtiere?", ["Raubtiere"], zim, colbert=False)
-    assert n.titel == "„Raubtiere“" and all("colbert" not in x for x in n.artikel[0]["abschnitte"])
+def test_kurzer_artikel():
     kurz = Zim({"Igel": "Igel sind kleine Säugetiere mit Stacheln."}, {})
-    n, emb, _ = _lauf("Was ist ein Igel?", ["Igel"], kurz)
-    assert n.text == "Igel sind kleine Säugetiere mit Stacheln." and emb.dicht_texte == 0   # Einleitung = Abschnitt
+    n = _lauf("Was ist ein Igel?", ["Igel"], kurz)
+    assert n.text == "Igel sind kleine Säugetiere mit Stacheln."                    # Einleitung = Abschnitt
 
 
 # --- Befehl, Suchbegriffe, Stufe --------------------------------------------------------------
@@ -353,7 +337,7 @@ def test_bewertungsfrage_bei_anschlussfrage():
 def test_stufe_ohne_lexikon_und_kontext():
     k = config_modul.Config()
     z = Zustand(frage="Wie jagen Raubtiere?", nachschlagen="kiwix")
-    asyncio.run(nachschlagen.ausfuehren(z, None, None, None, k))
+    asyncio.run(nachschlagen.ausfuehren(z, None, None, k))
     assert z.nachschlag.hinweis == "Nachschlagewerk nicht eingerichtet"
     text = kontext.bauen(z)
     assert "gerade nicht verfügbar" in text and "Erfinde keine Fakten" in text
@@ -377,37 +361,13 @@ def test_stufe_meldet_fehler_und_antwort_geht_weiter():
 
     k = config_modul.Config()
     z = Zustand(frage="PhysX", nachschlagen="kiwix")
-    asyncio.run(nachschlagen.ausfuehren(z, Lex(), Embedding(), Reranker(), k))
+    asyncio.run(nachschlagen.ausfuehren(z, Lex(), Reranker(), k))
     assert z.schritte[0].fehler == "OSError: Datei weg" and "fehlgeschlagen" in z.nachschlag.hinweis
 
 
 def test_config_wiki():
     k = config_modul.Config()
-    assert k.wiki.abschnitt_tokens == 500 and k.wiki.min_bewertung == 0.005
-
-
-# --- Vorfilter --------------------------------------------------------------------------------
-
-def test_vorfilter_trigramme_finden_beugung_und_komposita():
-    from kassandra.wiki import vorfilter
-    abschnitte = ["Die Tauchtiefe der Pottwale liegt über tausend Metern.",
-                  "Der Kopf des Pottwals ist groß und rechteckig.",
-                  "Kartoffeln wachsen unter der Erde."]
-    werte = vorfilter.bewerten("Wie tief tauchen Pottwale?", abschnitte)
-    assert vorfilter.raenge(werte) == [1, 2, 3]
-    assert vorfilter.bewerten("Frage", []) == []
-
-
-def test_vorfilter_begrenzt_das_embedding():
-    zim = Zim({"Raubtiere": RAUBTIER}, {})
-    n, emb, _ = _lauf("Wie jagen Raubtiere ihre Beute?", ["Raubtiere"], zim, wk=_wk(vorfilter=6))
-    a = n.artikel[0]
-    assert a["abschnitte_gesamt"] > 6 and emb.dicht_texte == 6 + 1                 # Frage + 6 Abschnitte
-    assert all(x["stichwort_rang"] <= 6 for x in a["abschnitte"])
-    assert "vorfilter" in n.zeiten_ms
-    n, emb, _ = _lauf("Wie jagen Raubtiere ihre Beute?", ["Raubtiere"], zim, wk=_wk(vorfilter=0))
-    assert emb.dicht_texte == n.artikel[0]["abschnitte_gesamt"] + 1                # aus: alle
-    assert all("stichwort_rang" in x for x in n.artikel[0]["abschnitte"])          # Rang trotzdem protokolliert
+    assert k.wiki.abschnitt_tokens == 250 and k.wiki.min_bewertung == 0.005
 
 
 def test_vergleich_folgt_links_einer_liste_ohne_begriffsklaerung():
@@ -420,8 +380,8 @@ def test_vergleich_folgt_links_einer_liste_ohne_begriffsklaerung():
                "Bach": "Johann Sebastian Bach war Komponist und Kantor in Leipzig. " * 3}, {})
     zerleger = Zerleger(WortTokenizer(), tokens=60)
     n = asyncio.run(rangfolge.nachschlagen("Wann wurde die Thomaskirche in Leipzig gebaut, wo Bach Kantor war?",
-                                           ["Bach", "Thomaskirche"], zim, zerleger, Embedding(), Reranker(),
-                                           _wk(min_bewertung=0.3), gegenstaende=["Bach", "Thomaskirche"]))
+                                           ["Bach", "Thomaskirche"], zim, zerleger, Reranker(),
+                                           _wk(min_bewertung=0.06), gegenstaende=["Bach", "Thomaskirche"]))
     assert [a["titel"] for a in n.artikel] == ["Bach", "Thomaskirche (Leipzig)"]
 
 
@@ -444,20 +404,18 @@ def test_hintergrund_wann():
     assert modus("faktenfrage") == ""
 
 
-def test_hintergrund_nur_einleitung_bei_faktenfrage_und_im_kontext():
+def test_hintergrund_umfang_je_typ_und_im_kontext():
     k = config_modul.Config()
 
     class Lex:
         zim = Zim({"Raubtiere": RAUBTIER}, {})
         zerleger = Zerleger(WortTokenizer(), tokens=60)
 
-    emb = Embedding()
     z = Zustand(frage="Wie jagen Raubtiere ihre Beute?")
     z.analyse = Analyse(typ="faktenfrage", thema="Raubtiere", gegenstaende=["Raubtiere"])
-    asyncio.run(nachschlagen.ausfuehren(z, Lex(), emb, Reranker(), k))
+    asyncio.run(nachschlagen.ausfuehren(z, Lex(), Reranker(), k))
     n = z.nachschlag
-    assert n.modus == "hintergrund" and n.artikel[0]["abschnitte"] == [] and emb.dicht_texte == 0
-    assert n.text == RAUBTIER.split("\n\n")[0].strip()
+    assert n.modus == "hintergrund" and len(n.artikel[0]["abschnitte"]) == 2
     text = kontext.bauen(z)
     assert "Hintergrund aus der Wikipedia, Artikel „Raubtiere“ (ergänzend" in text and "KEINE primäre Quelle" in text
     assert "Hauptquelle dieser Antwort" not in text
@@ -466,12 +424,13 @@ def test_hintergrund_nur_einleitung_bei_faktenfrage_und_im_kontext():
 
     z = Zustand(frage="Wie jagen Raubtiere ihre Beute?")                  # beschreibung: mit Abschnitten
     z.analyse = Analyse(typ="beschreibung", thema="Raubtiere", gegenstaende=["Raubtiere"])
-    asyncio.run(nachschlagen.ausfuehren(z, Lex(), Embedding(), Reranker(), k))
-    assert len(z.nachschlag.artikel[0]["abschnitte"]) == 2
+    asyncio.run(nachschlagen.ausfuehren(z, Lex(), Reranker(), k))
+    assert len(z.nachschlag.artikel[0]["abschnitte"]) == 4
 
     z = Zustand(frage="Ich mag Raubtiere.")                               # bewertung: nur bei Nachfrage
     z.analyse = Analyse(typ="bewertung", thema="Raubtiere")
-    asyncio.run(nachschlagen.ausfuehren(z, Lex(), Embedding(), Reranker(), k))
+    asyncio.run(nachschlagen.ausfuehren(z, Lex(), Reranker(), k))
+    assert z.nachschlag.artikel[0]["abschnitte"] == [] and z.nachschlag.text == RAUBTIER.split("\n\n")[0].strip()
     assert z.nachschlag.modus == "nachfrage" and "nur bei Nachfrage" in kontext.bauen(z)
 
 
@@ -484,13 +443,13 @@ def test_hintergrund_ohne_treffer_bleibt_still():
 
     z = Zustand(frage="Was ist ein Flubberwackel?")
     z.analyse = Analyse(typ="faktenfrage", thema="Flubberwackel")
-    asyncio.run(nachschlagen.ausfuehren(z, Lex(), Embedding(), Reranker(), k))
+    asyncio.run(nachschlagen.ausfuehren(z, Lex(), Reranker(), k))
     assert z.nachschlag.modus == "hintergrund" and z.nachschlag.text == ""
     text = kontext.bauen(z)
     assert "Nachschlagewerk" not in text and "Wikipedia" not in text
     z = Zustand(frage="Was ist ein Flubberwackel?")
     z.analyse = Analyse(typ="faktenfrage", thema="Flubberwackel")
-    asyncio.run(nachschlagen.ausfuehren(z, None, None, None, k))           # kein Lexikon: gar nichts
+    asyncio.run(nachschlagen.ausfuehren(z, None, None, k))           # kein Lexikon: gar nichts
     assert z.nachschlag is None and not z.schritte
 
 
@@ -503,14 +462,6 @@ def test_kurzer_erster_absatz_ist_keine_begriffsklaerung():
     assert b.begriffsklaerung
 
 
-def test_grosse_vorauswahl_spart_das_embedding():
-    zim = Zim({"Raubtiere": RAUBTIER}, {})
-    n, emb, _ = _lauf("Wie jagen Raubtiere ihre Beute?", ["Raubtiere"], zim, wk=_wk(vorfilter=6, vorauswahl=6))
-    a = n.artikel[0]["abschnitte"]
-    assert emb.dicht_texte == 0 and len(a) == 3 and all("bewertung" in x and "dicht" not in x for x in a)
-    assert "Jagd schleichen" in n.text and not {"embedding", "colbert"} & set(n.zeiten_ms)
-
-
 # --- Hineinlesen ------------------------------------------------------------------------------
 
 FUELL = "Weitere Angaben stehen hier ohne Bezug zum Thema und füllen den Platz. " * 12
@@ -521,24 +472,24 @@ URANUS = {"Uranus": "Uranus ist ein großer Planet weit draußen im Sonnensystem
 
 
 def _lesen(frage, begriffe, zim, gegenstaende=None, **k):
-    return asyncio.run(rangfolge.nachschlagen(frage, begriffe, zim, Zerleger(WortTokenizer(), 20, 0.0), Embedding(), Reranker(),
-                                              _wk(vorfilter=0, **k), gegenstaende=gegenstaende))
+    return asyncio.run(rangfolge.nachschlagen(frage, begriffe, zim, Zerleger(WortTokenizer(), 20, 0.0), Reranker(),
+                                              _wk(**k), gegenstaende=gegenstaende))
 
 
 def test_hineinlesen_findet_den_artikel_ueber_seinen_abschnitt():
     zim = Zim(URANUS, {"Monde": ["Portia", "Uranus", "Honda"]})
     frage = "Wieviele Monde Uranus erste entdeckte?"
-    assert _lesen(frage, ["Monde"], zim).titel == "„Portia“"                             # nach der Einleitung
+    assert _lesen(frage, ["Monde"], zim, abschnitte=0).titel == "„Portia“"               # nach der Einleitung
     n = _lesen(frage, ["Monde"], zim, artikel_lesen=3, abschnitte=2)
     assert n.titel == "„Uranus“" and "29" in n.text and n.text.startswith("Uranus ist ein großer Planet")
-    assert "embedding" not in n.zeiten_ms and "hineinlesen" in n.zeiten_ms and n.artikel[0]["abschnitte"][0]["bewertung"] > 0.5
+    assert "hineinlesen" in n.zeiten_ms and n.artikel[0]["abschnitte"][0]["bewertung"] > 0.5
 
 
 def test_weitere_artikel_nur_wenn_gut_genug():
     zim = Zim(URANUS, {"Monde": ["Portia", "Uranus", "Honda"]})
     n = _lesen("Monde Uranus?", ["Monde"], zim, artikel_lesen=3, abschnitte=4, artikel_max=3)
     assert {a["titel"] for a in n.artikel} == {"Uranus", "Portia"} and "Aus „Portia“:" in n.text and "Honda" not in n.text
-    n = _lesen("Monde Uranus?", ["Monde"], zim, artikel_lesen=3, abschnitte=4)
+    n = _lesen("Monde Uranus?", ["Monde"], zim, artikel_lesen=3, abschnitte=4, artikel_max=1)
     assert len(n.artikel) == 1
     n = _lesen("Kartoffelsuppe kochen?", ["Monde"], zim, artikel_lesen=3)
     assert n.artikel == [] and "kein Artikel mit passendem Abschnitt" in n.hinweis
@@ -549,4 +500,4 @@ def test_drei_gegenstaende_je_ein_artikel():
     n = _lesen("Was verbindet sie?", [], zim, ["Uranus", "Portia", "Honda"], artikel_lesen=2, abschnitte=5, gegenstaende_max=3)
     assert [a["gegenstand"] for a in n.artikel] == ["Uranus", "Portia", "Honda"]
     assert all(len(a["abschnitte"]) <= 2 for a in n.artikel)
-    assert len(_lesen("Was verbindet sie?", [], zim, ["Uranus", "Portia", "Honda"], artikel_lesen=2).artikel) == 2
+    assert len(_lesen("Was verbindet sie?", [], zim, ["Uranus", "Portia", "Honda"], gegenstaende_max=2).artikel) == 2

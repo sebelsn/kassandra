@@ -79,8 +79,6 @@ class Sprachmodell:
 class Embedding:
     adresse: str = ""
     modell: str = "bge-m3"
-    colbert: bool = True
-    sparse: bool = False
     zeitlimit: float = 30.0
 
 
@@ -204,27 +202,21 @@ class GrammatikConfig:
 class WikiConfig:
     aktiv: bool = True                 # /kiwix! – nur, wenn zim und tokenizer da sind
     zim: str = ""                      # Wikipedia als ZIM-Datei, z. B. /ai_data/kiwix/wikipedia_de_all_nopic.zim
-    tokenizer: str = ""                # tokenizer.json von BGE-M3 (oder sein Ordner) – zählt wie die NPU
+    tokenizer: str = ""                # tokenizer.json von BGE-M3 (oder sein Ordner) – zählt wie der Reranker
     treffer_je_suche: int = 5          # so viele Treffer der Volltextsuche je Suchbegriff
     min_bewertung: float = 0.005       # darunter gilt der beste Artikel als „nichts gefunden“
-    abschnitt_tokens: int = 500        # Länge eines Abschnitts; die NPU rechnet mit 512, davon 2 Sonderzeichen
-    ueberlappung: float = 0.2          # Anteil, um den sich benachbarte Abschnitte überlappen
+    abschnitt_tokens: int = 250        # Länge eines Abschnitts, höchstens 510
     min_fuellung: float = 0.7          # beim Schneiden an Satzgrenzen bleibt ein Abschnitt mindestens so voll
-    vorfilter: int = 20                # so viele Abschnitte (nach Stichwörtern, BM25) gehen ins Embedding; 0 = alle
-    colbert_kandidaten: int = 15       # so viele Abschnitte (nach dem dichten Embedding) bewertet ColBERT
-    vorauswahl: int = 5                # so viele davon bewertet der Reranker; ab vorfilter ohne Embedding und ColBERT
-    abschnitte: int = 3                # so viele kommen in den Kontext
+    abschnitte: int = 5                # so viele kommen in den Kontext
+    artikel_lesen: int = 6             # so viele Artikel bewertet der Reranker Abschnitt für Abschnitt
+    artikel_max: int = 3               # aus so vielen Artikeln dürfen Abschnitte kommen, wenn sie gut genug sind
+    gegenstaende_max: int = 3          # so viele Gegenstände bekommen bei Vergleichen je einen eigenen Artikel
     # Hintergrund (impliziter Modus, ohne /kiwix!): bei Fakten-, Beschreibungs- und Bewertungsfragen ohne Werkzeug
     hintergrund: bool = True
     hintergrund_min_bewertung: float = 0.06    # strenger als /kiwix!: ein falscher Artikel schadet mehr als ein fehlender
-    hintergrund_abschnitte: int = 2            # nur bei typ beschreibung; sonst nur die Einleitung (ohne Embedding)
-    hintergrund_vorfilter: int = 10
-    hintergrund_abschnitte_fakten: int = 0     # dasselbe bei typ faktenfrage; 0 = nur die Einleitung
-    # Hineinlesen statt nach der Einleitung wählen: so viele Kandidaten bewertet der Reranker ganz (1 = aus)
-    artikel_lesen: int = 1
-    hintergrund_artikel_lesen: int = 1
-    artikel_max: int = 1               # aus so vielen Artikeln dürfen Abschnitte kommen, wenn sie gut genug sind
-    gegenstaende_max: int = 2          # so viele Gegenstände bekommen bei Vergleichen je einen eigenen Artikel
+    hintergrund_artikel_lesen: int = 3
+    hintergrund_abschnitte: int = 4            # bei typ beschreibung
+    hintergrund_abschnitte_fakten: int = 2     # bei typ faktenfrage; bei bewertung nur die Einleitung
     # Wörterbuch (Wiktionary als ZIM-Datei): /dict! und ohne Befehl, wenn die Analyse ein Wort nennt („wort“)
     wiktionary: str = ""                       # z. B. /ai_data/kiwix/wiktionary_de_all_nopic.zim; leer = aus
     woerterbuch_hintergrund: bool = True
@@ -554,21 +546,18 @@ def _pruefe(k: Config, fehler: list[str], warnungen: list[str], geheim_pfad: Pat
     wk = k.wiki
     if not 50 <= wk.abschnitt_tokens <= 510:
         fehler.append(f"[wiki] abschnitt_tokens: {wk.abschnitt_tokens} – erlaubt sind 50 bis 510 "
-                      "(die NPU rechnet mit 512 Tokens, zwei davon sind Sonderzeichen).")
-    if not 0 <= wk.ueberlappung <= 0.5 or not 0.3 <= wk.min_fuellung <= 0.95:
-        fehler.append("[wiki] ueberlappung: 0 bis 0.5; min_fuellung: 0.3 bis 0.95.")
-    if wk.vorfilter < 0 or wk.hintergrund_vorfilter < 0 or wk.hintergrund_abschnitte < 0:
-        fehler.append("[wiki] vorfilter, hintergrund_vorfilter, hintergrund_abschnitte: 0 oder mehr.")
-    if wk.abschnitte < 1 or wk.vorauswahl < wk.abschnitte or wk.treffer_je_suche < 1:
-        fehler.append("[wiki] abschnitte mindestens 1, vorauswahl mindestens so groß wie abschnitte, "
-                      "treffer_je_suche mindestens 1.")
+                      "(BGE-M3 rechnet bei uns mit 512 Tokens, zwei davon sind Sonderzeichen).")
+    if not 0.3 <= wk.min_fuellung <= 0.95:
+        fehler.append("[wiki] min_fuellung: 0.3 bis 0.95.")
+    if min(wk.abschnitte, wk.treffer_je_suche, wk.artikel_lesen, wk.hintergrund_artikel_lesen, wk.artikel_max, wk.gegenstaende_max) < 1:
+        fehler.append("[wiki] abschnitte, treffer_je_suche, artikel_lesen, hintergrund_artikel_lesen, artikel_max, gegenstaende_max: "
+                      "mindestens 1.")
+    if wk.hintergrund_abschnitte < 0 or wk.hintergrund_abschnitte_fakten < 0:
+        fehler.append("[wiki] hintergrund_abschnitte, hintergrund_abschnitte_fakten: 0 oder mehr.")
     if wk.aktiv and wk.zim.strip() and not wk.tokenizer.strip():
         fehler.append("[wiki] tokenizer fehlt: Pfad zur tokenizer.json von BGE-M3 (oder zu ihrem Ordner), "
                       "z. B. /ai_data/models/BAAI/bge-m3")
     wm = k.wochenmail
-    if min(wk.artikel_lesen, wk.hintergrund_artikel_lesen, wk.artikel_max, wk.gegenstaende_max) < 1 or wk.hintergrund_abschnitte_fakten < 0:
-        fehler.append("[wiki] artikel_lesen, hintergrund_artikel_lesen, artikel_max, gegenstaende_max: mindestens 1; "
-                      "hintergrund_abschnitte_fakten: 0 oder mehr.")
     if wm.tag.strip().capitalize() not in WOCHENTAGE:
         fehler.append(f"[wochenmail] tag: „{wm.tag}“ – erlaubt sind {', '.join(WOCHENTAGE)}.")
     wm.tag = wm.tag.strip().capitalize()

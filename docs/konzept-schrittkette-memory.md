@@ -62,7 +62,7 @@ Gegenüber der alten Pipeline neu:
   mehrdeutige mit Wikipedia-Zusatz („Thomaskirche (Leipzig)“). Jeder Gegenstand bekommt seinen eigenen Artikel.
 - **Artikelwahl:** Begriffsklärungen werden aufgelöst, entschieden wird nach dem Mittel beider Reranker-Runden,
   Anschlussfragen werden mit dem Thema davor bewertet.
-- **Abschnitte:** Vorfilter mit Stichwortsuche (BM25 über Trigramme) vor dem Embedding, dann ColBERT und Reranker.
+- **Abschnitte:** Der Reranker liest die besten Artikel ganz und wählt die passenden Abschnitte (seit 24.12.2026, vorher Embedding und ColBERT).
   Die Einleitung steht immer vorn. Nachschlagen im Schnitt 5 s statt 8,5 s.
 - **Dienste:** Embedding und Reranker als zwei getrennte Dienste (Projekt `vektorsuche`: `ov-embedding` auf der NPU,
   `ov-reranker` auf der iGPU) mit Wächter; ein hängendes Gerät beendet seinen Dienst selbst, systemd startet ihn neu.

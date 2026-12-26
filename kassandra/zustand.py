@@ -83,7 +83,7 @@ class Nachschlag:
     kandidaten: list[dict] = field(default_factory=list)   # titel, weg (titel|suche|begriffsklaerung), gegenstand,
                                                            # runde1, runde2, wert (Mittel beider Runden)
     artikel: list[dict] = field(default_factory=list)      # gewählte Artikel: titel, url, gegenstand, abschnitte
-                                                           # (nr, dicht, colbert, bewertung), abschnitte_gesamt
+                                                           # (nr, bewertung), abschnitte_gesamt
     text: str = ""                  # was die Antwortstufe als Auszug bekommt
     hinweis: str = ""               # warum es keinen (vollständigen) Auszug gibt
     zeiten_ms: dict = field(default_factory=dict)          # je Teilschritt

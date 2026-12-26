@@ -29,7 +29,7 @@ kassandra/
 │   │
 │   ├── modell/                 Der einzige Ort, der Modelle kennt
 │   │   ├── sprachmodell.py     Anfragen, JSON-Schema, Tool-Aufrufe, Denken, llama.cpp/vLLM
-│   │   ├── embedding.py        Dicht, ColBERT, später spärlich
+│   │   ├── embedding.py        Ein Vektor je Text, für das Gedächtnis
 │   │   └── reranker.py
 │   │
 │   ├── mail/

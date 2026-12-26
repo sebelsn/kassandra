@@ -10,7 +10,6 @@ Gedächtnis:
   --vergessen        die gespeicherten Turns des Gesprächs vorher löschen
   --ohne-kurzfassung Kurzfassung ausschalten (zum Vergleich auf dem Prüfstand)
   --ohne-hintergrund kein Wiki-Hintergrund bei Faktenfragen ohne /kiwix! (zum Vergleich)
-  --ohne-vorfilter   Nachschlagen: alle Abschnitte ins Embedding (der Stichwort-Rang steht trotzdem im Protokoll)
   --ohne-langzeit    Erinnerungen aus anderen Gesprächen ausschalten (im Katalog: Fragen ohne Kette sind je ein
                      eigenes Gespräch und können sich sonst gegenseitig „erinnern“)
   --denkstufe X      Denken der Antwortstufe für diesen Lauf, für alle Typen gleich: aus, low, medium, high
@@ -29,14 +28,12 @@ from datetime import datetime
 from pathlib import Path
 
 from . import config as config_modul
-from . import werkzeuge
 from . import ablauf, regeln, wiki
 from .memory.datenbank import Datenbank
 from .modell import languagetool
 from .modell.embedding import Embedding
 from .modell.reranker import Reranker
 from .modell.sprachmodell import Sprachmodell
-from .pipeline import analyse, antwort, werkzeugstufe
 from .pruefstand import fragen as fragen_modul
 from .zustand import Gespraechsstand, Zustand
 
@@ -74,10 +71,7 @@ def nachschlag_zeilen(z: Zustand) -> list[str]:
         if len(liste) > 4:
             zeilen.append(f"    … {len(liste) - 4} weitere Kandidaten")
     for a in n.artikel:
-        werte = "; ".join(f"Nr. {x['nr'] + 1}" + "".join(f" {k[0].upper()} {x[k]:.2f}" for k in ("dicht", "colbert", "bewertung")
-                                                         if k in x)
-                          + (f" Stichwort-Rang {x['stichwort_rang']}" if "stichwort_rang" in x else "")
-                          for x in a["abschnitte"])
+        werte = "; ".join(f"Nr. {x['nr'] + 1} {x['bewertung']:.2f}" for x in a["abschnitte"])
         zeilen.append(f"  „{a['titel']}“: Abschnitte {len(a['abschnitte'])} von {a['abschnitte_gesamt']}: {werte}")
     if n.artikel:
         zeilen.append(f"  Auszug {len(n.text)} Zeichen")
@@ -239,7 +233,7 @@ async def _katalog(k, bis, pfad: Path, nur: str, abschnitte: str) -> int:
 
 def ausfuehren(datei, bis: str, frage, vorher, thema, wert, als_json, fragen, nur, abschnitte,
                gespraech: str = "", vergessen: bool = False, ohne_kurzfassung: bool = False,
-               denkstufe: str | None = None, ohne_langzeit: bool = False, ohne_vorfilter: bool = False,
+               denkstufe: str | None = None, ohne_langzeit: bool = False,
                ohne_hintergrund: bool = False, ohne_regel: list[str] = ()) -> int:
     try:
         k = config_modul.lade(datei, mail_pruefen=False)
@@ -251,8 +245,6 @@ def ausfuehren(datei, bis: str, frage, vorher, thema, wert, als_json, fragen, nu
         k.memory.kurzfassung = False
     if ohne_langzeit:
         k.memory.langzeit = False
-    if ohne_vorfilter:
-        k.wiki.vorfilter = 0
     if ohne_hintergrund:
         k.wiki.hintergrund = False
     if falsch := set(ohne_regel) - regeln.abschaltbar():

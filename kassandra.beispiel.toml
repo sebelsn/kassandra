@@ -29,11 +29,10 @@ server  = "llamacpp"                  # llamacpp | vllm
 kontext = 8192                        # muss zur Einstellung des Modellservers passen
 
 [embedding]
-# Dienste aus dem Projekt vektorsuche (ov-embedding, ov-reranker)
+# BGE-M3 mit OpenAI-kompatibler Schnittstelle, z. B. vLLM oder ov-embedding aus dem Projekt vektorsuche. Für das Gedächtnis
 adresse = "unix:///run/ov-embedding/embedding.sock"
 modell  = "bge-m3-npu"                 # Diesen Namen später nicht mehr ändern: Das Gedächtnis legt seine Vektoren darunter ab.
 #                                       # Zieht dasselbe Modell um, bekommt es am neuen Ort wieder diesen Namen.
-colbert = true                        # liefert der Server ColBERT-Vektoren (/v1/embeddings/colbert)?
 
 [reranker]
 adresse = "unix:///run/ov-reranker/reranker.sock"
@@ -90,18 +89,13 @@ adresse = "http://localhost:8081"
 [wiki]
 # Nachschlagen mit /kiwix! in der Wikipedia als ZIM-Datei (offline). Braucht: pip install -e '.[kiwix]'
 zim       = "/ai_data/kiwix/wikipedia_de_all_nopic.zim"
-tokenizer = "/ai_data/models/BAAI/bge-m3"   # tokenizer.json von BGE-M3: zählt Tokens wie die NPU
+tokenizer = "/ai_data/models/BAAI/bge-m3"   # tokenizer.json von BGE-M3: zählt Tokens wie der Reranker
 wiktionary = "/ai_data/kiwix/wiktionary_de_all_nopic.zim"   # /dict! und Wortfragen ohne Befehl; leer = aus
-# abschnitt_tokens = 500  # NPU rechnet mit 512 Tokens (2 davon Sonderzeichen), höchstens 510
-# abschnitte       = 3    # so viele Abschnitte des Artikels kommen in den Kontext
-# vorauswahl       = 5    # so viele Abschnitte bewertet der Reranker. Läuft er auf einer Grafikkarte: 20, dann entfallen
-#                         # Embedding und ColBERT beim Nachschlagen
-# Mit einem Reranker auf der Grafikkarte kann Kassandra mehrere Artikel ganz lesen, statt nur nach der Einleitung zu wählen:
-# artikel_lesen             = 6   # so viele Artikel liest der Reranker ganz (Standard 1 = aus)
+# Der Reranker liest mehrere Artikel ganz. Auf einer Grafikkarte dauert das unter einer Sekunde; auf schwächerer Hardware beide Werte senken:
+# artikel_lesen             = 6   # so viele Artikel nach /kiwix!
 # hintergrund_artikel_lesen = 3   # dasselbe beim stillen Nachschlagen
-# artikel_max               = 3   # aus so vielen Artikeln dürfen Abschnitte kommen, wenn sie gut genug zur Frage passen
-# gegenstaende_max          = 3   # so viele Dinge bekommen bei Vergleichen je einen eigenen Artikel
-# hintergrund_abschnitte_fakten = 2   # Abschnitte auch bei Faktenfragen im Hintergrund (Standard 0 = nur die Einleitung)
+# abschnitte                = 5   # so viele Abschnitte kommen in den Kontext (still: hintergrund_abschnitte = 4)
+# artikel_max               = 3   # aus so vielen Artikeln dürfen sie stammen, wenn sie gut genug zur Frage passen
 
 [wochenmail]
 # Einmal pro Woche schreibt Kassandra von sich aus, was ansteht. Vorschau ohne Versand: kassandra wochenmail

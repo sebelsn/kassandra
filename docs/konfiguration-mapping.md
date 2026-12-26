@@ -117,7 +117,7 @@ Neue Abschnitte in `kassandra.toml`: `[dienst]`, `[mail]`, `[sprachmodell]`, `[e
 | BGE_SOCKET (fest) | embedding.adresse | – (Pflicht) | E | |
 | BGE_MODEL (fest) | embedding.modell | bge-m3 | E | |
 | BGE_DIM (fest) | – | – | – | Wird beim Start vom Server erfragt |
-| BGE_ENDPOINT, COLBERT_ENDPOINT (fest) | embedding.colbert | true | X | Pfade sind Standard; Schalter, ob der Server ColBERT-Vektoren liefert |
+| BGE_ENDPOINT, COLBERT_ENDPOINT (fest) | – | – | – | Entfällt, das Nachschlagen braucht kein Embedding mehr |
 | – (neu) | embedding.sparse | false | X | Für hybride Suche, sobald der Server spärliche Vektoren liefert |
 | RERANKER_SOCKET (fest) | reranker.adresse | – (Pflicht) | E | |
 | RERANKER_MODEL (fest) | reranker.modell | bge-reranker-v2-m3 | E | |
@@ -177,10 +177,10 @@ Abweichend von der ersten Planung ist `[werkzeuge]` ein flacher Abschnitt (keine
 | ETF_MAX_QUERIES | – | – | – | Gehörte zum /etf!-Befehl mit mehreren Symbolen; kommt ggf. mit den Befehlen |
 | ZIM_PATH | wiki.zim | leer = kein /kiwix! | E | |
 | WIKI_CHUNK_SIZE_BGE, WIKI_CHUNK_OVERLAP_BGE, WIKI_CHUNK_MIN_FILL | wiki.abschnitt_tokens, wiki.ueberlappung, wiki.min_fuellung | 500, 0.2, 0.7 | X | höchstens 510 (NPU: 512 inkl. 2 Sonderzeichen) |
-| COLBERT_CANDIDATES, WIKI_PREFILTER_TOP | wiki.colbert_kandidaten, wiki.vorauswahl | 15, 5 | X | |
+| COLBERT_CANDIDATES, WIKI_PREFILTER_TOP | – | – | – | Entfällt: Der Reranker liest die Artikel ganz (wiki.artikel_lesen) |
 | WIKI_EXPLICIT_MIN_SCORE | wiki.min_bewertung | 0.005 | X | |
 | – (fest 3) | wiki.abschnitte | 3 | X | |
-| WIKI_CHUNK_TOKENIZER, WIKI_CHUNK_SENTENCES, COLBERT_ENABLED, WIKI_QUERY_ENRICH (Schalter) | – | – | – | Immer an: BGE-Zählung, Satzgrenzen, ColBERT (über embedding.colbert), angereicherte Suchfrage |
+| WIKI_CHUNK_TOKENIZER, WIKI_CHUNK_SENTENCES, COLBERT_ENABLED, WIKI_QUERY_ENRICH (Schalter) | – | – | – | Immer an: BGE-Zählung, Satzgrenzen, angereicherte Suchfrage |
 | WIKI_BACKEND, WIKTIONARY_ZIM_PATH, WIKI_LIGHT_*, WIKI_LIGHT_MIN_SCORE | später: [wiki] | – | später | /wiki! online, /dict!, impliziter Modus |
 | WIKI_CACHE_TTL, ETF_CACHE_TTL, CACHE_SIZE (fest) | – | – | – | Zwischenspeicher je Werkzeug im Code |
 
