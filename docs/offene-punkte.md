@@ -132,6 +132,7 @@ einem langen Gespräch beobachten.
   Bewährt sich das Hineinlesen bis Mitte Januar 2027, fliegt der alte Weg samt seinen Config-Werten heraus (Grundsätze 1 und 7).
 - **Mehrdeutige Namen ohne Zusatz:** Bei „Strauß, Star und Kranich“ las Kassandra über das Wappentier (0,934) und den Prominenten (0,291). Die
   Analyse müsste „Strauß (Vogel)“ nennen, wie sie es bei „Merkur (Planet)“ schon tut. Gegen das Wappentier hilft keine Schwelle. Beobachten.
+- **Spitznamen:** „Ente (Auto)“ findet den Citroën 2CV, bewertet ihn aber mit 0,025. Die Antwort kam aus dem Modell, einmal mit falschem Motor.
 - **Noch ohne Messung:** die geschätzte Schwelle 0,5 für weitere Artikel bei einer einzelnen Frage.
 
 - **Letztes Ergebnis passt nicht:** In der Kurzfassung stand hinter einer Antwort zum Sonnenuntergang die Entfernung zur Sonne in
