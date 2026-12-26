@@ -8,6 +8,7 @@ Werkzeug nicht. Bei Markdown gilt: je Abschnitt eine Datei. Die Überschriften a
 gilt als Titel, alle stehen in der Quelle, keine im durchsuchten Text (sonst sähen sich alle Abschnitte ähnlich).
 fragen.txt: je Zeile „Frage ;; Teil des Dateinamens (Markdown) oder der Überschriften (EPUB)“, „Frage ;; -“, wenn das Buch darauf keine Antwort hat,
 oder „Frage ;; ?“, um nur zu sehen, was gefunden wird.
+Ein Fragenkatalog (fragen/pool.md) zeigt, bei wie vielen gewöhnlichen Fragen sich die Bücher melden würden.
 Es wird nichts gespeichert. Die Ausgabe nennt Dateinamen und Werte; Buchtext zeigt sie nur mit --text und in der Antwort des Modells.
 """
 
@@ -176,6 +177,24 @@ async def messen(fragen, stellen, vektoren, embedding, reranker) -> None:
     print("\n– heißt: gehört nicht ins Buch, der Wert sollte niedrig sein; ✗ ab 0,3. ? heißt: beste Fundstelle, bitte selbst beurteilen.")
 
 
+async def mitlesen(fragen: list[str], stellen, vektoren, embedding, reranker, grenzen=(0.02, 0.05, 0.1, 0.3, 0.5)) -> None:
+    """Bei welchen Fragen eines Katalogs hätte sich ein Buch gemeldet?"""
+    treffer, beginn = [], time.monotonic()
+    for n, frage in enumerate(fragen, 1):
+        beste, _ = await suchen(frage, stellen, vektoren, embedding, reranker)
+        treffer.append((beste[0][1], frage, stellen[beste[0][0]].datei))
+        if n % 200 == 0:
+            print(f"  {n} von {len(fragen)} …", flush=True)
+    treffer.sort(reverse=True)
+    print(f"\n{len(fragen)} Fragen, je {(time.monotonic() - beginn) / len(fragen):.2f} s")
+    for g in grenzen:
+        n = sum(w >= g for w, _, _ in treffer)
+        print(f"  ab {g:<4}: {n:>4} Fragen ({100 * n / len(fragen):.1f} %)")
+    print("\nDie 40 höchsten:")
+    for w, frage, wo in treffer[:40]:
+        print(f"  {w:.3f}  {frage[:90]}   → {wo[-90:]}")
+
+
 async def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("ordner", type=Path)
@@ -206,6 +225,10 @@ async def main() -> int:
             beginn = time.monotonic()
             vektoren = await einbetten(emb, [f"{s.titel}: {s.text}" for s in stellen])
             print(f"{len({s.datei for s in stellen})} Kapitel und Unterkapitel, {len(stellen)} Abschnitte, eingebettet in {time.monotonic() - beginn:.1f} s")
+            if a.fragen and a.fragen.suffix == ".md":
+                from kassandra.pruefstand.fragen import lies
+                await mitlesen(list(dict.fromkeys(f.text for f in lies(a.fragen))), stellen, vektoren, emb, rer)
+                return 0
             if a.fragen:
                 await messen(fragen_lesen(a.fragen), stellen, vektoren, emb, rer)
                 return 0

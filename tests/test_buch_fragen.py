@@ -40,6 +40,10 @@ async def test_suchen_messen_antworten(tmp_path, capsys):
     aus = capsys.readouterr().out
     assert "1 von 2 Fragen" in aus and "→ 102-Musik.md" in aus and "gehört nicht ins Buch" in aus and "nichts mit „999“" in aus
 
+    await bf.mitlesen(["Welche Band spielt Musik?", "Wie geht es dir heute?"], stellen, v, emb, rer)
+    aus = capsys.readouterr().out
+    assert "2 Fragen" in aus and "ab 0.5 :    1 Fragen (50.0 %)" in aus
+
     class Modell:
         async def chat(self, nachrichten, **_):
             return SimpleNamespace(text=nachrichten[-1]["content"])
