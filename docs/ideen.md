@@ -62,7 +62,13 @@ erfinden Zitate oder ordnen sie falsch zu. **Empfehlung: ja, vor den Büchern,**
 - **Der Wortlaut kommt aus dem Code,** samt Autor und Quelle. Das Modell wählt höchstens aus und schreibt den Satz davor.
 - Nur belegte Zitate, keine „zugeschriebenen“, außer die Frage gilt genau der Herkunft.
 
-**Zuerst klären:** Wie sind die Seiten aufgebaut, und lassen sich Zitat, Autor und Quelle zuverlässig trennen?
+**Aufbau geprüft (Ausgabe Oktober 2026):** Auf den 4864 Themenseiten ist jedes Zitat ein Listenpunkt „Zitat“ – Autor, Werk. Ohne Rubriken
+wie Werbesprüche und Bibel passen zwei Drittel sauber in dieses Muster, das sind 12.551 verschiedene Zitate. Der Rest fällt weg.
+
+- Das Sterbejahr steht auf der Seite des Autors. Nur Autoren, die bis 1955 gestorben sind, halten Tagespolitik fern.
+- Kurz (bis 160 Zeichen), mit Werk und aus dieser Zeit: **6244 Zitate** zu 1785 Themen von 960 Autoren.
+- Die ganze Datei zu lesen dauert 15 s. Einmal lesen und speichern genügt.
+- Offen: Wie passt ein Zitat zur Woche, und wie bleiben düstere (Tod, Krieg, Verzweiflung) draußen?
 
 ## Eigene Bücher (25.12.2026)
 
