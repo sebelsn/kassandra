@@ -29,7 +29,7 @@ def _lokal(dt):
     return dt
 
 
-def _als_datum(x) -> date:
+def als_datum(x) -> date:
     return x.date() if isinstance(x, datetime) else x
 
 
@@ -59,10 +59,10 @@ def termine_lesen(ordner: str, von: date, bis: date) -> tuple[list[dict], int]:
                 ganztags = not isinstance(beginn, datetime)
                 letzter = None
                 if schluss is not None:
-                    letzter_tag = _als_datum(schluss)
+                    letzter_tag = als_datum(schluss)
                     if not isinstance(schluss, datetime) or schluss.time() == datetime.min.time():
                         letzter_tag -= timedelta(days=1)       # Ende ist exklusiv
-                    if letzter_tag > _als_datum(beginn) and (ganztags or schluss - beginn >= timedelta(hours=24)):
+                    if letzter_tag > als_datum(beginn) and (ganztags or schluss - beginn >= timedelta(hours=24)):
                         letzter = letzter_tag
                 termine.append({"titel": str(e.get("SUMMARY", "Kein Titel")), "beginn": beginn, "ende": schluss,
                                 "ganztags": ganztags, "letzter_tag": letzter,
@@ -75,12 +75,12 @@ def termine_lesen(ordner: str, von: date, bis: date) -> tuple[list[dict], int]:
         schluessel = (t["titel"].strip().lower(), str(t["beginn"]), str(t["ende"]))
         if schluessel not in einmal or len(t["details"]) > len(einmal[schluessel]["details"]):
             einmal[schluessel] = t
-    termine = sorted(einmal.values(), key=lambda t: (_als_datum(t["beginn"]), str(t["beginn"])))
+    termine = sorted(einmal.values(), key=lambda t: (als_datum(t["beginn"]), str(t["beginn"])))
     return termine, uebersprungen
 
 
 def _tage(t: dict, von: date, bis: date) -> list[date]:
-    erster = _als_datum(t["beginn"])
+    erster = als_datum(t["beginn"])
     letzter = t["letzter_tag"] or erster
     tag, tage = max(erster, von), []
     while tag <= min(letzter, bis):
@@ -212,7 +212,7 @@ def _je_monat(termine: list[dict]) -> str:
     """Nur noch die Anzahl je Titel und Monat – für Zeiträume, deren Zusammenfassung schon zu lang wäre."""
     monate: dict[tuple[int, int], Counter] = {}
     for t in termine:
-        tag = _als_datum(t["beginn"])
+        tag = als_datum(t["beginn"])
         monate.setdefault((tag.year, tag.month), Counter())[t["titel"]] += 1
     return "Anzahl der Termine je Monat:\n" + "\n".join(
         f"- {MONATE[m - 1]} {j}: " + ", ".join(f"{titel} {n}×" for titel, n in zaehler.most_common(8))
@@ -235,7 +235,7 @@ def darstellen(kopf: str, termine: list[dict], von: date, bis: date, tage: str =
 
 
 def _eintrag(t: dict) -> str:
-    tag = _als_datum(t["beginn"])
+    tag = als_datum(t["beginn"])
     if t["ganztags"]:
         zeilen = [f"- {t['titel']}", f"  datum: {tag.isoformat()} ({WOCHENTAGE[tag.weekday()]}), ganztägig"]
         if t["letzter_tag"]:
@@ -285,18 +285,18 @@ def _naechste(alle: list[dict], suche: str, k: Kontext, worte: dict, anzahl: int
     """Die nächsten Termine zum Suchwort, ab jetzt."""
     treffer = [t for t in _filtern(alle, suche, worte)
                if t["ganztags"] or not isinstance(t["beginn"], datetime) or t["beginn"] >= k.jetzt.replace(tzinfo=None)
-               or _als_datum(t["beginn"]) > k.heute]
+               or als_datum(t["beginn"]) > k.heute]
     if not treffer:
         return f"Kein Termin mit „{suche}“ in den nächsten {VORAUS_TAGE} Tagen (ab {k.heute:%d.%m.%Y})."
     if len(treffer) <= 6:                # wenige Treffer: alle zeigen
         anzahl = len(treffer)
-    abstand = max((_als_datum(treffer[0]["beginn"]) - k.heute).days, 0)
+    abstand = max((als_datum(treffer[0]["beginn"]) - k.heute).days, 0)
     wann = "heute" if abstand == 0 else "morgen" if abstand == 1 else f"in {abstand} Tagen"
     return "\n".join([f"Nächste Termine mit „{suche}“ (gesucht ab {k.heute:%d.%m.%Y}, {VORAUS_TAGE} Tage voraus): "
                       f"der nächste ist {wann}.", *(_eintrag(t) for t in treffer[:anzahl]),
                       # Regel: kalender.weitere_treffer
                       *([f"Danach stehen noch {len(treffer) - anzahl} weitere im Kalender, zuletzt am "
-                         f"{_als_datum(treffer[-1]['beginn']):%d.%m.%Y}. Das ist also keine vollständige Liste."]
+                         f"{als_datum(treffer[-1]['beginn']):%d.%m.%Y}. Das ist also keine vollständige Liste."]
                         if len(treffer) > anzahl else [])])
 
 

@@ -194,3 +194,16 @@ async def test_zeit_neben_der_schicht(tmp_path):
                            w.Kontext(jetzt=datetime(2026, 12, 22), config=k))
     assert ("Zeit neben der Schicht: an Tagen mit Spätschicht vormittags bis 14:30; "
             "an Tagen mit Frühschicht nachmittags ab 14:35.") in r.text
+
+
+@pytest.mark.parametrize("stand", ["Stand: 0:00 am 31.01.2026", ""])
+def test_pruefen_mit_eingerichtetem_zeitkonto(tmp_path, capsys, stand):
+    from kassandra import pruefen
+    tage = werktage(date.today() + timedelta(days=1), 3)
+    (tmp_path / "a.ics").write_text("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:t\r\n" + "".join(schicht(t) for t in tage)
+                                    + "END:VCALENDAR\r\n", encoding="utf-8", newline="")
+    (tmp_path / z.DATEI).write_text(f"Wochenstunden: 35\nArbeitstage: 5\n{stand}\n", encoding="utf-8")
+    k = config.Config(datei=tmp_path / "kassandra.toml")
+    k.werkzeuge.kalender = str(tmp_path)
+    pruefen._pruefe_stichworte(k, pruefen.Ausgabe())
+    assert "3 Arbeitstage" in capsys.readouterr().out

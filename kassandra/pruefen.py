@@ -253,17 +253,14 @@ async def pruefe_wiki(k: config_modul.Config, aus: Ausgabe):
     laengen = [zerleger.zaehlen(s) for s in stuecke]
     aus.ok(f"Artikel „{artikel.titel}“: {len(artikel.text):,} Zeichen, {len(stuecke)} Abschnitte, ".replace(",", ".")
            + f"{min(laengen)}–{max(laengen)} Tokens (höchstens {zerleger.tokens})")
-    if max(laengen) > 510:
-        aus.fehlschlag("Ein Abschnitt ist länger als 510 Tokens – die NPU würde ihn abschneiden.")
-    async with Embedding(k.embedding) as e:
+    async with Reranker(k.reranker) as r:
         try:
             beginn = time.monotonic()
-            await e.dicht(stuecke[:4])
-            je = (time.monotonic() - beginn) / min(4, len(stuecke))
+            await r.bewerten("Wie viele Einwohner hat Berlin?", stuecke)
         except DienstFehler as f:
             aus.fehlschlag(f.meldung)
             return
-    aus.info(f"Embedding je Abschnitt etwa {je:.2f} s: ein Artikel wie dieser kostet etwa {je * len(stuecke):.0f} s")
+    aus.info(f"Der Reranker liest diesen Artikel in {time.monotonic() - beginn:.1f} s")
 
 
 def _pruefe_stichworte(k: config_modul.Config, aus: Ausgabe):
@@ -299,7 +296,7 @@ def _pruefe_stichworte(k: config_modul.Config, aus: Ausgabe):
     termine, _ = kalender.termine_lesen(k.werkzeuge.kalender, heute - timedelta(days=365), heute + timedelta(days=365))
     if angaben.wochenstunden:
         ab = angaben.stand_am + timedelta(days=1) if angaben.stand_am else heute
-        plan = zeitkonto.planen([t for t in termine if (t["letzter_tag"] or zeitkonto.als_datum(t["beginn"])) >= ab],
+        plan = zeitkonto.planen([t for t in termine if (t["letzter_tag"] or kalender.als_datum(t["beginn"])) >= ab],
                                 ab, heute + timedelta(days=365), worte, angaben.soll)
         aus.info(f"Zeitkonto ab {ab:%d.%m.%Y}: {len(plan.dienst)} Arbeitstage, üblich {zeitkonto.dauer(plan.plus)} Plus; "
                  f"{len(plan.abbummeln)} Tage Abbummeln")

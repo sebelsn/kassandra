@@ -1,11 +1,6 @@
-"""Zerlegt einen Artikel in Abschnitte, die genau in das Embedding auf der NPU passen.
+"""Zerlegt einen Artikel in Abschnitte, die der Reranker einzeln bewertet.
 
-Die NPU rechnet mit einer festen Form von 512 Tokens: Jeder Text
-wird dort auf 512 aufgefüllt, längere werden stillschweigend abgeschnitten. Davon belegen Anfangs- und Endzeichen
-zwei. Ein Abschnitt darf also höchstens 510 Tokens haben – gezählt mit demselben Tokenizer wie auf dem Server
-(BGE-M3). Die Rechenzeit kostet jeder Abschnitt ohnehin ganz, deshalb soll er möglichst voll sein.
-
-Fenster in BGE-Tokens, das Ende
+Gezählt wird in BGE-Tokens, mit demselben Tokenizer wie auf dem Server. Das Ende eines Fensters
 wird auf eine Satzgrenze zurückgezogen, solange der Abschnitt mindestens min_fuellung voll bleibt; der nächste
 Abschnitt beginnt an einem Satzanfang und überlappt um etwa `ueberlappung`. Der Abschnittstext ist immer der
 Originaltext zwischen den Grenzen (über die Offsets des Tokenizers), Umbrüche bleiben erhalten.
@@ -17,7 +12,7 @@ import bisect
 import re
 from pathlib import Path
 
-MAX_TOKENS = 510            # 512 der NPU minus Anfangs- und Endzeichen
+MAX_TOKENS = 510            # 512 minus Anfangs- und Endzeichen
 
 # Satzgrenze: Satzzeichen (evtl. mit Klammer/Anführungszeichen) und Leerraum, Leerzeile oder Zeilenumbruch.
 # Gemeint ist die Position des NÄCHSTEN Satzes.
