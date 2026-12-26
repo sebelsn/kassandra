@@ -115,6 +115,17 @@ und Wochenstunden und Kontostand eintragen; auch hier gelten Änderungen sofort.
 `kassandra wochenmail` zeigt, was Kassandra am Sonntag über die nächste Woche schreiben würde. Verschickt wird erst mit
 `aktiv = true` unter `[wochenmail]`, und nur, wenn etwas ansteht.
 
+Auf Wunsch endet die Wochenmail mit einem Zitat, jede Woche einem anderen. Sie kommen aus der deutschen
+[Wikiquote von Kiwix](https://download.kiwix.org/zim/wikiquote/) (`wikiquote_de_all_nopic`, 16 MB) und bleiben im Wortlaut, das Modell
+rührt sie nicht an. Von wem zitiert wird, steht in einer Namensliste:
+
+```bash
+cp zitate-autoren.beispiel.txt ~/.config/kassandra/zitate-autoren.txt
+kassandra zitate /pfad/zu/wikiquote_de_all_nopic.zim
+```
+
+Das Ergebnis ist `~/.local/share/kassandra/zitate.txt`, eine Zeile je Zitat, zum Streichen und Ergänzen.
+
 `kassandra regeln` zeigt alle Sonderregeln (`regeln.toml`): was sie tun, warum es sie gibt und wie oft sie gegriffen haben.
 Mit `--kurz` nur eine Zeile je Regel.
 

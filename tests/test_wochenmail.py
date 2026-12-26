@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from kassandra import config
+from kassandra import config, zitate
 from kassandra import dienst as dienst_modul
 from kassandra.mail import senden
 from kassandra.modell.sprachmodell import Antwort
@@ -121,6 +121,17 @@ async def test_dienst_schreibt_von_sich_aus(k, monkeypatch):
     assert len(raus) == 1 and raus[0]["To"] == "ich@example.de"
     assert raus[0]["Subject"].startswith("Deine Woche ab 8. Februar [k") and "Re:" not in raus[0]["Subject"]
     assert "Frühschicht 06:00–14:35" in m.anfragen[0][1]["content"] and "### Aufgabe" in m.anfragen[0][1]["content"]
+
+
+async def test_zitat_steht_unveraendert_am_ende(k):
+    k.eintragen(frueh(MONTAG))
+    k.datenordner.mkdir(parents=True)
+    zitate.datei(k).write_text("Alles // hat Zeit. | Anna Beispiel | Heft 1\n", encoding="utf-8")
+    m = Modell()
+    z = await wochenmail.bauen(k, m, SONNTAG, "ab12")
+    assert z.antwort == m.text + "\n\n„Alles\nhat Zeit.“\n– Anna Beispiel, Heft 1"
+    assert "hat Zeit" not in str(m.anfragen)                              # das Modell sieht es nie
+    assert (await wochenmail.bauen(k, Modell(None), SONNTAG, "ab12")).antwort == ""
 
 
 async def test_dienst_schweigt_oder_versucht_es_spaeter(k, monkeypatch):

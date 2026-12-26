@@ -26,6 +26,7 @@ kassandra/
 │   ├── start.py                Befehle: starten, pruefen, pruefstand
 │   ├── config.py               Liest kassandra.toml, setzt Standards, prüft alles
 │   ├── zustand.py              Das Formular, das durch die Schrittkette wandert
+│   ├── zitate.py               Zitate aus der Wikiquote für die Wochenmail
 │   │
 │   ├── modell/                 Der einzige Ort, der Modelle kennt
 │   │   ├── sprachmodell.py     Anfragen, JSON-Schema, Tool-Aufrufe, Denken, llama.cpp/vLLM

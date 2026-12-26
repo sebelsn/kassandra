@@ -1,0 +1,35 @@
+# Von wem Kassandra unter der Wochenmail zitiert, ein Name je Zeile, so geschrieben wie in der Wikiquote.
+# Anpassen: cp zitate-autoren.beispiel.txt ~/.config/kassandra/zitate-autoren.txt
+# Danach:   kassandra zitate /pfad/zur/wikiquote.zim
+
+Kurt Tucholsky
+Karl Kraus
+Christian Morgenstern
+Joachim Ringelnatz
+Erich Mühsam
+Egon Friedell
+Alfred Polgar
+Karl Valentin
+Bertolt Brecht
+Joseph Roth
+Stefan Zweig
+Ödön von Horváth
+Klabund
+Hans Fallada
+Heinrich Mann
+Lion Feuchtwanger
+Erich Maria Remarque
+Mascha Kaléko
+Frank Wedekind
+Peter Altenberg
+Otto Julius Bierbaum
+Kurt Schwitters
+Else Lasker-Schüler
+Carl von Ossietzky
+Ernst Toller
+Alfred Döblin
+Wolfgang Borchert
+Franz Kafka
+Werner Finck
+Heinz Erhardt
+Loriot

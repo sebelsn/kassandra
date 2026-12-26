@@ -26,6 +26,9 @@ def main(argv: list[str] | None = None) -> int:
     wm.add_argument("--datum", help="so tun, als wäre heute dieser Tag, z. B. 2027-02-07")
     wm.add_argument("--senden", action="store_true", help="wirklich verschicken")
 
+    zi = befehle.add_parser("zitate", help="Zitate für die Wochenmail aus der Wikiquote sammeln")
+    zi.add_argument("zim", help="die Wikiquote von Kiwix, z. B. /ai_data/kiwix/wikiquote_de_all_nopic.zim")
+
     rg = befehle.add_parser("regeln", help="alle Sonderregeln zeigen und wie oft sie gegriffen haben")
     rg.add_argument("--tage", type=int, default=30, help="Mitschnitte der letzten Tage auswerten (Standard 30)")
     rg.add_argument("--kurz", action="store_true", help="nur eine Zeile je Regel")
@@ -62,6 +65,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.befehl == "wochenmail":
         from .wochenmail_befehl import ausfuehren
         return ausfuehren(a.config, a.datum, a.senden)
+    if a.befehl == "zitate":
+        from .zitate import ausfuehren
+        return ausfuehren(a.config, a.zim)
     if a.befehl == "regeln":
         from .regeln import ausfuehren
         return ausfuehren(a.config, a.tage, a.kurz)

@@ -1,6 +1,6 @@
 """Wochenmail: Kassandra schreibt von sich aus, was in der nächsten Woche ansteht – und schweigt, wenn nichts ansteht.
 
-Die Lage berechnet der Code (lage.py), das Modell formuliert daraus ein paar Sätze. Wann zuletzt geschrieben wurde, steht in
+Die Lage berechnet der Code (lage.py), das Modell formuliert daraus ein paar Sätze, darunter steht ein Zitat (zitate.py). Wann zuletzt geschrieben wurde, steht in
 <datenordner>/wochenmail.txt, damit nach einem Neustart keine zweite Mail kommt.
 """
 
@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime, time, timedelta
 from pathlib import Path
 
-from .. import prompts
+from .. import prompts, zitate
 from ..config import Config
 from ..modell.sprachmodell import Sprachmodell
 from ..modell.verbindung import DienstFehler
@@ -80,4 +80,6 @@ async def bauen(k: Config, modell: Sprachmodell, jetzt: datetime, kennung: str, 
     z.antwort = "" if a.abgeschnitten else a.text.strip()
     if not z.antwort:
         schritt.fehler = "keine vollständige Antwort"
+    elif zitat := zitate.der_woche(k, montag):
+        z.antwort += "\n\n" + zitat
     return z

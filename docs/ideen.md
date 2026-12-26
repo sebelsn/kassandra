@@ -52,23 +52,14 @@ Nutzen: Der Rechenweg wird nachvollziehbar und kann in der Antwort erklärt werd
 
 Baustein: `modell/embedding.py`, `werkzeuge/wiki/`, `memory/abruf.py`. Der NPU-Server liefert bisher dichte und ColBERT-Vektoren. Spärliche Vektoren (Stichwortgewichte) würden bei Eigennamen, Zahlen und seltenen Begriffen helfen. Voraussetzung: ein zusätzlicher Endpunkt im NPU-Server.
 
-## Zitate aus Wikiquote (26.12.2026)
+## Zitate auf Nachfrage (26.12.2026)
 
-Die deutsche Wikiquote gibt es bei Kiwix als ZIM-Datei, ohne Bilder 16 MB. Bleibendes Wissen, und eine Schwäche von Sprachmodellen: Sie
-erfinden Zitate oder ordnen sie falsch zu. **Empfehlung: ja, vor den Büchern,** als Probe für eine zweite Quelle.
+Unter der Wochenmail stehen Zitate seit dem 26.12.2026 (`zitate.py`). Offen ist die Nachfrage: „Hast du ein Zitat über Geduld?“, „Von wem ist
+der Spruch …?“. Sprachmodelle erfinden Zitate oder ordnen sie falsch zu, die Wikiquote nennt die Quelle.
 
-- **Wochenmail:** ein Zitat als Abschluss, wie „Quote of the Day“, passend zur Woche, ohne Wiederholung.
-- **Auf Nachfrage:** „Hast du ein Zitat über Geduld?“, „Von wem ist der Spruch …?“. Nie ungefragt in gewöhnlichen Antworten.
-- **Der Wortlaut kommt aus dem Code,** samt Autor und Quelle. Das Modell wählt höchstens aus und schreibt den Satz davor.
-- Nur belegte Zitate, keine „zugeschriebenen“, außer die Frage gilt genau der Herkunft.
-
-**Aufbau geprüft (Ausgabe Oktober 2026):** Auf den 4864 Themenseiten ist jedes Zitat ein Listenpunkt „Zitat“ – Autor, Werk. Ohne Rubriken
-wie Werbesprüche und Bibel passen zwei Drittel sauber in dieses Muster, das sind 12.551 verschiedene Zitate. Der Rest fällt weg.
-
-- Das Sterbejahr steht auf der Seite des Autors. Nur Autoren, die bis 1955 gestorben sind, halten Tagespolitik fern.
-- Kurz (bis 160 Zeichen), mit Werk und aus dieser Zeit: **6244 Zitate** zu 1785 Themen von 960 Autoren.
-- Die ganze Datei zu lesen dauert 15 s. Einmal lesen und speichern genügt.
-- Offen: Wie passt ein Zitat zur Woche, und wie bleiben düstere (Tod, Krieg, Verzweiflung) draußen?
+- Auf den Themenseiten passen 12.551 verschiedene Zitate sauber in das Muster „Zitat“ – Autor, Werk. Die Datei zu lesen dauert 15 s, also
+  einmal lesen und speichern.
+- Der Wortlaut kommt aus dem Code, nie ungefragt in gewöhnlichen Antworten. „Zugeschriebene“ nur, wenn nach der Herkunft gefragt ist.
 
 ## Eigene Bücher (25.12.2026)
 
