@@ -8,7 +8,7 @@
 #   loginctl enable-linger $USER          # damit der Dienst ohne Anmeldung läuft und beim Booten startet
 # Log ansehen:  journalctl --user -u kassandra -f
 #
-# ExecStart anpassen, falls die venv woanders liegt (bei uv tool install: ~/.local/bin/kassandra).
+# ExecStart anpassen, falls die venv woanders liegt.
 
 [Unit]
 Description=Kassandra – lokaler E-Mail-Assistent

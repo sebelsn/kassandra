@@ -90,11 +90,13 @@ Zugeschnitten ist sie auf meinen Alltag: Sie schreibt Deutsch, kennt die Feierta
 
 ## Einrichten
 
-Der Projektordner bleibt reiner Code: Die Python-Umgebung legt uv in seinem eigenen Verzeichnis an,
-Config und Daten liegen an den üblichen Orten im Home-Verzeichnis.
+Der Projektordner bleibt reiner Code: Python-Umgebung, Config und Daten liegen an den üblichen Orten im Home-Verzeichnis.
+Im Projektordner:
 
 ```bash
-uv tool install --editable /pfad/zu/kassandra     # stellt den Befehl "kassandra" bereit
+uv venv ~/.venvs/kassandra
+source ~/.venvs/kassandra/bin/activate            # in jedem neuen Terminal, dann gibt es den Befehl "kassandra"
+uv pip install -r requirements.txt -e .
 mkdir -p ~/.config/kassandra
 cp kassandra.beispiel.toml ~/.config/kassandra/kassandra.toml
 cp geheim.beispiel.toml    ~/.config/kassandra/geheim.toml && chmod 600 ~/.config/kassandra/geheim.toml
@@ -102,8 +104,10 @@ cp geheim.beispiel.toml    ~/.config/kassandra/geheim.toml && chmod 600 ~/.confi
 kassandra pruefen
 ```
 
-Für das Nachschlagen mit `/kiwix!` (Wikipedia als ZIM-Datei) kommen drei Pakete dazu – im venv des Dienstes:
-`pip install -e '/pfad/zu/kassandra[kiwix]'` (libzim, beautifulsoup4, tokenizers), dazu `[wiki]` in der Config.
+`requirements.txt` hält die Versionen fest, mit denen Kassandra bei mir läuft, samt den Paketen fürs Nachschlagen und für Kurse. Nach einem Update
+der Pakete neu erzeugen: `uv pip freeze --exclude-editable > requirements.txt`.
+
+Für das Nachschlagen in der Wikipedia (als ZIM-Datei, auch mit `/kiwix!`) fehlt dann nur noch `[wiki]` in der Config.
 
 Freie Tage und Dienst erkennt Kassandra im Kalender an Stichworten in Titel und Notiz. Zum Anpassen
 `cp kalender-stichworte.beispiel.txt ~/.config/kassandra/kalender-stichworte.txt` und die Datei bearbeiten; Änderungen

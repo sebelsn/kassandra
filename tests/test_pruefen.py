@@ -1,5 +1,6 @@
 """kassandra pruefen gegen die Attrappen, in einem eigenen Prozess (wie von Hand aufgerufen)."""
 
+import re
 import asyncio
 import subprocess
 import sys
@@ -43,7 +44,7 @@ def test_alles_in_ordnung(ordner, config_datei):
     assert "JSON-Schema wird erzwungen" in r.stdout
     assert "Tool-Aufrufe funktionieren" in r.stdout
     assert "Denken lässt sich einschalten" in r.stdout
-    assert "Werkzeuge" in r.stdout and "Verfügbar: date_diff" in r.stdout
+    assert "Werkzeuge" in r.stdout and re.search(r"Verfügbar: .*\bdate_diff\b", r.stdout)       # davor evtl. etf (yfinance)
     assert "Alles in Ordnung" in r.stdout
 
 
