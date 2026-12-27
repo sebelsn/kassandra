@@ -23,6 +23,8 @@ Die Architektur der alten Kassandra bleibt fast vollständig erhalten: Schrittke
 7. **Kleine Dateien mit einer klaren Aufgabe.** Jede Datei lässt sich einzeln verstehen und verbessern, auch von einer KI im Chat, ohne das ganze Projekt zu kennen. Richtwert: wenige hundert Zeilen. Geteilt wird nach dem, was sich zusammen ändert, nicht nach der Länge allein (siehe `projektstruktur.md`).
 8. **Entscheidungen stehen in `docs/`, nicht in Kommentaren.** Kurze Notizen, warum etwas so gebaut ist. Kommentare im Code erklären, was er tut, nicht seine Geschichte. Notizen mit echten Terminen, Zeiten oder Antworten gehören nach `notizen/`, das nicht in Git liegt.
 
+**Damit das so bleibt:** nach jeder größeren Neuerung ein [Aufräumtag](aufraeumtag.md).
+
 ## Warum
 
 Die alte Kassandra begann mit einem Kern von rund 1.000 Zeilen in einer Datei. Um ihn handhabbar zu halten, wurde er auf viele Dateien verteilt. Danach wuchs er über 72 Patches auf rund 21.000 Zeilen. Jede Reparatur war für sich sinnvoll, aber sie wurden dort eingebaut, wo der Fehler auftrat, ohne Messung und ohne dass sie je wieder entfernt wurden. Die Grundsätze 1, 3, 4 und 5 sollen genau diesen Kreislauf unterbrechen. Grundsatz 7 sorgt dafür, dass die Aufteilung nicht wieder zu einzelnen sehr großen Dateien führt.
