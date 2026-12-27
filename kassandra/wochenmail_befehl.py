@@ -34,7 +34,7 @@ async def _lauf(k, jetzt: datetime, wirklich: bool) -> int:
         if wirklich:
             an = k.wochenmail.an
             await asyncio.to_thread(senden.senden, k.mail, senden.bauen(k.mail, an, wochenmail.betreff(jetzt), kennung,
-                                                                      z.antwort, senden.signatur(z), neu=True))
+                                                                      z.antwort, senden.signatur(z, kontext=k.sprachmodell.kontext), neu=True))
             if db is not None:
                 gespraechsstand.speichern(z, db)
             print(f"Verschickt an {an}.")

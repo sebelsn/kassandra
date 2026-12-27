@@ -71,8 +71,9 @@ def test_eingerueckter_zitatkopf():
     assert _text(("plain", "Ist das Buch besser?\n\n" + umbrochen)) == "Ist das Buch besser?"
     assert _text(("plain", "> Eingefügt.\n\n" + zitat)) == "Eingefügt."
     assert _text(("plain", zitat)) == ""
-    unerkannt = MIMEText("Hallo.\n\nVom Bot:\n" + zitat.split("\ufeff\n> ")[1].replace("> ", ""), "plain", "utf-8")
-    assert "Zitat nicht erkannt" in lesen.zerlegen("1", unerkannt.as_bytes()).warnungen[0]
+    for signatur in ("Kassandra · 2.949 Tokens", "Kassandra · 19 % des Kontextfensters genutzt · 6,3 s"):
+        unerkannt = MIMEText("Hallo.\n\nVom Bot:\nGuten Abend! Alte Antwort.\n\n" + signatur, "plain", "utf-8")
+        assert "Zitat nicht erkannt" in lesen.zerlegen("1", unerkannt.as_bytes()).warnungen[0]
 
 
 def test_weiterleitung_ist_inhalt():
@@ -151,7 +152,7 @@ def test_bauen_mit_signatur_und_maskiertem_html():
     assert msg["Message-ID"].endswith("@example.de>")
     klartext, seite = [t.get_payload(decode=True).decode() for t in msg.get_payload()]
     assert "\n---\nHinweis!\nGemerkt: Meine Katze heißt Mimi. (Übersicht: /fakten!)\nRechenweg: a = 2\n=> 2\n" in klartext
-    assert ("Kassandra · 2.290 Tokens · 6,3 s\nAnalyse: 1.500 Tokens gelesen, 90 geschrieben · 2,3 s\n"
+    assert ("Kassandra · 19 % des Kontextfensters genutzt · 6,3 s\nAnalyse: 1.500 Tokens gelesen, 90 geschrieben · 2,3 s\n"
             "Antwort: 600 Tokens gelesen, 100 geschrieben · 4,0 s\nBefehle: /hilfe!") in klartext
     assert "<img" not in seite and "&lt;img" in seite and "<p>Zweiter Absatz</p>" in seite
 

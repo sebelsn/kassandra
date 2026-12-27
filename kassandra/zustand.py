@@ -109,6 +109,7 @@ class Schritt:
     dauer_ms: float = 0.0
     tokens_prompt: int = 0
     tokens_antwort: int = 0
+    fenster: int = 0                 # größter einzelner Modellaufruf, gelesen und geschrieben; Tokens oben sind Summen
     tokens_pro_s: float | None = None
     denken_zeichen: int = 0
     fehler: str = ""

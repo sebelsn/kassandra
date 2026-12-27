@@ -61,6 +61,7 @@ async def test_zwei_tools_nacheinander():
     await werkzeugstufe.ausfuehren(z, m, config.Config())
     assert [w.name for w in z.werkzeuge] == ["date_info", "date_diff"]
     assert m.anfragen[1]["tool_choice"] == "auto"
+    assert z.schritte[-1].tokens_prompt == 100 and z.schritte[-1].fenster == 60     # zwei Aufrufe, jeder mit eigenem Fenster
 
 
 async def test_kein_aufruf_und_fremde_tools():

@@ -143,7 +143,8 @@ class Dienst:
                                              "bilder": e.bilder})
         except OSError as fehler:
             log.warning("Mitschnitt nicht geschrieben: %s", fehler)
-        msg = senden.bauen(mc, e.absender, e.betreff, kenn, z.antwort, senden.signatur(z, hinweis), e.message_id)
+        msg = senden.bauen(mc, e.absender, e.betreff, kenn, z.antwort,
+                           senden.signatur(z, hinweis, self.k.sprachmodell.kontext), e.message_id)
         if not await self._senden(msg):
             self.offen[schluessel] = msg
             raise RuntimeError("SMTP-Versand fehlgeschlagen – Antwort gemerkt, der nächste Durchlauf sendet nur erneut")
@@ -185,7 +186,8 @@ class Dienst:
                 log.warning("Wochenmail: %s", "; ".join(z.fehler))
                 return
             an = self.k.wochenmail.an
-            msg = senden.bauen(self.k.mail, an, wochenmail.betreff(jetzt), kenn, z.antwort, senden.signatur(z), neu=True)
+            msg = senden.bauen(self.k.mail, an, wochenmail.betreff(jetzt), kenn, z.antwort,
+                               senden.signatur(z, kontext=self.k.sprachmodell.kontext), neu=True)
             if not await self._senden(msg):
                 return
             wochenmail.erledigt(self.k, jetzt)

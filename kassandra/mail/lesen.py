@@ -185,7 +185,7 @@ def zerlegen(uid: str, roh: bytes, pruefserver: str = "") -> Eingang:
     e = Eingang(uid=uid, absender=von, betreff=betreff, text=text(msg), message_id=msg.get("Message-ID", "").strip(),
                 kennung=kennung(betreff), bilder=bilder(msg), bestaetigt=ok, pruefung=info,
                 datum=msg.get("Date", ""), automatisch=msg.get("Auto-Submitted", "no").strip().lower() != "no")
-    if re.search(r"^Kassandra · [\d.]+ Tokens", e.text, re.M):
+    if re.search(r"^Kassandra · [\d.]+ (?:Tokens|% des Kontextfensters)", e.text, re.M):
         e.warnungen.append("Im Mailtext steht noch eine frühere Antwort: Zitat nicht erkannt")
     if len(e.text) > MAX_ZEICHEN:
         e.warnungen.append(f"sehr lange Nachricht: {len(e.text)} Zeichen, gelesen werden {MAX_ZEICHEN}")

@@ -38,8 +38,8 @@ def _tausender(n: int) -> str:
     return f"{n:,}".replace(",", ".")
 
 
-def signatur(z: Zustand, hinweis: str = "") -> list[tuple[str, bool]]:
-    """(Zeile, klein?) – nur Zeilen, für die es Daten gibt."""
+def signatur(z: Zustand, hinweis: str = "", kontext: int = 8192) -> list[tuple[str, bool]]:
+    """(Zeile, klein?) – nur Zeilen, für die es Daten gibt. kontext: so viele Tokens fasst ein Modellaufruf."""
     zeilen: list[tuple[str, bool]] = []
     if hinweis:
         zeilen.append((hinweis, False))
@@ -56,12 +56,13 @@ def signatur(z: Zustand, hinweis: str = "") -> list[tuple[str, bool]]:
     for w in z.werkzeuge:
         if w.ok and w.formel:
             zeilen.append((f"Rechenweg: {w.formel}", True))
-    tokens = sum(s.tokens_prompt + s.tokens_antwort for s in z.schritte)
+    # Jeder Modellaufruf hat sein eigenes Fenster: Es zählt der vollste, nicht die Summe
+    fenster = max((s.fenster or s.tokens_prompt + s.tokens_antwort for s in z.schritte), default=0)
     dauer = {s.stufe: s.dauer_ms for s in z.schritte if s.stufe in STUFEN}
     parallel = max(dauer.pop("werkzeuge", 0), dauer.pop("nachschlagen", 0), dauer.pop("woerterbuch", 0))   # gleichzeitig
     gesamt = (sum(dauer.values()) + parallel) / 1000
-    if tokens:
-        zeilen.append((f"Kassandra · {_tausender(tokens)} Tokens · {_zahl(gesamt)} s", False))
+    if fenster:
+        zeilen.append((f"Kassandra · {fenster / kontext:.0%} des Kontextfensters genutzt · {_zahl(gesamt)} s".replace("%", " %"), False))
         for s in z.schritte:
             if s.stufe in STUFEN and s.dauer_ms:
                 menge = (f"{_tausender(s.tokens_prompt)} Tokens gelesen, {_tausender(s.tokens_antwort)} geschrieben · "

@@ -94,6 +94,7 @@ async def ausfuehren(z: Zustand, modell: Sprachmodell, config: Config) -> None:
         schritt.dauer_ms += a.dauer_s * 1000
         schritt.tokens_prompt += a.tokens_prompt
         schritt.tokens_antwort += a.tokens_antwort
+        schritt.fenster = max(schritt.fenster, a.tokens_prompt + a.tokens_antwort)
         schritt.tokens_pro_s = a.tokens_pro_s
 
         neue = []
