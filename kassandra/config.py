@@ -44,8 +44,6 @@ class ConfigFehler(Exception):
 @dataclass
 class Dienst:
     datenordner: str = ""           # leer = Standardort, relativ = zum Ordner von kassandra.toml
-    host: str = "localhost"
-    port: int = 8000
 
 
 @dataclass

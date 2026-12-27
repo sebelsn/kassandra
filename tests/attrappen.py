@@ -29,10 +29,6 @@ def llm_app(denken_ignorieren: bool = False, schema_ignorieren: bool = False) ->
     async def props(_):
         return web.json_response({"default_generation_settings": {"n_ctx": N_CTX}, "total_slots": 1})
 
-    async def tokenize(req):
-        d = await req.json()
-        return web.json_response({"tokens": list(range(len(d.get("content", "").split())))})
-
     async def chat(req):
         d = await req.json()
         frage = d["messages"][-1]["content"]
@@ -73,7 +69,6 @@ def llm_app(denken_ignorieren: bool = False, schema_ignorieren: bool = False) ->
     app.router.add_get("/health", health)
     app.router.add_get("/v1/models", models)
     app.router.add_get("/props", props)
-    app.router.add_post("/tokenize", tokenize)
     app.router.add_post("/v1/chat/completions", chat)
     return app
 

@@ -20,8 +20,7 @@ Neue Abschnitte in `kassandra.toml`: `[dienst]`, `[mail]`, `[sprachmodell]`, `[e
 
 | Alt | Neu | Standard | Art | Bemerkung |
 | --- | --- | --- | --- | --- |
-| KASSANDRA_HOST | dienst.host | localhost | X | Nur für /health |
-| KASSANDRA_PORT | dienst.port | 8000 | X | |
+| KASSANDRA_HOST, KASSANDRA_PORT | – | – | – | Entfallen, es gibt keine Webschnittstelle |
 | `--no-memory` (Startparameter) | memory.aktiv | true | X | |
 | `--logging` (Startparameter) | protokoll.ausfuehrlich | false | X | Bleibt zusätzlich als Startparameter |
 

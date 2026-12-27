@@ -54,7 +54,6 @@ async def test_serverauskunft(dienste):
         assert await m.bereit()
         assert await m.modelle() == ["bienenelfe-1.1"]
         assert await m.kontext_server() == 16384
-        assert await m.tokens_zaehlen("eins zwei drei") == 3
 
 
 def test_antwort_lesen_rueckfaelle():

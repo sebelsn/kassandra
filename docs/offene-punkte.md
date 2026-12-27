@@ -27,6 +27,9 @@ Koordinaten über die Ortssuche holen.
   Hilft das, kann `_wetter_ergaenzen` weg.
 - **Regeln ohne Beleg:** nacheinander mit `--ohne-regel` prüfen und streichen, was nicht fehlt. Die Analyse ist gemessen, Werkzeugwahl und
   Antwortregeln noch nicht.
+- **Felder, die niemand liest:** Die Analyse füllt „absicht“, „gegeben“ und „unklar“ aus, keine spätere Station benutzt sie. Entweder sie helfen dem
+  Modell beim Denken, oder sie kosten nur Schreibzeit: die Analyse mit und ohne sie vergleichen. Oder sie bekommen eine Aufgabe. Kandidat ist „unklar“:
+  nachfragen, statt zu raten.
 - **Sampling:** Herstellerwerte gegen 0.3, siehe `bienenelfe.md`.
 - **Nachschlagen:** Die Schwelle 0,5 für weitere Artikel bei einer einzelnen Frage ist geschätzt. Die Schwelle 0,3 für den Hintergrund ist knapp: falsche
   Artikel bis 0,297, richtige ab 0,328.

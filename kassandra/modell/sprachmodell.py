@@ -148,14 +148,6 @@ class Sprachmodell:
                 return int(m["max_model_len"])
         return None
 
-    async def tokens_zaehlen(self, text: str) -> int:
-        """Anzahl Tokens eines Textes, gezählt vom Tokenizer des Servers."""
-        if self.config.server == "llamacpp":
-            roh = await self.verbindung.post("/tokenize", {"content": text}, zeitlimit=10)
-            return len((roh or {}).get("tokens", []))
-        roh = await self.verbindung.post("/tokenize", {"model": self.config.modell, "prompt": text}, zeitlimit=10)
-        return int((roh or {}).get("count", 0))
-
 
 # --- Antwort lesen ------------------------------------------------------------------------
 
