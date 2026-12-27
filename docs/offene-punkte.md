@@ -63,7 +63,8 @@ Erst handeln, wenn es sich im Alltag wiederholt.
 
 **Länge**
 
-- **Niemand prüft die Summe** aus Mail, Verlauf, Erinnerungen, Artikeln und Werkzeugen. Über 8192 Tokens gäbe es nur eine Entschuldigung. Gemessen am
-  27.12.2026 an 157 echten Antworten: größter Prompt 3098, 90 % unter 2377, Platz ist für 6144. Nach jeder neuen Quelle wieder messen. Wird es
-  eng: `kontext.py` kürzt nach Rang, zuerst Hintergrund und Erinnerungen, Werkzeugergebnisse zuletzt.
+- **Niemand prüft die Summe** aus Mail, Verlauf, Erinnerungen, Artikeln und Werkzeugen. Über 8192 Tokens gäbe es nur eine Entschuldigung. Jeder
+  Modellaufruf hat sein eigenes Fenster. Gemessen am 27.12.2026 an 158 echten Mails, größte Summe aus Gelesenem und Geschriebenem: Antwort 3524,
+  Analyse 3142, Werkzeuge 3131 (nur 5 Fälle). Nach jeder neuen Quelle wieder messen. Wird es eng: `kontext.py` kürzt nach Rang, zuerst
+  Hintergrund und Erinnerungen, Werkzeugergebnisse zuletzt.
 - **Lange Antworten:** Die längste brauchte mit Denken 1948 von 2048 erlaubten Tokens.
