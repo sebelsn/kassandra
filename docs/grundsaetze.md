@@ -23,7 +23,7 @@ Die Architektur der alten Kassandra bleibt fast vollständig erhalten: Schrittke
 7. **Kleine Dateien mit einer klaren Aufgabe.** Jede Datei lässt sich einzeln verstehen und verbessern, auch von einer KI im Chat, ohne das ganze Projekt zu kennen. Richtwert: wenige hundert Zeilen. Geteilt wird nach dem, was sich zusammen ändert, nicht nach der Länge allein (siehe `projektstruktur.md`).
 8. **Entscheidungen stehen in `docs/`, nicht in Kommentaren.** Kurze Notizen, warum etwas so gebaut ist. Kommentare im Code erklären, was er tut, nicht seine Geschichte. Notizen mit echten Terminen, Zeiten oder Antworten gehören nach `notizen/`, das nicht in Git liegt.
 
-**Damit das so bleibt:** nach jeder größeren Neuerung ein [Aufräumtag](aufraeumtag.md).
+**Damit das so bleibt:** vor jeder Änderung [Etwas Neues einbauen](neuerung.md) durchgehen, nach jeder größeren Neuerung ein [Aufräumtag](aufraeumtag.md).
 
 ## Warum
 
