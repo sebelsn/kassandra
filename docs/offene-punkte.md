@@ -37,8 +37,13 @@ Erst handeln, wenn es sich im Alltag wiederholt.
 
 **Ton**
 
-- Fast jede Antwort beginnt mit dem Namen des Nutzers.
-- Zu viel Zustimmung („Genau so ist es“), Einschränkungen fehlen. Lösung für beides: ein, zwei Sätze in `prompts/persona.md`, vorher und nachher
+- **Name des Nutzers in fast jeder Antwort.** Katalog `namen.md`, 14 Antworten ohne Anlass: 7 und 9 mit Namen, mit dem Satz in `regeln/gruss.md` noch 3
+  und 5 (27.12.2026). Die Regel verhindert meist den Anfang. Ist er einmal gefallen, ahmt Kassandra ihre eigenen Antworten im Verlauf nach. Reicht das
+  im Alltag nicht: den Namen aus ihren früheren Antworten nehmen, bevor sie sie liest.
+- **„Ich bin Kolibri 1.1“** statt Kassandra auf „Wer bist du?“, 2 von 4 Läufen, ohne Änderung dazwischen.
+- **Listenverbot der Persona:** Auf die Bitte um ein Layout und ein Konzept beschrieb sie Spalten in Fließtext.
+- **Bemerkt, aber nicht gesagt:** Der Nutzer kündigte vier Dinge an und nannte drei. Im Denken fiel es ihr auf, in der Antwort erfand sie das vierte.
+- Zu viel Zustimmung („Genau so ist es“), Einschränkungen fehlen. Lösung: ein Satz in `prompts/persona.md`, vorher und nachher
   mit denselben Fragen vergleichen.
 - Auf die Frage nach dem Regenschirm folgen auch Wind und Millimeter.
 
