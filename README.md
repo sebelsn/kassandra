@@ -104,8 +104,8 @@ cp geheim.beispiel.toml    ~/.config/kassandra/geheim.toml && chmod 600 ~/.confi
 kassandra pruefen
 ```
 
-`requirements.txt` hält die Versionen fest, mit denen Kassandra bei mir läuft, samt den Paketen fürs Nachschlagen und für Kurse. Nach einem Update
-der Pakete neu erzeugen: `uv pip freeze --exclude-editable > requirements.txt`.
+`pyproject.toml` nennt die neun Pakete, die Kassandra selbst braucht. `requirements.txt` hält alle Versionen fest, mit denen sie bei mir läuft, samt dem,
+was diese Pakete mitbringen, und schreibt dazu, wer was braucht.
 
 Für das Nachschlagen in der Wikipedia (als ZIM-Datei, auch mit `/kiwix!`) fehlt dann nur noch `[wiki]` in der Config.
 
@@ -195,6 +195,14 @@ cd /pfad/zu/kassandra && /tmp/kassandra-test/bin/python -m pytest -p no:cachepro
 ```
 
 Die Tests laufen gegen nachgebaute Dienste (`tests/attrappen.py`), ohne echte Modelle.
+
+**Pakete aktualisieren:** Der erste Befehl schreibt die neuesten Versionen in die Liste, der zweite installiert sie. Danach die Tests, dann erst den
+Dienst neu starten. Klappt etwas nicht, holt `git restore requirements.txt` die alte Liste zurück, und der zweite Befehl die alten Pakete.
+
+```bash
+uv pip compile pyproject.toml --extra kiwix --extra etf --upgrade -o requirements.txt
+uv pip install -r requirements.txt
+```
 
 Vor jedem `git push` prüft ein Türsteher, ob Persönliches dabei ist (Wohnort, Mailadressen, Passwörter). Einrichten: Anleitung oben
 in `deploy/git-hooks/pre-push`. Private Notizen gehören nach `notizen/`, das nicht in Git liegt.
