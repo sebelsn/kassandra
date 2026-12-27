@@ -1,4 +1,4 @@
-"""Zugang zum Reranker (bge-reranker-v2-m3 auf der iGPU): bewertet, wie gut Texte zu einer Frage passen."""
+"""Zugang zum Reranker (bge-reranker-v2-m3): bewertet, wie gut Texte zu einer Frage passen."""
 
 from __future__ import annotations
 
