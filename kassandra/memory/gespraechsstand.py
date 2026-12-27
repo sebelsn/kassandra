@@ -13,6 +13,7 @@ from __future__ import annotations
 from ..config import MemoryConfig
 from ..werkzeuge import zahl
 from ..zustand import Gespraechsstand, Turn, WerkzeugErgebnis, Zustand
+from . import anrede
 from .datenbank import Datenbank
 from .kurzfassung import bauen as kurzfassung_bauen, kern
 
@@ -20,14 +21,15 @@ from .kurzfassung import bauen as kurzfassung_bauen, kern
 def laden(z: Zustand, db: Datenbank, mc: MemoryConfig) -> None:
     if not z.gespraech:
         return
-    turns = db.letzte_turns(z.gespraech, z.zeit, mc.turns, mc.max_minuten)
+    alle = db.letzte_turns(z.gespraech, z.zeit, 200, mc.kurzfassung_tage * 24 * 60)
+    wer = anrede.namen(alle)
+    turns = anrede.bereinigt(db.letzte_turns(z.gespraech, z.zeit, mc.turns, mc.max_minuten), wer)
     z.letzte_turns = turns
     if turns:
         z.vorherige_fragen = [t.frage for t in turns[-2:]]
     if mc.kurzfassung:
-        alle = db.letzte_turns(z.gespraech, z.zeit, 200, mc.kurzfassung_tage * 24 * 60)
         aeltere = alle[:len(alle) - len(turns)]       # das Fenster sind immer die jüngsten Turns
-        z.kurzfassung = kurzfassung_bauen(aeltere, mc.kurzfassung_zeichen)
+        z.kurzfassung = kurzfassung_bauen(anrede.bereinigt(aeltere, wer), mc.kurzfassung_zeichen)
     if turns:
         z.gespraechsstand.letzte_antwort = kern(turns[-1].antwort, 160)
     for t in reversed(turns):

@@ -6,6 +6,7 @@ Die Architektur der alten Kassandra bleibt fast vollständig erhalten: Schrittke
 
 ## Was bleibt
 
+- **Eine Kassandra, eine Person.** Sie hat ein Gedächtnis und kennt einen Menschen. Wer sie auch nutzen will, betreibt seine eigene, unter seinem eigenen Benutzer. Teilen lassen sich die Modelldienste, deshalb spricht sie mit ihnen über Schnittstellen.
 - **Python rechnet, das Modell formuliert.** Alles Berechenbare (Datum, Kalenderwochen, Rechnungen, Einheiten, Kalender- und ETF-Antworten) berechnet der Code.
 - **Schrittkette mit sichtbarem Zwischenstand.** Das Modell löst nie alles auf einmal, und Code kann zwischen den Schritten eingreifen.
 - **Material und Regeln getrennt.** Quellen haben eine Rangfolge (verbindlich, ergänzend, Hintergrund). Regeln kommen nur dazu, wenn ihr Block vorhanden ist.

@@ -86,6 +86,10 @@ Alle drei Modelle zusammen belegen rund 19,5 GB Grafikspeicher.
 Eine Antwort dauert damit im Schnitt 6 Sekunden (80 Fragen, längste unter 10). Mit weniger Grafikspeicher lassen sich mehr Teile
 des Modells in den Arbeitsspeicher legen, dann wird es langsamer. Andere Hardware habe ich nicht ausprobiert.
 
+**Eine Kassandra gehört genau einer Person.** Sie trennt nicht zwischen mehreren Nutzern, was einer erzählt, erinnert sie auch beim nächsten. Unter `erlaubt`
+gehören deshalb nur die eigenen Adressen. Nutzen mehrere denselben Server, betreibt jeder seine eigene unter seinem Benutzer, die Modelldienste können sie
+sich teilen.
+
 Zugeschnitten ist sie auf meinen Alltag: Sie schreibt Deutsch, kennt die Feiertage in Brandenburg und rechnet mit Schichtarbeit.
 
 ## Einrichten

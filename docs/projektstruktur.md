@@ -64,6 +64,7 @@ An den Ordnern lässt sich die Schrittkette ablesen, und jede Datei hat eine Auf
 │   │   ├── datenbank.py
 │   │   ├── gespraechsstand.py  Die letzten Turns des Gesprächs
 │   │   ├── kurzfassung.py      Laufende Kurzfassung langer Gespräche
+│   │   ├── anrede.py           Nimmt die Anrede mit Namen aus früheren Antworten
 │   │   ├── fakten.py           Was Kassandra sich merken soll
 │   │   ├── fakten_auto.py      Fakten von allein erkennen
 │   │   ├── langzeit.py         Erinnerungen aus anderen Gesprächen

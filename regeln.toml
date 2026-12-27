@@ -274,6 +274,13 @@ warum = "„Wie viele Monde hat Uranus?“ führte zum Mond Portia, weil die Ein
 beleg = ["W101", "W110"]
 schalter = ""
 
+["verlauf.ohne_anrede"]
+art = "material"
+tut = "Nimmt den Namen des Nutzers aus Kassandras früheren Antworten, wo er nur Anrede ist."
+warum = "Das Modell ahmt seine eigenen Antworten nach: In einem echten Gespräch stand der Name in jeder, die Regel gruss allein half nicht."
+beleg = ["NM104", "NM205", "NM305"]
+schalter = ""
+
 ["wiki.thema_vor_der_frage"]
 art = "material"
 tut = "Stellt bei Anschlussfragen das Thema vor die Suchfrage."
