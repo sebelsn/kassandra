@@ -19,6 +19,7 @@ TYPEN = ["frage", "aufgabe", "berechnung", "faktenfrage", "beschreibung", "bewer
 
 
 def schema(werkzeuge: list[str], max_tools: int) -> dict:
+    """absicht, gegeben und unklar liest keine spätere Station: Sie aufzuschreiben hilft dem Modell beim Entscheiden."""
     return {
         "type": "object",
         "properties": {

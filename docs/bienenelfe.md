@@ -17,7 +17,11 @@ Modellkarte nicht. Die Messwerte dort gelten für das unquantisierte Modell in v
 - Ein Feld für eine Sache. Mehrere Felder für dasselbe füllt es gleichzeitig aus.
 - Urteil (Ja/Nein) aus Zahlen lieber im Werkzeug fällen und zuerst nennen.
 - Wägt gut ab, wenn das Material vollständig ist; merkt aber selten selbst, dass etwas fehlt.
-- Ein Lauf beweist wenig: wichtige Fragen dreimal messen.
+- Ein Lauf beweist wenig: wichtige Fragen dreimal messen. Auch bei Temperatur 0 antwortet es nicht immer gleich: Zwei Läufe der Analyse mit demselben
+  Prompt unterschieden sich bei 25 von 195 Fragen in Werkzeug, Typ, Gegenständen oder Wort (27.12.2026). Vor jedem Vergleich zweier Stände erst den
+  einen gegen sich selbst laufen lassen, nur was darüber hinausgeht, zählt.
+- Aufschreiben hilft ihm: „absicht“, „gegeben“ und „unklar“ liest keine spätere Station. Ohne sie ist die Analyse 0,65 s schneller, nimmt aber für die
+  Tage bis Ostern das falsche Werkzeug, hält „Guten Abend!“ für einen Abschied und schlägt „VPN“ und „Dimmer“ im Wörterbuch nach. Sie bleiben.
 - Nennt sich ohne System-Prompt „Kolibri 1.1 von Aleph Alpha“ (3 von 3). In der Chat-Vorlage steht kein Name, er ist also
   antrainiert; umbenannt wurde das Modell erst nach dem Training. Mit Persona heißt es Kassandra (3 von 3).
 - Sagt Sätze der Persona über sich wörtlich auf.

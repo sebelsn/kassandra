@@ -20,7 +20,7 @@ Die Architektur der alten Kassandra bleibt fast vollständig erhalten: Schrittke
 4. **Jede Reparatur zählt mit.** Korrekturen, Ersatzantworten und Grammatik-Eingriffe zählen, wie oft sie greifen. Was lange nicht greift, wird entfernt.
 5. **Erst messen, dann ändern.** Git statt Patch-Werkzeug. Nach jeder Änderung läuft der Selbsttest mit einem Vergleich vorher/nachher.
 6. **Das Modell steckt an einer Stelle.** Adresse, Backend, Denken und Eigenheiten des Modellservers liegen in einem einzigen Baustein. Die Pipeline weiß nicht, welches Modell dahintersteckt.
-7. **Kleine Dateien mit einer klaren Aufgabe.** Jede Datei lässt sich einzeln verstehen und verbessern, auch von einer KI im Chat, ohne das ganze Projekt zu kennen. Richtwert: wenige hundert Zeilen. Eine Datei, die deutlich darüber wächst, wird geteilt, bevor sie weiter wächst.
+7. **Kleine Dateien mit einer klaren Aufgabe.** Jede Datei lässt sich einzeln verstehen und verbessern, auch von einer KI im Chat, ohne das ganze Projekt zu kennen. Richtwert: wenige hundert Zeilen. Geteilt wird nach dem, was sich zusammen ändert, nicht nach der Länge allein (siehe `projektstruktur.md`).
 8. **Entscheidungen stehen in `docs/`, nicht in Kommentaren.** Kurze Notizen, warum etwas so gebaut ist. Kommentare im Code erklären, was er tut, nicht seine Geschichte. Notizen mit echten Terminen, Zeiten oder Antworten gehören nach `notizen/`, das nicht in Git liegt.
 
 ## Warum
