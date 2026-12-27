@@ -1,3 +1,4 @@
+import re
 import sys
 import types
 from datetime import datetime
@@ -214,7 +215,9 @@ async def test_astro_sonne_morgen_und_mond():
     assert "sonnenaufgang: 08:1" in r.text and "sonnenuntergang: 15:5" in r.text and "Schütze" in r.text
     assert "ort_und_tag: Berlin, 21.12.2026" in r.text
     r = await w.ausfuehren("astro", {"object": "mond"}, _kontext(heimatort="Hamburg", breite=53.55, laenge=9.99))
-    assert "Hamburg" in r.text and "% beleuchtet" in r.text and 356_000 <= r.wert <= 407_000
+    km = int(re.search(r"entfernung_von_der_erde: ~?([\d.]+) km", r.text)[1].replace(".", ""))
+    assert "Hamburg" in r.text and "% beleuchtet" in r.text and 356_000 <= km <= 407_000
+    assert r.wert is None                   # Zeiten, Phase oder Entfernung: kein eindeutiges letztes Ergebnis
 
 
 async def test_astro_zwei_objekte_und_fehler():

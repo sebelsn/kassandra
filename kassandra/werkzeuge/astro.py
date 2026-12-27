@@ -182,4 +182,7 @@ def astro(args: dict, k: Kontext) -> dict:
                        *(z for z in _sonne(k, letzter) if z.startswith(("sonnenauf", "sonnenunter")))]
     if obj == "mond":
         zeilen += [f"ort_und_tag: {ort}, {tag:%d.%m.%Y}", *_mond(k, tag)]
-    return {"text": "\n".join(zeilen), "wert": km, "einheit": "km", "_objekt": obj, "_km": km}
+    # Sonne und Mond: Gefragt sein kann auch eine Uhrzeit oder die Phase, die Entfernung ist dann nicht „das letzte Ergebnis“
+    eindeutig = obj not in ("sonne", "mond")
+    return {"text": "\n".join(zeilen), "wert": km if eindeutig else None, "einheit": "km" if eindeutig else "",
+            "_objekt": obj, "_km": km}

@@ -7,6 +7,8 @@
   /kiwix!            irgendwo in der Mail: in der Wikipedia nachschlagen (wird aus der Frage entfernt,
                      die Frage läuft dann normal durch die Kette, pipeline/nachschlagen.py)
 
+Ein unbekannter Befehl am Anfang (/wiki!, Tippfehler) wird mit der Übersicht beantwortet, nicht als Frage gelesen.
+
 erledigt() setzt zustand.befehl und .antwort und gibt True zurück; dann laufen keine weiteren Stufen.
 """
 
@@ -31,7 +33,7 @@ HILFE = """Das kann ich per Befehl:
 
 /merke!, /fakten!, /vergiss! und /hilfe! müssen am Anfang der Mail stehen, /kiwix! und /dict! dürfen überall stehen. Mit „/merke! Ich wohne in …“ gilt der Ort ab dann fürs Wetter."""
 
-_BEFEHL = re.compile(r"^\s*/(merke|fakten|vergiss|hilfe)!\s*(.*)$", re.I | re.S)
+_BEFEHL = re.compile(r"^\s*/(\w+)!\s*(.*)$", re.S)
 
 
 async def _ort_pruefen(ort: str) -> str:
@@ -124,6 +126,8 @@ async def erledigt(z: Zustand, db: Datenbank | None, config: Config) -> bool:
     z.befehl = befehl
     if befehl == "hilfe":
         z.antwort = HILFE
+    elif befehl not in ("merke", "fakten", "vergiss"):
+        z.antwort = f"Den Befehl /{befehl}! kenne ich nicht. {HILFE}"
     elif db is None or not (config.fakten.aktiv and config.memory.aktiv):
         z.antwort = "Das Gedächtnis ist ausgeschaltet, deshalb kann ich mir nichts merken und nichts anzeigen."
     elif befehl == "merke":

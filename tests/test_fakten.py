@@ -48,6 +48,8 @@ async def test_merke_fakten_vergiss(monkeypatch):
         assert "zu lang" in await _befehl("/merke! " + "x" * 301, db)
         assert "Schreibe /merke!" in await _befehl("/merke!", db)
         assert "/merke! Satz" in await _befehl("/hilfe!", None)
+        a = await _befehl("/Wiki! Eulen", db)
+        assert a.startswith("Den Befehl /wiki! kenne ich nicht.") and "/kiwix! Frage" in a
         assert "ausgeschaltet" in await _befehl("/fakten!", db, _k(aktiv=False))
         z = Zustand(frage="Merke dir bitte, dass …", zeit=T0)
         assert not await befehle.erledigt(z, db, _k()) and not z.befehl

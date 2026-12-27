@@ -14,16 +14,7 @@ Ab dem vierten Turn sieht Kassandra ältere nur als Kurzfassung (1500 Zeichen: d
 denn die Langzeitsuche lässt das laufende Gespräch aus. Außerdem bleibt der erste Turn immer stehen, auch wenn er längst erledigt ist.
 **Idee:** aus dem Fenster gefallene Turns des eigenen Fadens mitsuchen. Erst in einem langen Gespräch ansehen.
 
-### 2. `/wiki!` und `/etf!` werden still überlesen
-
-Beide gibt es nicht, Kassandra behandelt sie als normalen Text. Sie sollte es sagen (`befehle.py`).
-
-### 3. Letztes Ergebnis bei Sonne und Mond
-
-In der Kurzfassung stand hinter einer Antwort zum Sonnenuntergang die Entfernung zur Sonne in Kilometern. `letzter_wert()` nimmt bei `astro` die
-falsche Zahl, eine Anschlussfrage könnte damit weiterrechnen.
-
-### 4. Gemerkter Wohnort gilt nicht für Sonnenzeiten
+### 2. Gemerkter Wohnort gilt nicht für Sonnenzeiten
 
 Ein mit `/merke!` gesetzter Wohnort gilt für Wetter und `city_distance`, `astro` rechnet weiter mit `[werkzeuge] breite/laenge`. **Idee:** die
 Koordinaten über die Ortssuche holen.
