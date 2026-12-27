@@ -151,7 +151,8 @@ def test_bauen_mit_signatur_und_maskiertem_html():
     assert msg["Message-ID"].endswith("@example.de>")
     klartext, seite = [t.get_payload(decode=True).decode() for t in msg.get_payload()]
     assert "\n---\nHinweis!\nGemerkt: Meine Katze heißt Mimi. (Übersicht: /fakten!)\nRechenweg: a = 2\n=> 2\n" in klartext
-    assert "Kassandra · 2.290 Tokens · 6,3 s\nAnalyse 2,3 s · Antwort 4,0 s\nBefehle: /hilfe!" in klartext
+    assert ("Kassandra · 2.290 Tokens · 6,3 s\nAnalyse: 1.500 Tokens gelesen, 90 geschrieben · 2,3 s\n"
+            "Antwort: 600 Tokens gelesen, 100 geschrieben · 4,0 s\nBefehle: /hilfe!") in klartext
     assert "<img" not in seite and "&lt;img" in seite and "<p>Zweiter Absatz</p>" in seite
 
 

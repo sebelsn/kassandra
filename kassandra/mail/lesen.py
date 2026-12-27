@@ -14,7 +14,7 @@ from email.message import Message
 
 from . import htmltext
 
-MAX_ZEICHEN = 10_000            # rund 3000 Tokens; dreimal je Mail im Kontext (8192), zusammen mit Material und Antwort
+MAX_ZEICHEN = 10_000            # rund 3000 Tokens; steht einmal im Kontext (8192) jeder Station, neben Material und Antwort
 
 # --- Dekodieren ---------------------------------------------------------------------------------
 

@@ -34,6 +34,10 @@ def _zahl(x: float) -> str:
     return f"{x:.1f}".replace(".", ",")
 
 
+def _tausender(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
 def signatur(z: Zustand, hinweis: str = "") -> list[tuple[str, bool]]:
     """(Zeile, klein?) – nur Zeilen, für die es Daten gibt."""
     zeilen: list[tuple[str, bool]] = []
@@ -57,10 +61,12 @@ def signatur(z: Zustand, hinweis: str = "") -> list[tuple[str, bool]]:
     parallel = max(dauer.pop("werkzeuge", 0), dauer.pop("nachschlagen", 0), dauer.pop("woerterbuch", 0))   # gleichzeitig
     gesamt = (sum(dauer.values()) + parallel) / 1000
     if tokens:
-        zeilen.append((f"Kassandra · {tokens:,} Tokens · ".replace(",", ".") + f"{_zahl(gesamt)} s", False))
-        teile = [f"{STUFEN[s.stufe]} {_zahl(s.dauer_ms / 1000)} s" for s in z.schritte if s.stufe in STUFEN and s.dauer_ms]
-        if teile:
-            zeilen.append((" · ".join(teile), True))
+        zeilen.append((f"Kassandra · {_tausender(tokens)} Tokens · {_zahl(gesamt)} s", False))
+        for s in z.schritte:
+            if s.stufe in STUFEN and s.dauer_ms:
+                menge = (f"{_tausender(s.tokens_prompt)} Tokens gelesen, {_tausender(s.tokens_antwort)} geschrieben · "
+                         if s.tokens_prompt else "")
+                zeilen.append((f"{STUFEN[s.stufe]}: {menge}{_zahl(s.dauer_ms / 1000)} s", True))
     zeilen.append(("Befehle: /hilfe!", True))
     return zeilen
 
