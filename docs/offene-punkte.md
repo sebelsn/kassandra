@@ -8,31 +8,22 @@ Nur was heute schiefgehen kann oder noch zu messen ist. Neues für später steht
 
 Nach Dringlichkeit.
 
-### 1. Niemand prüft die Gesamtlänge
-
-Verlauf, Erinnerungen, bis zu drei Artikel, Wörterbuch und Werkzeuge kommen zusammen in den Kontext der Antwort. Mailtext und Kalender sind
-einzeln begrenzt, die Summe nicht. Über 8192 Tokens lehnt llama.cpp ab, dann gibt es nur eine Entschuldigung. So geschehen am 22.12.2026 mit einem
-Kalenderergebnis von 26.573 Tokens. Jede weitere Quelle (Bücher, Wikivoyage) verschärft das, deshalb vor diesen klären.
-
-**Zuerst messen:** Wie nah kommen echte Mails heran (`tokens_prompt` der Antwortstufe, dazu bis zu 2048 für die Antwort)? **Dann, falls nötig:**
-`kontext.py` kürzt nach Rang, zuerst Hintergrund und Erinnerungen, Werkzeugergebnisse zuletzt.
-
-### 2. Lange Gespräche verlieren die Mitte
+### 1. Lange Gespräche verlieren die Mitte
 
 Ab dem vierten Turn sieht Kassandra ältere nur als Kurzfassung (1500 Zeichen: der erste Turn und die jüngsten). Was dazwischen liegt, fehlt ganz,
 denn die Langzeitsuche lässt das laufende Gespräch aus. Außerdem bleibt der erste Turn immer stehen, auch wenn er längst erledigt ist.
 **Idee:** aus dem Fenster gefallene Turns des eigenen Fadens mitsuchen. Erst in einem langen Gespräch ansehen.
 
-### 3. `/wiki!` und `/etf!` werden still überlesen
+### 2. `/wiki!` und `/etf!` werden still überlesen
 
 Beide gibt es nicht, Kassandra behandelt sie als normalen Text. Sie sollte es sagen (`befehle.py`).
 
-### 4. Letztes Ergebnis bei Sonne und Mond
+### 3. Letztes Ergebnis bei Sonne und Mond
 
 In der Kurzfassung stand hinter einer Antwort zum Sonnenuntergang die Entfernung zur Sonne in Kilometern. `letzter_wert()` nimmt bei `astro` die
 falsche Zahl, eine Anschlussfrage könnte damit weiterrechnen.
 
-### 5. Gemerkter Wohnort gilt nicht für Sonnenzeiten
+### 4. Gemerkter Wohnort gilt nicht für Sonnenzeiten
 
 Ein mit `/merke!` gesetzter Wohnort gilt für Wetter und `city_distance`, `astro` rechnet weiter mit `[werkzeuge] breite/laenge`. **Idee:** die
 Koordinaten über die Ortssuche holen.
@@ -78,3 +69,10 @@ Erst handeln, wenn es sich im Alltag wiederholt.
   Werkzeugtext, das half beim Zeitkonto.
 - **ETF:** IE00B4L5Y983 wurde zur Notierung in London aufgelöst statt zu Xetra. `etf.py` bevorzugt Xetra, die Suche nannte es wohl nicht.
 - **Zeitkonto:** Krankheit über sechs Wochen ist nicht abgebildet. Dann den Kontostand neu eintragen.
+
+**Länge**
+
+- **Niemand prüft die Summe** aus Mail, Verlauf, Erinnerungen, Artikeln und Werkzeugen. Über 8192 Tokens gäbe es nur eine Entschuldigung. Gemessen am
+  27.12.2026 an 157 echten Antworten: größter Prompt 3098, 90 % unter 2377, Platz ist für 6144. Nach jeder neuen Quelle wieder messen. Wird es
+  eng: `kontext.py` kürzt nach Rang, zuerst Hintergrund und Erinnerungen, Werkzeugergebnisse zuletzt.
+- **Lange Antworten:** Die längste brauchte mit Denken 1948 von 2048 erlaubten Tokens.
