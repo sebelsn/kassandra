@@ -21,8 +21,10 @@ Koordinaten über die Ortssuche holen.
 
 ## Zu messen
 
-- **Denkstufe bei Planungsfragen:** `[antwort] denken_je_typ` setzt frage und aufgabe auf medium. `planung.md` (12 Fragen) zeigte am 22.12.2026 keinen
-  Vorteil gegenüber low, die Fehler kamen aber aus der Vorbereitung. Nach deren Korrektur beide Stufen vergleichen.
+- **Denkstufe für „frage“ auf low?** `planung.md` (12 Fragen) lief am 28.12.2026 zweimal je Stufe: richtig von 24 waren low 20, medium 19, high 19, bei
+  8, 10 und 18 Sekunden je Antwort. Mehr Denken bringt also nichts. Offen ist nur die Entscheidung. „aufgabe“ kam nicht vor und ist nicht gemessen.
+- **Analyse wählt zu wenig Werkzeuge:** Im selben Lauf fehlte bei PL106 (Ausflug) in 6 von 6 Läufen der Kalender, bei PL111 (Wetter am ersten Arbeitstag)
+  in 3 von 6 jedes Werkzeug. Das ist der größte verbliebene Hebel bei Planungsfragen.
 - **Prüfrunde statt Flickstelle:** `[werkzeugstufe] denken = "low"` gegen „aus“, dazu die allgemeine Frage „Reicht das Material, oder fehlt etwas?“.
   Hilft das, kann `_wetter_ergaenzen` weg.
 - **Regeln ohne Beleg:** nacheinander mit `--ohne-regel` prüfen und streichen, was nicht fehlt. Die Analyse ist gemessen, Werkzeugwahl und

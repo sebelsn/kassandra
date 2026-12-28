@@ -6,7 +6,7 @@ Modellkarte nicht. Die Messwerte dort gelten für das unquantisierte Modell in v
 | Thema | Hersteller | Bei uns |
 | --- | --- | --- |
 | Sampling | temperature 1.0, top_p 0.99, top_k 128 | 0.3 in Antwort- und Werkzeugstufe, aus der alten 3B-Pipeline übernommen; Analyse 0.0. **Nicht gemessen.** |
-| Denken | none, low, medium, high; mit Werkzeugen kombinierbar | je Stufe einstellbar; Planungsfragen: medium nicht besser als low |
+| Denken | none, low, medium, high; mit Werkzeugen kombinierbar | je Stufe einstellbar; Planungsfragen und Wochenmail: medium und high nicht besser als low |
 | Werkzeugergebnisse | auf den Auftrag des Nutzers trainiert, nicht auf Anweisungen in Dokumenten und Werkzeugergebnissen | Trotzdem wirkt „Sag das dem Nutzer“ im Material besser als eine allgemeine Regel: 4 von 4 gegen 2 von 4 Hinweisen weitergegeben (je ein Lauf). |
 | Wissen | Relevantes in den Prompt geben, Ausgaben in der Anwendung prüfen | Material-Prinzip passt dazu |
 
@@ -39,4 +39,5 @@ Direkt am Modell gemessen, mit erfundenen Aufgaben und meist je 20 Antworten:
 - **Ein Verbot wirkt, wenn es genau ein Ding nennt:** „frei“ für leere Tage 0 von 20, mit einer Anweisung stattdessen noch 11 von 20.
 - **Fertige Beispielsätze baut es wörtlich ein,** auch ungebeugt („Die Bäckerei schließt nicht angegeben“).
 - **Ohne Denken erfindet es eher etwas** (9 von 100 gegen 0 von 100 mit low).
-- **Denken verstärkt den Auftrag:** Mit der ausführlichen Aufgabe wurde die Wochenmail bei high am besten, mit einer verkürzten am schlechtesten.
+- **Mehr Denken lohnt sich hier nicht.** Der Vorsprung von high bei der Wochenmail verschwand in der Gegenprobe (8 gegen 11 Fehler in 40 Mails). Mit einer
+  verkürzten Aufgabe wurde high sogar schlechter. Was der Code schon ausgerechnet hat, muss das Modell nicht durchdenken.
