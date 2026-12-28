@@ -212,8 +212,20 @@ async def test_keine_entwarnung_beim_wetter(k, monkeypatch):
         return "Musterstadt", [{"zeit": start + timedelta(hours=i), "temp": -3.0 + i % 12, "menge": 0.5, "p": 90, "code": 61,
                                 "boeen": 10.0} for i in range(24 * ((bis - von).days + 1))]
     monkeypatch.setattr(lage.wx, "stunden", stunden)
-    text = await lage.wetter(k, lage.tage_lesen(k, morgen, morgen))
-    assert text == "Wetter in Musterstadt: -3 bis 8 °C"
+    assert await lage.wetter(k, lage.tage_lesen(k, morgen, morgen)) == ("Wetter in Musterstadt: -3 bis 8 °C", {})
+
+
+async def test_warnung_steht_beim_tag(k, monkeypatch):
+    morgen = date.today() + timedelta(days=1)
+
+    async def stunden(ort, von, bis):
+        start = datetime.combine(von, datetime.min.time())
+        return "Musterstadt", [{"zeit": start + timedelta(hours=i), "temp": 9.0, "menge": 0.0, "p": 0, "code": 3, "boeen": 70.0}
+                               for i in range(24 * ((bis - von).days + 1))]
+    monkeypatch.setattr(lage.wx, "stunden", stunden)
+    k.eintragen(termin("Urlaub", morgen))
+    _, text = await lage.lesen(k, morgen, morgen)
+    assert text == f"- {lage.tagtext(morgen)}: frei (Urlaub); Böen bis 70 km/h\nWetter in Musterstadt: 9 bis 9 °C"
 
 
 def test_anleitung_ohne_beispielsaetze():

@@ -86,9 +86,10 @@ def steht_an(tage: list[Tag]) -> bool:
                for t in tage)
 
 
-def plan(tage: list[Tag]) -> str:
-    """Jeder Tag eine Zeile, in der Reihenfolge der Woche. Fasst man gleiche Tage zusammen („Montag; Donnerstag: nichts eingetragen“),
-    bringt das Modell die Woche durcheinander. Folgen gleicher Schichten fasst es selbst zusammen."""
+def plan(tage: list[Tag], warnungen: dict[date, list[str]] | None = None) -> str:
+    """Jeder Tag eine Zeile, in der Reihenfolge der Woche, mit dem auffälligen Wetter. Fasst man gleiche Tage zusammen („Montag; Donnerstag: nichts eingetragen“),
+    bringt das Modell die Woche durcheinander. Folgen gleicher Schichten fasst es selbst zusammen. Steht das Wetter in einem eigenen
+    Block, lässt es Warnungen weg."""
     zeilen = []
     for t in tage:
         if t.art == "dienst":
@@ -99,7 +100,8 @@ def plan(tage: list[Tag]) -> str:
             teile = []
         teile += [f"{x['titel']} {_uhr(x)}" + (f" ({b})" if (b := bezug(x, t.schichten)) else "")
                   + (f", Ort: {x['ort'].splitlines()[0]}" if x["ort"].strip() else "") for x in t.termine]
-        zeilen.append(f"- {tagtext(t.datum)}: {'; '.join(teile) or 'nichts eingetragen'}")
+        teile = (teile or ["nichts eingetragen"]) + (warnungen or {}).get(t.datum, [])
+        zeilen.append(f"- {tagtext(t.datum)}: {'; '.join(teile)}")
     return "\n".join(zeilen)
 
 
@@ -135,24 +137,24 @@ def auffaellig(tag: Tag, stunden: list[dict]) -> list[str]:
     return aus
 
 
-async def wetter(config: Config, tage: list[Tag], ort: str = "") -> str:
-    """Auffälliges auf den Wegen und die Spanne der Temperaturen; „“, wenn es keine Vorhersage gibt."""
+async def wetter(config: Config, tage: list[Tag], ort: str = "") -> tuple[str, dict[date, list[str]]]:
+    """(Spanne der Temperaturen, Auffälliges je Tag); beides leer, wenn es keine Vorhersage gibt."""
     grenze = date.today() + wx.VORHERSAGE_TAGE * _TAG
     tage = [t for t in tage if date.today() <= t.datum <= grenze]
     if not tage:
-        return ""
+        return "", {}
     try:
         name, stunden = await wx.stunden(ort or config.werkzeuge.heimatort, max(tage[0].datum - _TAG, date.today()),
                                          min(tage[-1].datum + _TAG, grenze))
     except WerkzeugFehler as e:
         log.warning("Lage ohne Wetter: %s", e)
-        return ""
-    zeilen = [f"- {tagtext(t.datum)}: {'; '.join(a)}" for t in tage if (a := auffaellig(t, stunden))]
+        return "", {}
     temps = [s["temp"] for s in stunden if s["temp"] is not None and tage[0].datum <= s["zeit"].date() <= tage[-1].datum]
     if not temps:
-        return ""
+        return "", {}
     # Kein „nichts Auffälliges“: Geprüft sind nur die Wege, das Modell machte daraus eine Entwarnung für die ganze Woche.
-    return "\n".join([f"Wetter in {name}: {round(min(temps))} bis {round(max(temps))} °C", *zeilen])
+    return (f"Wetter in {name}: {round(min(temps))} bis {round(max(temps))} °C",
+            {t.datum: a for t in tage if (a := auffaellig(t, stunden))})
 
 
 async def lesen(config: Config, von: date, bis: date, ort: str = "") -> tuple[list[Tag], str]:
@@ -160,7 +162,8 @@ async def lesen(config: Config, von: date, bis: date, ort: str = "") -> tuple[li
     tage = await asyncio.to_thread(tage_lesen, config, von, bis)
     if not tage:
         return [], ""
-    return tage, "\n".join(t for t in (plan(tage), await wetter(config, tage, ort)) if t)
+    spanne, warnungen = await wetter(config, tage, ort)
+    return tage, "\n".join(t for t in (plan(tage, warnungen), spanne) if t)
 
 
 # --- Stiller Hintergrund ----------------------------------------------------------------------------
