@@ -71,26 +71,19 @@ def test_leere_tage_bleiben_an_ihrem_platz(k):
                                                      "nichts eingetragen", "Chor 18:00–20:00"]
 
 
-def _stunden(temp, menge=0.0, code=3, boeen=20.0):
-    return [{"zeit": datetime(2027, 2, 7) + timedelta(hours=i), "temp": temp, "menge": menge, "p": 80, "code": code,
-             "boeen": boeen} for i in range(72)]
+def _tag(temp=9.0, menge=0.0, p=0, code=3, boeen=20.0):
+    return [{"zeit": datetime(2027, 2, 8) + timedelta(hours=i), "temp": temp, "menge": menge / 24, "p": p, "code": code,
+             "boeen": boeen} for i in range(24)]
 
 
-def test_auffaelliges_wetter(k):
-    k.eintragen(frueh(MONTAG))
-    tag = lage.tage_lesen(k, MONTAG, MONTAG)[0]
-    assert lage.auffaellig(tag, _stunden(-0.6, 0.2))[0] == "vor der Frühschicht -1 °C und feucht, Glätte möglich"
-    assert lage.auffaellig(tag, _stunden(-3.0))[0] == "vor der Frühschicht -3 °C, Frost"
-    assert lage.auffaellig(tag, _stunden(8.0, 1.0))[0] == "vor der Frühschicht wahrscheinlich Regen"
-    assert lage.auffaellig(tag, _stunden(10.4)) == []
-    assert lage.auffaellig(tag, _stunden(30.4, boeen=71.0, code=95)) == ["Böen bis 71 km/h", "Gewitter möglich", "heiß, bis 30 °C"]
-
-
-def test_frost_am_freien_tag_ist_keine_nachricht(k):
-    k.eintragen(termin("frei", MONTAG), termin("Zahnarzt", MONTAG + timedelta(days=1), "0900", "0930"))
-    frei, arzt = lage.tage_lesen(k, MONTAG, MONTAG + timedelta(days=1))
-    assert lage.auffaellig(frei, _stunden(-5.0, 0.5)) == []
-    assert lage.auffaellig(arzt, _stunden(-5.0, 0.5)) == ["vor Zahnarzt -5 °C und feucht, Glätte möglich"]
+def test_wetterbericht():
+    assert lage.wetterbericht([_tag(code=1, temp=4.0), _tag(code=0, temp=11.0)]) == "meist klar; 4 bis 11 °C; kein Regen"
+    rau = [_tag(menge=5, p=90, code=61), _tag(menge=5, p=90, code=61), _tag(temp=-2.6), _tag(boeen=71.0)]
+    assert lage.wetterbericht(rau) == ("meist bedeckt; -3 bis 9 °C; an zwei Tagen Regen; an einem Tag Frost; Böen bis 71 km/h")
+    assert lage.wetterbericht([_tag(menge=5, p=90, code=73, temp=-1.0)]) == "meist bedeckt; -1 bis -1 °C; an einem Tag Schnee; an einem Tag Frost"
+    assert lage.wetterbericht([_tag(menge=0.5, p=30, code=2)]) == "wechselnd bewölkt; 9 bis 9 °C; kaum Regen"
+    assert lage.wetterbericht([_tag(temp=31.0, code=95)]) == \
+        "meist bedeckt; 31 bis 31 °C; kein Regen; an einem Tag Gewitter möglich; an einem Tag mindestens 30 °C"
 
 
 def test_nichts_steht_an(k):
@@ -204,32 +197,23 @@ async def test_situation_nur_ohne_werkzeug(k, monkeypatch):
     assert "Situation" not in (await durchlauf("bewertung", aus=["situation"])).kontext
 
 
-async def test_keine_entwarnung_beim_wetter(k, monkeypatch):
+async def test_wetter_nur_mit_vorhersage_fuer_die_ganze_woche(k, monkeypatch):
     morgen = date.today() + timedelta(days=1)
-
-    async def stunden(ort, von, bis):
-        start = datetime.combine(von, datetime.min.time())
-        return "Musterstadt", [{"zeit": start + timedelta(hours=i), "temp": -3.0 + i % 12, "menge": 0.5, "p": 90, "code": 61,
-                                "boeen": 10.0} for i in range(24 * ((bis - von).days + 1))]
-    monkeypatch.setattr(lage.wx, "stunden", stunden)
-    assert await lage.wetter(k, lage.tage_lesen(k, morgen, morgen)) == ("Wetter in Musterstadt: -3 bis 8 °C", {})
-
-
-async def test_warnung_steht_beim_tag(k, monkeypatch):
-    morgen = date.today() + timedelta(days=1)
+    tage = 7
 
     async def stunden(ort, von, bis):
         start = datetime.combine(von, datetime.min.time())
         return "Musterstadt", [{"zeit": start + timedelta(hours=i), "temp": 9.0, "menge": 0.0, "p": 0, "code": 3, "boeen": 70.0}
-                               for i in range(24 * ((bis - von).days + 1))]
+                               for i in range(24 * tage)]
     monkeypatch.setattr(lage.wx, "stunden", stunden)
-    k.eintragen(termin("Urlaub", morgen))
-    _, text = await lage.lesen(k, morgen, morgen)
-    assert text == f"- {lage.tagtext(morgen)}: frei (Urlaub); Böen bis 70 km/h\nWetter in Musterstadt: 9 bis 9 °C"
+    _, plan, wetter = await lage.lesen(k, morgen, morgen + timedelta(days=6))
+    assert wetter == "Wetter der ganzen Woche in Musterstadt: meist bedeckt; 9 bis 9 °C; kein Regen; Böen bis 70 km/h"
+    assert "Böen" not in plan                                             # Wetter hängt nie an einem einzelnen Tag
+    tage = 6
+    assert (await lage.lesen(k, morgen, morgen + timedelta(days=6)))[2] == ""
+    assert (await lage.lesen(k, morgen + timedelta(days=30), morgen + timedelta(days=36)))[2] == ""
 
 
-def test_anleitung_ohne_beispielsaetze():
-    """Beispielsätze landeten wörtlich in der Mail, auch wenn sie nicht zutrafen."""
-    from kassandra import prompts
-    text = prompts.roh("wochenmail")
-    assert "„" not in text and "glatt" not in text.lower() and "glätte" not in text.lower()
+def test_aufgabe_nennt_das_wetter_nur_wenn_es_eines_gibt():
+    assert "Wetter" in wochenmail.aufgabe(True) and "Wetter" not in wochenmail.aufgabe(False)
+    assert "{{" not in wochenmail.aufgabe(False) and "\n\n\n" not in wochenmail.aufgabe(False)

@@ -33,8 +33,9 @@ Direkt am Modell gemessen, mit erfundenen Aufgaben und meist je 20 Antworten:
 
 - **Die Reihenfolge des Materials wird zur Reihenfolge der Antwort.** Waren gleiche Tage zusammengefasst, brachte es die Woche in 8 von 20 Mails
   durcheinander, Tag für Tag in keiner von 20. Fünf gleiche Schichten fasst es von selbst zusammen.
-- **Was zusammengehört, muss zusammenstehen.** Wetterwarnungen in einem eigenen Block ließ es in 13 von 20 Mails an einem freien Tag weg, in der
-  Zeile des Tages nur in 2 von 20.
+- **Was nebeneinander steht, verknüpft es.** Wetter in der Zeile des Tages wurde zum Haken: „Mittwoch ist frei, allerdings mit Böen“ (13 von 20).
+  Seitdem gibt es einen Wetterbericht für die ganze Woche.
+- **Ohne festen Schluss füllt es auf.** „Sag Bescheid, falls …“ stand am Ende von 10 von 20 Mails, mit dem Wetterbericht als Schluss in keiner von 40.
 - **Ein Verbot wirkt, wenn es genau ein Ding nennt:** „frei“ für leere Tage 0 von 20, mit einer Anweisung stattdessen noch 11 von 20.
 - **Fertige Beispielsätze baut es wörtlich ein,** auch ungebeugt („Die Bäckerei schließt nicht angegeben“).
 - **Ohne Denken erfindet es eher etwas** (9 von 100 gegen 0 von 100 mit low).

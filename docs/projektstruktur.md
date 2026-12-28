@@ -31,7 +31,7 @@ An den Ordnern lässt sich die Schrittkette ablesen, und jede Datei hat eine Auf
 │   │   ├── werkzeugstufe.py    Werkzeuge aufrufen
 │   │   ├── nachschlagen.py     Wikipedia
 │   │   ├── woerterbuch.py      Wiktionary
-│   │   ├── lage.py             Schichten, Termine und auffälliges Wetter
+│   │   ├── lage.py             Schichten, Termine und Wetter der Woche
 │   │   ├── kontext.py          Material und passende Regeln zusammenstellen
 │   │   ├── antwort.py          Die Antwort schreiben
 │   │   ├── grammatik.py        Grammatik prüfen

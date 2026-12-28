@@ -1,7 +1,7 @@
-"""Die Lage: Schichten, Termine und auffälliges Wetter eines Zeitraums, fertig berechnet und ohne Sprachmodell.
+"""Die Lage: Schichten, Termine und Wetter eines Zeitraums, fertig berechnet und ohne Sprachmodell.
 
 Grundlage der Wochenmail und des stillen Hintergrunds. Hier entsteht, was in keinem Kalender steht: wie ein Termin zur
-Schicht liegt („40 Minuten nach Schichtende“) und ob es auf dem Weg zur Arbeit glatt sein könnte.
+Schicht liegt („40 Minuten nach Schichtende“) und wie das Wetter der Woche im Ganzen wird.
 """
 
 from __future__ import annotations
@@ -21,10 +21,10 @@ from ..zeit import MONATE, WOCHENTAGE
 
 log = logging.getLogger(__name__)
 _TAG = timedelta(days=1)
-GEFRIEREND = {48, 56, 57, 66, 67, 71, 73, 75, 77, 85, 86}
-GLATT_BIS = 1.0               # °C; Straßen kühlen stärker aus als die Luft in 2 m Höhe
-FRUEHER_REGEN = timedelta(hours=12)
+SCHNEE, GEWITTER = {71, 73, 75, 77, 85, 86}, {95, 96, 99}
+REGENTAG_MM, REGENTAG_P = 1.0, 50              # ab dieser Menge und Wahrscheinlichkeit zählt ein Tag als Regentag
 STURM_KMH, HITZE = 60, 30
+ZAHLWORT = ["", "einem", "zwei", "drei", "vier", "fünf", "sechs", "sieben"]
 
 
 @dataclass
@@ -86,10 +86,9 @@ def steht_an(tage: list[Tag]) -> bool:
                for t in tage)
 
 
-def plan(tage: list[Tag], warnungen: dict[date, list[str]] | None = None) -> str:
-    """Jeder Tag eine Zeile, in der Reihenfolge der Woche, mit dem auffälligen Wetter. Fasst man gleiche Tage zusammen („Montag; Donnerstag: nichts eingetragen“),
-    bringt das Modell die Woche durcheinander. Folgen gleicher Schichten fasst es selbst zusammen. Steht das Wetter in einem eigenen
-    Block, lässt es Warnungen weg."""
+def plan(tage: list[Tag]) -> str:
+    """Jeder Tag eine Zeile, in der Reihenfolge der Woche. Fasst man gleiche Tage zusammen („Montag; Donnerstag: nichts eingetragen“),
+    bringt das Modell die Woche durcheinander. Folgen gleicher Schichten fasst es selbst zusammen."""
     zeilen = []
     for t in tage:
         if t.art == "dienst":
@@ -100,70 +99,62 @@ def plan(tage: list[Tag], warnungen: dict[date, list[str]] | None = None) -> str
             teile = []
         teile += [f"{x['titel']} {_uhr(x)}" + (f" ({b})" if (b := bezug(x, t.schichten)) else "")
                   + (f", Ort: {x['ort'].splitlines()[0]}" if x["ort"].strip() else "") for x in t.termine]
-        teile = (teile or ["nichts eingetragen"]) + (warnungen or {}).get(t.datum, [])
-        zeilen.append(f"- {tagtext(t.datum)}: {'; '.join(teile)}")
+        zeilen.append(f"- {tagtext(t.datum)}: {'; '.join(teile) or 'nichts eingetragen'}")
     return "\n".join(zeilen)
 
 
-def auffaellig(tag: Tag, stunden: list[dict]) -> list[str]:
-    """Nur Wetter, das etwas ändert: Frost, Glätte und Regen auf dem Weg zu Schicht oder Termin; Sturm, Gewitter, Hitze.
-    An einem freien Tag ohne Termin ist Frost am Morgen keine Nachricht."""
-    aus = []
-    wege = [(f"vor der {s['titel']}", s["beginn"] - timedelta(hours=1), s["beginn"]) for s in tag.schichten if not s["ganztags"]]
-    wege += [(f"nach der {s['titel']}", s["ende"], s["ende"] + timedelta(hours=1)) for s in tag.schichten
-             if isinstance(s["ende"], datetime)]
-    if not tag.schichten:
-        wege = [(f"vor {t['titel']}", t["beginn"] - timedelta(hours=1), t["beginn"]) for t in tag.termine if not t["ganztags"]]
-    for name, von, bis in wege:
-        fenster = [s for s in stunden if von - timedelta(minutes=59) <= s["zeit"] <= bis and s["temp"] is not None]
-        if not fenster:
-            continue
-        kalt = min(s["temp"] for s in fenster)
-        nass = any(s["menge"] >= 0.1 for s in stunden if von - FRUEHER_REGEN <= s["zeit"] <= bis)
-        if kalt <= GLATT_BIS and (nass or any(s["code"] in GEFRIEREND for s in fenster)):
-            aus.append(f"{name} {round(kalt)} °C und feucht, Glätte möglich")
-        elif kalt <= 0:
-            aus.append(f"{name} {round(kalt)} °C, Frost")
-        elif sum(s["menge"] for s in fenster) >= 0.5 and max(s["p"] for s in fenster) >= 60:
-            aus.append(f"{name} wahrscheinlich Regen")
-    heute = [s for s in stunden if s["zeit"].date() == tag.datum]
-    if heute:
-        if (b := max(s["boeen"] for s in heute)) >= STURM_KMH:
-            aus.append(f"Böen bis {round(b)} km/h")
-        if any((s["code"] or 0) >= 95 for s in heute):
-            aus.append("Gewitter möglich")
-        if (h := max((s["temp"] for s in heute if s["temp"] is not None), default=0)) >= HITZE:
-            aus.append(f"heiß, bis {round(h)} °C")
-    return aus
+def _an_tagen(n: int, was: str) -> str:
+    return f"an {ZAHLWORT[n]} {'Tag' if n == 1 else 'Tagen'} {was}"
 
 
-async def wetter(config: Config, tage: list[Tag], ort: str = "") -> tuple[str, dict[date, list[str]]]:
-    """(Spanne der Temperaturen, Auffälliges je Tag); beides leer, wenn es keine Vorhersage gibt."""
-    grenze = date.today() + wx.VORHERSAGE_TAGE * _TAG
-    tage = [t for t in tage if date.today() <= t.datum <= grenze]
-    if not tage:
-        return "", {}
+def wetterbericht(tage: list[list[dict]]) -> str:
+    """Die ganze Woche in wenigen Angaben, aus den Stunden je Tag. Bewusst ohne Wochentage: Hängt Wetter an einem Tag, klingt das nach
+    einem Haken („Mittwoch ist frei, allerdings mit Böen“)."""
+    alle = [s for tag in tage for s in tag]
+    hell = [s["code"] for s in alle if 8 <= s["zeit"].hour < 18 and s["code"] is not None]
+    temps = [s["temp"] for s in alle if s["temp"] is not None]
+    if not hell or not temps:
+        return ""
+    klar, grau = sum(c <= 1 for c in hell) / len(hell), sum(c >= 3 for c in hell) / len(hell)
+    teile = ["meist klar" if klar >= 0.5 else "meist bedeckt" if grau >= 0.5 else "wechselnd bewölkt",
+             f"{round(min(temps))} bis {round(max(temps))} °C"]
+    nass = [tag for tag in tage if sum(s["menge"] for s in tag) >= REGENTAG_MM and max(s["p"] for s in tag) >= REGENTAG_P]
+    schnee = [tag for tag in nass if any(s["code"] in SCHNEE for s in tag)]
+    if n := len(nass) - len(schnee):
+        teile.append(_an_tagen(n, "Regen"))
+    if schnee:
+        teile.append(_an_tagen(len(schnee), "Schnee"))
+    if not nass:
+        teile.append("kein Regen" if sum(s["menge"] for s in alle) < 0.1 else "kaum Regen")
+    for was, trifft in (("Frost", lambda s: s["temp"] is not None and s["temp"] < 0),
+                        ("Gewitter möglich", lambda s: s["code"] in GEWITTER),
+                        (f"mindestens {HITZE} °C", lambda s: s["temp"] is not None and s["temp"] >= HITZE)):
+        if n := sum(any(trifft(s) for s in tag) for tag in tage):
+            teile.append(_an_tagen(n, was))
+    if (b := max(s["boeen"] for s in alle)) >= STURM_KMH:
+        teile.append(f"Böen bis {round(b)} km/h")
+    return "; ".join(teile)
+
+
+async def wetter(config: Config, tage: list[Tag], ort: str = "") -> str:
+    """„Wetter der ganzen Woche in …“ oder „“, wenn die Vorhersage nicht für alle Tage reicht."""
+    heute = date.today()
+    if not tage or tage[0].datum < heute or tage[-1].datum > heute + wx.VORHERSAGE_TAGE * _TAG:
+        return ""
     try:
-        name, stunden = await wx.stunden(ort or config.werkzeuge.heimatort, max(tage[0].datum - _TAG, date.today()),
-                                         min(tage[-1].datum + _TAG, grenze))
+        name, stunden = await wx.stunden(ort or config.werkzeuge.heimatort, tage[0].datum, tage[-1].datum)
     except WerkzeugFehler as e:
         log.warning("Lage ohne Wetter: %s", e)
-        return "", {}
-    temps = [s["temp"] for s in stunden if s["temp"] is not None and tage[0].datum <= s["zeit"].date() <= tage[-1].datum]
-    if not temps:
-        return "", {}
-    # Kein „nichts Auffälliges“: Geprüft sind nur die Wege, das Modell machte daraus eine Entwarnung für die ganze Woche.
-    return (f"Wetter in {name}: {round(min(temps))} bis {round(max(temps))} °C",
-            {t.datum: a for t in tage if (a := auffaellig(t, stunden))})
+        return ""
+    je_tag = [[s for s in stunden if s["zeit"].date() == t.datum] for t in tage]
+    bericht = wetterbericht(je_tag) if all(je_tag) else ""
+    return f"Wetter der ganzen Woche in {name}: {bericht}" if bericht else ""
 
 
-async def lesen(config: Config, von: date, bis: date, ort: str = "") -> tuple[list[Tag], str]:
-    """(Tage, Text aus Plan und Wetter)."""
+async def lesen(config: Config, von: date, bis: date, ort: str = "") -> tuple[list[Tag], str, str]:
+    """(Tage, Plan, Wetter)."""
     tage = await asyncio.to_thread(tage_lesen, config, von, bis)
-    if not tage:
-        return [], ""
-    spanne, warnungen = await wetter(config, tage, ort)
-    return tage, "\n".join(t for t in (plan(tage, warnungen), spanne) if t)
+    return (tage, plan(tage), await wetter(config, tage, ort)) if tage else ([], "", "")
 
 
 # --- Stiller Hintergrund ----------------------------------------------------------------------------
