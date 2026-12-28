@@ -22,7 +22,7 @@ from ..zeit import MONATE, WOCHENTAGE
 log = logging.getLogger(__name__)
 _TAG = timedelta(days=1)
 SCHNEE, GEWITTER = {71, 73, 75, 77, 85, 86}, {95, 96, 99}
-REGENTAG_MM, REGENTAG_P = 1.0, 50              # ab dieser Menge und Wahrscheinlichkeit zählt ein Tag als Regentag
+REGENTAG_MM, REGENTAG_P = 1.0, 60              # ab dieser Menge und Wahrscheinlichkeit zählt ein Tag als Regentag; 60 % wie wetter.einordnung
 STURM_KMH, HITZE = 60, 30
 ZAHLWORT = ["", "einem", "zwei", "drei", "vier", "fünf", "sechs", "sieben"]
 

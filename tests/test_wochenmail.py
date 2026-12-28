@@ -81,6 +81,7 @@ def test_wetterbericht():
     rau = [_tag(menge=5, p=90, code=61), _tag(menge=5, p=90, code=61), _tag(temp=-2.6), _tag(boeen=71.0)]
     assert lage.wetterbericht(rau) == ("meist bedeckt; -3 bis 9 °C; an zwei Tagen Regen; an einem Tag Frost; Böen bis 71 km/h")
     assert lage.wetterbericht([_tag(menge=5, p=90, code=73, temp=-1.0)]) == "meist bedeckt; -1 bis -1 °C; an einem Tag Schnee; an einem Tag Frost"
+    assert "an einem Tag Regen" in lage.wetterbericht([_tag(menge=5, p=60)]) and "kaum Regen" in lage.wetterbericht([_tag(menge=5, p=59)])
     assert lage.wetterbericht([_tag(menge=0.5, p=30, code=2)]) == "wechselnd bewölkt; 9 bis 9 °C; kaum Regen"
     assert lage.wetterbericht([_tag(temp=31.0, code=95)]) == \
         "meist bedeckt; 31 bis 31 °C; kein Regen; an einem Tag Gewitter möglich; an einem Tag mindestens 30 °C"
