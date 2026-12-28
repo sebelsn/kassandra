@@ -38,9 +38,8 @@ Erst handeln, wenn es sich im Alltag wiederholt.
 **Ton**
 
 - **„Ich bin Kolibri 1.1“** statt Kassandra auf „Wer bist du?“ (NM101): 4 von 6 Läufen.
-- **Wochenmail:** „beginnt am Montag mit nichts eingetragenem Termin“, in 2 von 3 Mails derselben Woche. Sie zwängt „nichts eingetragen“ aus dem
-  Material (`lage.py`) in den Satz. Idee: das Material so formulieren, dass es sich wörtlich übernehmen lässt. Außerdem Floskeln am Schluss
-  („Melde dich, falls …“).
+- **Wochenmail:** Das Material steht seit dem 28.12.2026 Tag für Tag da. Bleibt die Woche in den echten Mails in der richtigen Reihenfolge?
+  „mit nichts eingetragenem Termin“ kommt noch selten vor, ebenso „eine Stunde und eine halbe Stunde“ (der Code könnte „anderthalb Stunden“ schreiben).
 - **Listenverbot der Persona:** Auf die Bitte um ein Layout und ein Konzept beschrieb sie Spalten in Fließtext.
 - **Bemerkt, aber nicht gesagt:** Der Nutzer kündigte vier Dinge an und nannte drei. Im Denken fiel es ihr auf, in der Antwort erfand sie das vierte.
 - Zu viel Zustimmung („Genau so ist es“), Einschränkungen fehlen. Lösung: ein Satz in `prompts/persona.md`, vorher und nachher

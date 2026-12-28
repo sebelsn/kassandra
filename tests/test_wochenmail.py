@@ -52,12 +52,23 @@ def test_plan_mit_bezug_zur_schicht(k):
                 termin("Zahnreinigung", do, "1515", "1600", ort="Praxis Muster"),
                 termin("Lieferung", MONTAG, "0900", "1000"), termin("Bäcker", do, "0500", "0520"),
                 termin("Brunch", MONTAG + timedelta(days=6), "1100", "1300"))
-    text = lage.plan(lage.tage_lesen(k, MONTAG, MONTAG + timedelta(days=6)))
-    assert "- Montag bis Freitag (8.–12. Februar): Frühschicht 06:00–14:35" in text
-    assert "- Donnerstag, 11. Februar, 15:15–16:00: Zahnreinigung (40 Minuten nach Schichtende), Ort: Praxis Muster" in text
-    assert "Lieferung (ÜBERSCHNEIDET SICH mit der Schicht)" in text
-    assert "Bäcker (endet 40 Minuten vor Schichtbeginn)" in text
-    assert "- Sonntag, 14. Februar, 11:00–13:00: Brunch\n" in text + "\n" and "frei (Wochenende)" in text
+    zeilen = lage.plan(lage.tage_lesen(k, MONTAG, MONTAG + timedelta(days=6))).split("\n")
+    assert zeilen == [
+        "- Montag, 8. Februar: Frühschicht 06:00–14:35; Lieferung 09:00–10:00 (ÜBERSCHNEIDET SICH mit der Schicht)",
+        "- Dienstag, 9. Februar: Frühschicht 06:00–14:35",
+        "- Mittwoch, 10. Februar: Frühschicht 06:00–14:35",
+        "- Donnerstag, 11. Februar: Frühschicht 06:00–14:35; Bäcker 05:00–05:20 (endet 40 Minuten vor Schichtbeginn); "
+        "Zahnreinigung 15:15–16:00 (40 Minuten nach Schichtende), Ort: Praxis Muster",
+        "- Freitag, 12. Februar: Frühschicht 06:00–14:35",
+        "- Samstag, 13. Februar: frei (Wochenende)",
+        "- Sonntag, 14. Februar: frei (Wochenende); Brunch 11:00–13:00"]
+
+
+def test_leere_tage_bleiben_an_ihrem_platz(k):
+    k.eintragen(frueh(MONTAG + timedelta(days=1)), termin("Chor", MONTAG + timedelta(days=4), "1800", "2000"))
+    zeilen = lage.plan(lage.tage_lesen(k, MONTAG, MONTAG + timedelta(days=4))).split("\n")
+    assert [z.split(": ", 1)[1] for z in zeilen] == ["nichts eingetragen", "Frühschicht 06:00–14:35", "nichts eingetragen",
+                                                     "nichts eingetragen", "Chor 18:00–20:00"]
 
 
 def _stunden(temp, menge=0.0, code=3, boeen=20.0):

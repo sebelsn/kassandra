@@ -26,3 +26,14 @@ Modellkarte nicht. Die Messwerte dort gelten für das unquantisierte Modell in v
   antrainiert; umbenannt wurde das Modell erst nach dem Training. Mit Persona heißt es Kassandra (3 von 3).
 - Sagt Sätze der Persona über sich wörtlich auf.
 - Die Chat-Vorlage ergänzt nur einen Satz zur Denkstufe. Ohne Angabe steht sie auf „high“; wir setzen sie bei jeder Anfrage.
+
+## Aus dem Labor (28.12.2026)
+
+Direkt am Modell gemessen, mit erfundenen Aufgaben und meist je 20 Antworten:
+
+- **Die Reihenfolge des Materials wird zur Reihenfolge der Antwort.** Waren gleiche Tage zusammengefasst, brachte es die Woche in 8 von 20 Mails
+  durcheinander, Tag für Tag in keiner von 20. Fünf gleiche Schichten fasst es von selbst zusammen.
+- **Ein Verbot wirkt, wenn es genau ein Ding nennt:** „frei“ für leere Tage 0 von 20, mit einer Anweisung stattdessen noch 11 von 20.
+- **Fertige Beispielsätze baut es wörtlich ein,** auch ungebeugt („Die Bäckerei schließt nicht angegeben“).
+- **Ohne Denken erfindet es eher etwas** (9 von 100 gegen 0 von 100 mit low).
+- **Denken verstärkt den Auftrag:** Mit der ausführlichen Aufgabe wurde die Wochenmail bei high am besten, mit einer verkürzten am schlechtesten.

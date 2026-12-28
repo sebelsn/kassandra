@@ -87,20 +87,20 @@ def steht_an(tage: list[Tag]) -> bool:
 
 
 def plan(tage: list[Tag]) -> str:
-    gruppen: dict[str, list[date]] = {}
+    """Jeder Tag eine Zeile, in der Reihenfolge der Woche. Fasst man gleiche Tage zusammen („Montag; Donnerstag: nichts eingetragen“),
+    bringt das Modell die Woche durcheinander. Folgen gleicher Schichten fasst es selbst zusammen."""
+    zeilen = []
     for t in tage:
         if t.art == "dienst":
-            text = " und ".join(f"{s['titel']} {_uhr(s)}" for s in t.schichten)
+            teile = [f"{s['titel']} {_uhr(s)}" for s in t.schichten]
         elif t.art in ("frei", "regel"):
-            text = f"frei ({t.grund})" if t.grund.lower() != "frei" else "frei"
+            teile = [f"frei ({t.grund})" if t.grund.lower() != "frei" else "frei"]
         else:
-            text = "" if t.termine else "nichts eingetragen"
-        if text:
-            gruppen.setdefault(text, []).append(t.datum)
-    zeilen = [f"- {kal._folgen(d)}: {text}" for text, d in gruppen.items()]
-    termine = [f"- {tagtext(t.datum)}, {_uhr(x)}: {x['titel']}" + (f" ({b})" if (b := bezug(x, t.schichten)) else "")
-               + (f", Ort: {x['ort'].splitlines()[0]}" if x["ort"].strip() else "") for t in tage for x in t.termine]
-    return "\n".join(zeilen + (["Termine:", *termine] if termine else []))
+            teile = []
+        teile += [f"{x['titel']} {_uhr(x)}" + (f" ({b})" if (b := bezug(x, t.schichten)) else "")
+                  + (f", Ort: {x['ort'].splitlines()[0]}" if x["ort"].strip() else "") for x in t.termine]
+        zeilen.append(f"- {tagtext(t.datum)}: {'; '.join(teile) or 'nichts eingetragen'}")
+    return "\n".join(zeilen)
 
 
 def auffaellig(tag: Tag, stunden: list[dict]) -> list[str]:
